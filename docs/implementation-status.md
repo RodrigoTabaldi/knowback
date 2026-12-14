@@ -37,3 +37,29 @@ Revisão: a regra isolada de leitura agora restringe versões não publicadas ao
 Foi criado o projeto Python de ingestão com uv, Pydantic e pytest. O contrato inicial valida dois tipos de solicitação, versão, IDs e data com fuso horário; campos extras são rejeitados. Validar um evento não comprova a autorização do tenant. Seis testes unitários passaram.
 
 Não existe consumidor, contrato compartilhado com Node, upload, S3, verificação de arquivos, transcrição, OCR, IA, outbox, DLQ ou interface. Não há autenticação nem isolamento operacional. Não enviar dados reais; o fluxo de aceite e os testes de integração continuam pendentes.
+
+## RAG — início
+
+Foram adicionadas funções isoladas de segmentação determinística e fusão RRF ao projeto Python, com testes de limites, hashes e rankings. A fusão pressupõe resultados já autorizados; não há qualquer pesquisa conectada. Os 12 testes Python passaram. Ainda faltam embeddings, indexação, PostgreSQL, filtros de autorização, fila, contratos de provedores, avaliação de relevância e interface. O critério de aceite não foi atingido.
+
+Continuação: adicionados contratos Python para embeddings, recuperação, segmentação e reranking, além de métricas Precision@K e Recall@K com testes. São interfaces sem implementações de provedor; os testes de métricas usam dados artificiais e não medem relevância de um sistema de busca. Quatorze testes Python passaram. A implementação de RAG funcional e seus controles operacionais continuam pendentes.
+
+Continuação RAG: adicionada preparação de indexação com validação de vetores e interface de substituição condicionada à versão vigente. A implementação PostgreSQL, verificação transacional, autorização de provedor, fila e idempotência persistente permanecem pendentes. Vinte testes Python passaram; os testes usam doubles e não validam banco nem provedor real.
+
+Continuação RAG: criado modelo validado de metadados de chunks, com tenant, origem, versão, escopos, múltiplos cargos, hash, modelo e datas. O modelo não consulta permissões e não está conectado ao armazenamento; os 29 testes Python são unitários. PostgreSQL, embeddings reais, busca, autenticação e autorização continuam pendentes.
+
+Continuação RAG: implementado adaptador de embeddings com SDK oficial OpenAI, modelo configurável e exigência explícita de autorização na criação; ele ainda não está conectado a credenciais, tenant ou fluxo operacional. Os testes usam cliente simulado, sem chamadas externas. A autorização por empresa deve ser consultada em fonte confiável antes de criar o adaptador. Trinta e dois testes Python passaram. Banco/pgvector, API, controle de acesso real e busca continuam pendentes.
+
+A avaliação agora também detecta identificadores proibidos em toda a lista retornada e representa recall como indefinido quando não há itens relevantes. Trinta e três testes unitários Python passaram; nenhum deles valida uma busca real. O PostgreSQL instalado localmente contém apenas o diretório de dados; servidor e pgvector não foram encontrados. A implementação integrada permanece pendente.
+
+## Assistente empresarial — início
+
+Adicionada uma política de domínio para priorizar evidências suficientes de cargo, departamento e empresa, e negar pesquisa externa sem autorização da empresa, usuário, provedor e validação da consulta. As entradas ainda não vêm de serviços confiáveis; a política não executa recuperação, não protege dados por si só e não está conectada à API. Quatorze testes unitários da API passaram.
+
+Continuam pendentes RAG operacional, identidade, autorização, chat, SSE, persistência, citações, provedores LLM e web, controles de custos, proteção efetiva contra prompt injection e testes de integração. O critério de aceite não foi atingido.
+
+Continuação do assistente: adicionados contratos de LLM e busca e um adaptador Brave Search com endpoint fixo, timeout, rejeição de redirecionamentos e validação básica de URLs. O adaptador não está integrado nem faz verificação de autorização ou de dados sensíveis; isso é responsabilidade obrigatória do futuro chamador e ainda não foi implementada. Os testes usam respostas simuladas, sem requisição externa. Dezesseis testes da API passaram. O assistente completo permanece pendente.
+
+## Continuação Identity
+
+Adicionado hash e verificação de senhas Argon2id e uma primeira migration MikroORM para usuários, sessões e desafios com digest de tokens. O runner exige DATABASE_URL. O build e 18 testes da API passaram; a tentativa de aplicar a migration falhou com ECONNREFUSED em localhost:5432. A migration não foi validada em PostgreSQL e não está conectada a casos de uso ou endpoints. Autenticação, multi-tenancy e demais fluxos continuam incompletos.

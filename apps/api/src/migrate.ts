@@ -1,0 +1,23 @@
+﻿import 'reflect-metadata';
+import { MikroORM } from '@mikro-orm/postgresql';
+import { Migrator } from '@mikro-orm/migrations';
+import { Migration20261214000000 } from './migrations/Migration20261214000000';
+import { Migration20261214000001 } from './migrations/Migration20261214000001';
+import { Migration20261214000002 } from './migrations/Migration20261214000002';
+import { Migration20261214000003 } from './migrations/Migration20261214000003';
+
+async function migrate(): Promise<void> {
+  const clientUrl = process.env.DATABASE_URL;
+  if (!clientUrl) throw new Error('DATABASE_URL is required');
+  const orm = await MikroORM.init({
+    clientUrl,
+    entities: [],
+    discovery: { warnWhenNoEntities: false },
+    extensions: [Migrator],
+    migrations: { migrationsList: [{ name: 'Migration20261214000000', class: Migration20261214000000 }, { name: 'Migration20261214000001', class: Migration20261214000001 }, { name: 'Migration20261214000002', class: Migration20261214000002 }, { name: 'Migration20261214000003', class: Migration20261214000003 }] },
+  });
+  try { await orm.migrator.up(); } finally { await orm.close(); }
+}
+
+void migrate().catch((error: unknown) => { console.error(error instanceof Error ? error.message : 'Migration failed'); process.exitCode = 1; });
+

@@ -1,0 +1,49 @@
+﻿import { MikroORM, PostgreSqlDriver } from '@mikro-orm/postgresql';
+import { hashPassword } from './identity/infrastructure/password-hasher';
+import { DeliveryCipher } from './identity/infrastructure/delivery-cipher';
+import { PostgresRegistrationRepository } from './identity/infrastructure/postgres-registration-repository';
+import { PostgresIdentityRepository } from './identity/infrastructure/postgres-identity-repository';
+import { PostgresRateLimiter } from './identity/infrastructure/postgres-rate-limiter';
+import { RegistrationService } from './identity/application/registration-service';
+import { SessionService } from './identity/application/session-service';
+import { EmailVerificationService } from './identity/application/email-verification-service';
+
+export interface IdentityConfig {
+  readonly databaseUrl: string;
+  readonly webOrigin: string;
+  readonly deliveryKey: Buffer;
+  readonly rateLimitKey: Buffer;
+  readonly secureCookie: boolean;
+}
+
+export class IdentityRuntime {
+  private constructor(
+    readonly orm: MikroORM,
+    readonly config: IdentityConfig,
+    readonly registration: RegistrationService,
+    readonly sessions: SessionService,
+    readonly verification: EmailVerificationService,
+    readonly limiter: PostgresRateLimiter,
+  ) {}
+
+  static async create(config: IdentityConfig): Promise<IdentityRuntime> {
+    const origin = new URL(config.webOrigin);
+    if (origin.origin !== config.webOrigin || (origin.protocol !== 'https:' && !(origin.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(origin.hostname)))) throw new Error('Invalid WEB_ORIGIN');
+    if (!config.secureCookie && origin.protocol !== 'http:') throw new Error('Secure cookies are required for HTTPS');
+    const cipher = new DeliveryCipher(config.deliveryKey);
+    if (config.rateLimitKey.length < 32) throw new Error('Invalid rate limit key');
+    const orm = await MikroORM.init<PostgreSqlDriver>({ clientUrl: config.databaseUrl, entities: [], discovery: { warnWhenNoEntities: false } });
+    try {
+      const repository = new PostgresIdentityRepository(orm);
+      const dummyHash = await hashPassword(randomDummyPassword());
+      return new IdentityRuntime(orm, config,
+        new RegistrationService(new PostgresRegistrationRepository(orm, cipher)),
+        new SessionService(repository, dummyHash, 7 * 24 * 60 * 60 * 1000),
+        new EmailVerificationService(repository), new PostgresRateLimiter(orm, config.rateLimitKey));
+    } catch (error) { await orm.close(); throw error; }
+  }
+}
+
+function randomDummyPassword(): string {
+  return require('node:crypto').randomBytes(32).toString('base64url');
+}

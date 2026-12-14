@@ -5,17 +5,25 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/main.js",
-    "test": "tsc && node --test test/*.test.js"
+    "test": "tsc && node --test test/*.test.js",
+    "migration:up": "node dist/migrate.js"
   },
   "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "@mikro-orm/core": "^7.2.14",
+    "@mikro-orm/migrations": "^7.2.14",
+    "@mikro-orm/postgresql": "^7.2.14",
     "@nestjs/common": "11.1.13",
     "@nestjs/core": "11.1.13",
     "@nestjs/platform-fastify": "11.1.13",
     "@nestjs/swagger": "11.2.6",
+    "argon2": "^0.45.3",
+    "nodemailer": "^10.6.7",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2"
   },
   "devDependencies": {
-    "@types/node": "24.10.13"
+    "@types/node": "24.10.13",
+    "@types/nodemailer": "^8.0.2"
   }
 }
