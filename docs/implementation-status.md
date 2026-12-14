@@ -31,3 +31,9 @@ Adicionadas regras isoladas para transições de estados e escolha de uma versã
 A API compilou e onze testes unitários passaram. Autenticação, multi-tenancy operacional, CRUD, editor, workflow persistido, auditoria, outbox, indexação, migrations, APIs e telas continuam pendentes. O critério de aceite não está atendido.
 
 Revisão: a regra isolada de leitura agora restringe versões não publicadas ao autor com membership ativo; a revisão por terceiros ainda requer fluxo próprio e autorização contextual. Doze testes unitários passaram após recompilação. As limitações de persistência, segurança operacional e critério de aceite acima permanecem.
+
+## Processamento multimodal — início
+
+Foi criado o projeto Python de ingestão com uv, Pydantic e pytest. O contrato inicial valida dois tipos de solicitação, versão, IDs e data com fuso horário; campos extras são rejeitados. Validar um evento não comprova a autorização do tenant. Seis testes unitários passaram.
+
+Não existe consumidor, contrato compartilhado com Node, upload, S3, verificação de arquivos, transcrição, OCR, IA, outbox, DLQ ou interface. Não há autenticação nem isolamento operacional. Não enviar dados reais; o fluxo de aceite e os testes de integração continuam pendentes.
