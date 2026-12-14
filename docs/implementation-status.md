@@ -11,3 +11,15 @@ A execu??o depende de ferramentas e instala??o de depend?ncias; consulte o resul
 Pull em fast-forward: repositório já atualizado. Foram adicionadas funções de domínio para gerar tokens opacos aleatórios de 256 bits, calcular seus digests SHA-256 e validar limites de comprimento de senha, com testes unitários. Essas funções ainda não estão conectadas a endpoints ou persistência e não constituem autenticação. A política de senha deve ser revisada antes de integrá-la ao produto.
 
 Verificação: compilação TypeScript da API e dois testes unitários passaram. Dependências instaladas e lockfile gerado. Docker não estava disponível no PATH; migrations, testes de integração e E2E não foram executados. Falta implementar integralmente cadastro, verificação, login, Argon2id, sessões, recuperação, Google OIDC/PKCE, proteção CSRF e rate limiting, frontend e demais requisitos de Identity. Não utilizar para autenticação ou em produção.
+
+## Núcleo empresarial — início
+
+Foi adicionada uma política de domínio para permissões por papel empresarial, membership ativo e organização, com escopo de departamento para ações elevadas de gerente. Platform Admin não concede acesso empresarial por si só. A política ainda não está ligada à API, a dados ou à autenticação e não substitui regras de acesso a conteúdo privado.
+
+A compilação da API e cinco testes unitários passaram. Não há implementação de empresas, convites, RLS, migrations, auditoria, frontend ou testes de isolamento no PostgreSQL. A autenticação também permanece ausente; o critério de aceite não foi atingido. Não usar com dados reais.
+
+## Avanço do núcleo empresarial
+
+Adicionados os 14 departamentos padrão e um catálogo de títulos profissionais sem instruções que possam ser confundidas com procedimentos internos. A avaliação de convite cobre expiração, revogação, limite de usos, domínio exato e aprovação. Essas regras são isoladas: exigem e-mail previamente verificado e não criam memberships. A futura implementação deve consumir o convite e criar o membership em uma única transação, com bloqueio ou atualização condicional, verificar contexto e permissões no servidor e não aceitar papéis privilegiados fornecidos pelo usuário.
+
+Verificação: build TypeScript da API e oito testes unitários passaram. A autenticação, persistência, RLS, endpoints, interface e testes de integração continuam pendentes; o critério de aceite não está atendido.

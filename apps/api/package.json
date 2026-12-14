@@ -5,7 +5,7 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/main.js",
-    "test": "node --test test/*.test.js"
+    "test": "tsc && node --test test/*.test.js"
   },
   "dependencies": {
     "@nestjs/common": "11.1.13",
