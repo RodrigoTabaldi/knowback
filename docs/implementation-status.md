@@ -23,3 +23,11 @@ A compilação da API e cinco testes unitários passaram. Não há implementaç�
 Adicionados os 14 departamentos padrão e um catálogo de títulos profissionais sem instruções que possam ser confundidas com procedimentos internos. A avaliação de convite cobre expiração, revogação, limite de usos, domínio exato e aprovação. Essas regras são isoladas: exigem e-mail previamente verificado e não criam memberships. A futura implementação deve consumir o convite e criar o membership em uma única transação, com bloqueio ou atualização condicional, verificar contexto e permissões no servidor e não aceitar papéis privilegiados fornecidos pelo usuário.
 
 Verificação: build TypeScript da API e oito testes unitários passaram. A autenticação, persistência, RLS, endpoints, interface e testes de integração continuam pendentes; o critério de aceite não está atendido.
+
+## Conhecimento — início
+
+Adicionadas regras isoladas para transições de estados e escolha de uma versão aprovada para publicação, além de regra de visibilidade para autor, organização, departamento, cargo ou usuários específicos. A versão publicada anterior é preservada até a seleção explícita de uma versão aprovada. Consulte docs/knowledge/workflow.md. Nenhuma regra está ligada a endpoint ou persistência e não oferece proteção operacional.
+
+A API compilou e onze testes unitários passaram. Autenticação, multi-tenancy operacional, CRUD, editor, workflow persistido, auditoria, outbox, indexação, migrations, APIs e telas continuam pendentes. O critério de aceite não está atendido.
+
+Revisão: a regra isolada de leitura agora restringe versões não publicadas ao autor com membership ativo; a revisão por terceiros ainda requer fluxo próprio e autorização contextual. Doze testes unitários passaram após recompilação. As limitações de persistência, segurança operacional e critério de aceite acima permanecem.
