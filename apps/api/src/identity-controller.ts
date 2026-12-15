@@ -1,5 +1,6 @@
 ﻿import { Body, Controller, Get, HttpCode, HttpException, Post, Req, Res } from '@nestjs/common';
 import { IdentityRuntime } from './identity-runtime';
+import { isAllowedOrigin } from './feature-config';
 
 interface RequestContext { readonly ip: string; readonly headers: Record<string, string | string[] | undefined>; readonly cookies: Record<string, string | undefined> }
 interface ReplyContext {
@@ -23,7 +24,7 @@ export class IdentityController {
   constructor(private readonly runtime: IdentityRuntime) {}
 
   private origin(request: RequestContext): void {
-    if (request.headers.origin !== this.runtime.config.webOrigin) throw new HttpException('Forbidden', 403);
+    if (!isAllowedOrigin(request.headers.origin, this.runtime.config.webOrigin)) throw new HttpException('Forbidden', 403);
   }
   private get cookieName(): string { return this.runtime.config.secureCookie ? '__Host-kb_session' : 'kb_session'; }
   private cookieOptions(): object { return { path: '/', httpOnly: true, secure: this.runtime.config.secureCookie, sameSite: 'strict' }; }

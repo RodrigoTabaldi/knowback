@@ -14,3 +14,33 @@ export function identityConfig(env: NodeJS.ProcessEnv): IdentityConfig | null {
   if (!/^[1-9][0-9]?$/.test(poolMaxText) || Number(poolMaxText) > 50) throw new Error('Invalid database pool size');
   return { databaseUrl, webOrigin, deliveryKey, rateLimitKey, secureCookie: new URL(webOrigin).protocol === 'https:', poolMax: Number(poolMaxText) };
 }
+
+function isPrivateLanIpv4(hostname: string): boolean {
+  const match = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(hostname);
+  if (!match) return false;
+  const parts = match.slice(1).map(Number);
+  if (parts.some(n => n > 255)) return false;
+  const [a, b] = parts;
+  return a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
+}
+
+/** Strict origin check, allowing loopback and private LAN HTTP parity on the same port only when WEB_ORIGIN is local HTTP. */
+export function isAllowedOrigin(header: string | string[] | undefined, webOrigin: string): boolean {
+  if (typeof header !== 'string' || !header) return false;
+  if (header === webOrigin) return true;
+  try {
+    const configured = new URL(webOrigin);
+    if (configured.protocol !== 'http:' || (configured.hostname !== 'localhost' && configured.hostname !== '127.0.0.1')) {
+      return false;
+    }
+    const candidate = new URL(header);
+    const alternateHost = configured.hostname === 'localhost' ? '127.0.0.1' : 'localhost';
+    const hostAllowed = candidate.hostname === alternateHost || isPrivateLanIpv4(candidate.hostname);
+    return candidate.origin === header &&
+      candidate.protocol === 'http:' &&
+      hostAllowed &&
+      candidate.port === configured.port;
+  } catch {
+    return false;
+  }
+}

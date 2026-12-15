@@ -1,5 +1,6 @@
 import { Body, Controller, Get, HttpException, Param, Post, Req, Res } from '@nestjs/common';
 import { IdentityRuntime } from './identity-runtime';
+import { isAllowedOrigin } from './feature-config';
 import { PostgresLearning } from './learning/infrastructure/postgres-learning';
 import { PostgresContinuity } from './continuity/infrastructure/postgres-continuity';
 
@@ -18,7 +19,7 @@ export class LearningContinuityController {
 
   private async actor(request: RequestContext, reply: ReplyContext, write = false): Promise<string> {
     reply.header('Cache-Control', 'no-store');
-    if (write && request.headers.origin !== this.runtime.config.webOrigin) throw new HttpException('Forbidden', 403);
+    if (write && !isAllowedOrigin(request.headers.origin, this.runtime.config.webOrigin)) throw new HttpException('Forbidden', 403);
     const name = this.runtime.config.secureCookie ? '__Host-kb_session' : 'kb_session';
     const session = await this.runtime.sessions.authenticate(request.cookies[name] ?? '');
     if (!session) throw new HttpException('Unauthorized', 401);

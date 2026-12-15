@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { BookCheck, Search, Send, Sparkles } from 'lucide-react';
+import { ArrowUp, BookCheck, Sparkles } from 'lucide-react';
 
 interface FoundEntry {
   id: string;
@@ -25,6 +25,7 @@ export function AssistantPanel({ organizationId, organizationName }: { organizat
     setBusy(true);
     setError('');
     setAsked(term);
+    setResults(null);
     try {
       const response = await fetch(
         `/api/organizations/${encodeURIComponent(organizationId)}/knowledge?q=${encodeURIComponent(term)}&page=0`,
@@ -41,82 +42,93 @@ export function AssistantPanel({ organizationId, organizationName }: { organizat
   }
 
   return (
-    <section className="workspace-module assistant-stage" id="modulo-assistente" aria-labelledby="assistant-title">
-      <div className="assistant-header">
-        <div>
-          <h3 id="assistant-title">Assistente IA — Consulta à Memória Corporativa</h3>
-          <p className="module-subtitle">
-            Consultas fundamentadas nos registros publicados e aprovados de {organizationName}.
-          </p>
-        </div>
-        <span className="status-pill">
-          <Sparkles size={12} aria-hidden="true" />
-          Busca Lexical Ativa · Síntese LLM em desenvolvimento
-        </span>
-      </div>
+    <>
+      <header className="kb-section-head">
+        <h2 id="assistant-title">Assistente</h2>
+        <p>Pergunte como algo é feito na {organizationName}. A resposta mostra apenas registros publicados, sempre com a fonte.</p>
+      </header>
 
-      {asked && (
-        <div className="assistant-thread">
-          <div className="assistant-user-msg">
-            <span className="avatar-badge">VC</span>
-            <div>
-              <div className="assistant-meta">Sua consulta</div>
-              <p>{asked}</p>
-            </div>
+      <div className="kb-assistant">
+        <div className="kb-assistant-window">
+          <div className="kb-assistant-bar">
+            <span className="kb-assistant-lights" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span className="kb-assistant-name">Consulta à memória</span>
+            <span className="kb-tag kb-tag-honest">
+              <Sparkles size={12} aria-hidden="true" />
+              Busca por palavras ativa. Respostas geradas por IA ainda em desenvolvimento.
+            </span>
           </div>
 
-          <div className="assistant-ai-card">
-            <div className="assistant-ai-badge">
-              <Sparkles size={13} aria-hidden="true" />
-              KnowBack · Fontes Verificadas
-            </div>
-            {error ? (
-              <p className="auth-error" role="alert">{error}</p>
-            ) : results === null ? (
-              <p>Consultando registros…</p>
-            ) : results.length === 0 ? (
-              <p className="module-empty">
-                Nenhuma evidência publicada encontrada para &ldquo;{asked}&rdquo;. A KnowBack não inventa respostas sem fontes aprovadas.
+          <div className="kb-assistant-thread" aria-live="polite">
+            {!asked ? (
+              <p className="kb-assistant-idle">
+                Experimente perguntar sobre um processo, um sistema ou um erro recorrente. Se ninguém registrou e publicou ainda, a KnowBack diz isso em vez de inventar.
               </p>
             ) : (
-              <ol className="assistant-citations">
-                {results.map((item, idx) => (
-                  <li key={item.id}>
-                    <div className="citation-num">{idx + 1}</div>
-                    <div>
-                      <strong>
-                        {item.title} {item.version ? `(v${item.version})` : ''}
-                      </strong>
-                      <p>{item.body}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
+              <>
+                <div className="kb-msg kb-msg-user">
+                  <span className="kb-msg-label">Sua consulta</span>
+                  <p>{asked}</p>
+                </div>
+                <div className="kb-msg kb-msg-answer">
+                  <span className="kb-msg-label">
+                    <BookCheck size={13} aria-hidden="true" />
+                    Fontes publicadas
+                  </span>
+                  {error ? (
+                    <p className="kb-alert" role="alert">
+                      {error}
+                    </p>
+                  ) : results === null ? (
+                    <p className="kb-typing" aria-label="Consultando registros">
+                      <i />
+                      <i />
+                      <i />
+                    </p>
+                  ) : results.length === 0 ? (
+                    <p className="kb-empty">
+                      Nenhuma evidência publicada encontrada para &ldquo;{asked}&rdquo;. A KnowBack não inventa respostas sem fontes aprovadas.
+                    </p>
+                  ) : (
+                    <ol className="kb-citations">
+                      {results.map((item, idx) => (
+                        <li key={item.id} style={{ animationDelay: `${Math.min(idx, 6) * 50}ms` }}>
+                          <span className="kb-citation-num">{idx + 1}</span>
+                          <div>
+                            <strong>
+                              {item.title} {item.version ? <span className="kb-version">v{item.version}</span> : null}
+                            </strong>
+                            <p>{item.body}</p>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </div>
+              </>
             )}
-            <div className="assistant-footer-note">
-              <BookCheck size={14} aria-hidden="true" />
-              <span>Respostas exibem apenas registros publicados na empresa; síntese generativa conectada ao RAG em construção.</span>
-            </div>
           </div>
-        </div>
-      )}
 
-      <form className="assistant-prompt-bar" onSubmit={ask}>
-        <span className="kbd-pill" aria-hidden="true">
-          <Search size={13} />
-        </span>
-        <input
-          aria-label={`Perguntar à memória da ${organizationName}`}
-          placeholder={`Perguntar à memória da ${organizationName}…`}
-          value={question}
-          onChange={e => setQuestion(e.target.value)}
-          maxLength={200}
-          required
-        />
-        <button className="assistant-send-btn" type="submit" disabled={busy} aria-label="Enviar consulta">
-          <Send size={15} aria-hidden="true" />
-        </button>
-      </form>
-    </section>
+          <form className="kb-prompt" onSubmit={ask}>
+            <input
+              id="assistant-question"
+              aria-label={`Perguntar à memória da ${organizationName}`}
+              placeholder={`Perguntar à memória da ${organizationName}…`}
+              value={question}
+              onChange={e => setQuestion(e.target.value)}
+              maxLength={200}
+              required
+            />
+            <button className="kb-prompt-send" type="submit" disabled={busy || !question.trim()} aria-label="Enviar consulta">
+              <ArrowUp size={16} aria-hidden="true" />
+            </button>
+          </form>
+        </div>
+      </div>
+    </>
   );
 }

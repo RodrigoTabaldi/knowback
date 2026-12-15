@@ -1,5 +1,6 @@
 import { Body, Controller, Get, HttpException, Param, Post, Req, Res } from '@nestjs/common';
 import { IdentityRuntime } from '../identity-runtime';
+import { isAllowedOrigin } from '../feature-config';
 import { PostgresOrganizationCreator } from './infrastructure/postgres-organization-creator';
 import { UniqueConstraintViolationException } from '@mikro-orm/core';
 import { PostgresOrganizationList } from './infrastructure/postgres-organization-list';
@@ -23,7 +24,7 @@ export class OrganizationsController {
 
   private async actor(request: RequestContext, reply: ReplyContext): Promise<string> {
     reply.header('Cache-Control', 'no-store');
-    if (request.headers.origin !== this.runtime.config.webOrigin) throw new HttpException('Forbidden', 403);
+    if (!isAllowedOrigin(request.headers.origin, this.runtime.config.webOrigin)) throw new HttpException('Forbidden', 403);
     const cookieName = this.runtime.config.secureCookie ? '__Host-kb_session' : 'kb_session';
     const session = await this.runtime.sessions.authenticate(request.cookies[cookieName] ?? '');
     if (!session) throw new HttpException('Unauthorized', 401);
@@ -145,7 +146,7 @@ export class OrganizationsController {
   @Post()
   async create(@Req() request: RequestContext, @Res({ passthrough: true }) reply: ReplyContext, @Body() raw: unknown): Promise<{ id: string }> {
     reply.header('Cache-Control', 'no-store');
-    if (request.headers.origin !== this.runtime.config.webOrigin) throw new HttpException('Forbidden', 403);
+    if (!isAllowedOrigin(request.headers.origin, this.runtime.config.webOrigin)) throw new HttpException('Forbidden', 403);
     const cookieName = this.runtime.config.secureCookie ? '__Host-kb_session' : 'kb_session';
     const session = await this.runtime.sessions.authenticate(request.cookies[cookieName] ?? '');
     if (!session) throw new HttpException('Unauthorized', 401);

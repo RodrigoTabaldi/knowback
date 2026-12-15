@@ -13,7 +13,7 @@ test('author creates, submits, approves, publishes and searches knowledge', asyn
     const items = status && (!term || (status === 'published' && title.toLowerCase().includes(term.toLowerCase()))) ? [{ id: 'entry', title, body, status, can_submit: status === 'draft', can_review: status === 'pending_review', can_publish: status === 'approved' }] : [];
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(items) });
   });
-  await page.goto('/area'); await page.getByRole('button', { name: 'Selecionar Empresa A' }).click();
+  await page.goto('/area');
   await page.getByLabel('Título', { exact: true }).fill('Impressora'); await page.getByLabel('Conteúdo', { exact: true }).fill('Reinicie o equipamento.');
   await page.getByRole('button', { name: 'Salvar rascunho' }).click();
   await page.getByRole('button', { name: 'Enviar para revisão' }).click();
@@ -34,7 +34,7 @@ test('a regular member can register and submit a resolution without administrato
     if (request.method() === 'POST') { status = 'draft'; return route.fulfill({ status: 201, contentType: 'application/json', body: '{"id":"entry"}' }); }
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(status ? [{ id: 'entry', title: 'Resolução', body: 'Reiniciar', status, can_submit: status === 'draft', can_review: false, can_publish: false }] : []) });
   });
-  await page.goto('/area'); await page.getByRole('button', { name: 'Selecionar Empresa A' }).click();
+  await page.goto('/area');
   await page.getByLabel('Título', { exact: true }).fill('Resolução'); await page.getByLabel('Conteúdo', { exact: true }).fill('Reiniciar');
   await page.getByRole('button', { name: 'Salvar rascunho' }).click(); await page.getByRole('button', { name: 'Enviar para revisão' }).click();
   await expect(page.getByText('Em revisão', { exact: true })).toBeVisible();
@@ -50,7 +50,7 @@ test('knowledge pagination loads the next and previous page', async ({ page }) =
     const items = pageNumber === '1' ? [{ id: 'last', title: 'Último conhecimento', body: 'Conteúdo final', status: 'published', can_submit: false, can_review: false, can_publish: false }] : Array.from({ length: 50 }, (_, index) => ({ id: String(index), title: `Conhecimento ${index}`, body: 'Conteúdo', status: 'published', can_submit: false, can_review: false, can_publish: false }));
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(items) });
   });
-  await page.goto('/area'); await page.getByRole('button', { name: 'Selecionar Empresa A' }).click();
+  await page.goto('/area');
   await page.getByRole('button', { name: 'Próxima página' }).click();
   await expect(page.getByText('Último conhecimento')).toBeVisible();
   await page.getByRole('button', { name: 'Página anterior' }).click();

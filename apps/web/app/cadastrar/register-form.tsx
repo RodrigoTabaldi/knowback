@@ -38,6 +38,10 @@ export function RegisterForm() {
           setMessage('Muitas tentativas recentes. Aguarde alguns minutos e tente novamente.');
         } else if (response.status === 400) {
           setMessage('Verifique os dados informados, o comprimento da senha e os aceites obrigatórios.');
+        } else if (response.status === 403) {
+          setMessage('Origem da requisição não autorizada. Verifique o endereço de acesso.');
+        } else if (response.status >= 500 || response.status === 404) {
+          setMessage('Serviço de cadastro indisponível no momento. Verifique se a API está ativa e configurada.');
         } else {
           setMessage('Não foi possível concluir o cadastro agora. Tente novamente mais tarde.');
         }

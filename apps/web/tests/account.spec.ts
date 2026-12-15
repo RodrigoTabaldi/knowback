@@ -7,7 +7,9 @@ test('account checks the server session and logs out', async ({ page }) => {
   await page.route('**/api/organizations', route => route.fulfill({ status: 200, contentType: 'application/json', body: '[{"id":"one","name":"Empresa A","slug":"empresa-a","role":"owner"}]' }));
   await page.goto('/area');
   await expect(page.getByRole('status')).toContainText('Sessão ativa');
+  await page.getByRole('button', { name: /Trocar empresa/ }).click();
   await expect(page.getByText('Empresa A (empresa-a)')).toBeVisible();
+  await page.getByRole('button', { name: 'Conta' }).click();
   await page.getByRole('button', { name: 'Sair da conta' }).click();
   await expect(page.getByRole('link', { name: 'Entrar na conta' })).toBeVisible();
   await page.reload();
@@ -28,7 +30,6 @@ test('an owner can create a code and a user can submit a code to join', async ({
   await page.route('**/api/organizations/one/invitations', route => route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ token: code }) }));
   await page.route('**/api/organizations/invitations/accept', route => { expect(route.request().postDataJSON()).toEqual({ token: code }); return route.fulfill({ status: 201, contentType: 'application/json', body: '{"joined":true}' }); });
   await page.goto('/area');
-  await page.getByRole('button', { name: 'Selecionar Empresa A' }).click();
   await page.getByRole('button', { name: 'Criar código de convite' }).click();
   await expect(page.getByText(`Código: ${code}`)).toBeVisible();
   await page.getByLabel('Código de convite').fill(code);
@@ -42,9 +43,9 @@ test('selecting a company loads only its authorized interviews and switching cle
   await page.route('**/api/organizations/one/continuity-interviews', route => route.fulfill({ status: 200, contentType: 'application/json', body: '[{"id":"interview","reason":"vacation","status":"in_progress","can_edit":true}]' }));
   await page.route('**/api/organizations/two/continuity-interviews', route => route.fulfill({ status: 403 }));
   await page.goto('/area');
-  await page.getByRole('button', { name: 'Selecionar Empresa A' }).click();
   await expect(page.getByText('Férias — Em andamento')).toBeVisible();
-  await page.getByRole('button', { name: 'Selecionar Empresa B' }).click();
+  await page.getByRole('button', { name: /Trocar empresa/ }).click();
+  await page.getByRole('button', { name: /Selecionar Empresa B/ }).click();
   await expect(page.getByText('Férias — Em andamento')).toHaveCount(0);
   await expect(page.getByRole('alert').filter({ hasText: 'Não foi possível carregar as entrevistas' })).toBeVisible();
 });
@@ -62,7 +63,6 @@ test('creates an interview for the authenticated user and reloads the list', asy
     return route.fulfill({ status: 200, contentType: 'application/json', body: created ? '[{"id":"interview","reason":"vacation","status":"draft","can_edit":true}]' : '[]' });
   });
   await page.goto('/area');
-  await page.getByRole('button', { name: 'Selecionar Empresa A' }).click();
   await page.getByRole('button', { name: 'Criar minha entrevista' }).click();
   await expect(page.getByText('Férias — Rascunho')).toBeVisible();
   let status = 'draft';
@@ -123,13 +123,13 @@ test('owner can list and create learning paths and revoke all sessions', async (
   });
 
   await page.goto('/area');
-  await page.getByRole('button', { name: 'Selecionar Empresa A' }).click();
   await expect(page.getByText('Onboarding Técnico')).toBeVisible();
   await page.getByLabel('Título da trilha').fill('Trilha Suporte');
   await page.getByLabel(/ID do departamento/).fill(deptId);
   await page.getByRole('button', { name: 'Criar trilha' }).click();
   await expect(page.getByText('Trilha Suporte')).toBeVisible();
 
+  await page.getByRole('button', { name: 'Conta' }).click();
   await page.getByRole('button', { name: 'Encerrar todas as sessões' }).click();
   await expect(page.getByText('Sua sessão não está ativa.')).toBeVisible();
 });

@@ -832,14 +832,25 @@ body { background: var(--bg); }
   backdrop-filter: blur(14px);
 }
 .app-topbar-inner {
-  max-width: 1360px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 12px 24px;
+  padding: 10px 24px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
+}
+.app-topbar-tabs-row {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 24px;
+  border-top: 1px solid var(--brand-line);
+}
+.app-topbar-tabs-row .workspace-tabs-bar {
+  margin-top: 0;
+  padding: 6px 0;
+  border-bottom: 0;
 }
 .app-topbar-left { display: flex; align-items: center; gap: 12px; }
 .app-brand { display: inline-flex; align-items: center; }
@@ -861,7 +872,8 @@ body { background: var(--bg); }
   font-size: 12px;
   font-weight: 600;
 }
-.app-body { max-width: 1360px; width: 100%; margin: 0 auto; padding: 24px; display: grid; gap: 22px; }
+.workspace-active { margin-top: 0; padding-top: 0; border-top: 0; }
+.app-body { max-width: 1440px; width: 100%; margin: 0 auto; padding: 20px 24px; display: grid; gap: 22px; }
 .app-org-bar { margin: 0; padding: 20px; border: 1px solid var(--brand-line); border-radius: 16px; background: #111827; }
 .app-onboarding-band { padding-top: 6px; }
 .workspace-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -1176,7 +1188,8 @@ html[data-theme=light] .workspace-action-btn.is-active { background: #4f46e5; co
 html[data-theme=light] .workspace-danger-btn:hover:not(:disabled) { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
 html[data-theme=light] .module-icon,
 html[data-theme=light] .status-pill { border-color: rgba(79, 70, 229, .32); background: #eef2ff; color: #3730a3; }
-html[data-theme=light] .app-topbar { background: rgba(255, 255, 255, .95); border-color: rgba(100, 116, 139, .2); }
+html[data-theme=light] .app-topbar { background: rgba(255, 255, 255, .96); border-color: rgba(100, 116, 139, .2); }
+html[data-theme=light] .app-topbar-tabs-row { border-color: rgba(100, 116, 139, .18); }
 html[data-theme=light] .app-session-pill,
 html[data-theme=light] .app-org-bar,
 html[data-theme=light] .continuity-metric-row,

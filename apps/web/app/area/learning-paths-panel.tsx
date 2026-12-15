@@ -1,7 +1,6 @@
 'use client';
 
 import { FormEvent, useEffect, useState } from 'react';
-import { GraduationCap } from 'lucide-react';
 
 interface LearningPath {
   id: string;
@@ -86,48 +85,51 @@ export function LearningPathsPanel({ organizationId }: { organizationId: string 
   }
 
   return (
-    <section className="workspace-module" id="modulo-trilhas" aria-labelledby="learning-title">
-      <div className="module-header">
-        <span className="module-icon" aria-hidden="true">
-          <GraduationCap size={18} />
-        </span>
-        <div>
-          <h3 id="learning-title">Trilhas de aprendizagem</h3>
-          <p className="module-subtitle">Estruture o onboarding por departamento ou cargo autorizado.</p>
-        </div>
+    <div className="kb-panel" id="modulo-trilhas" aria-labelledby="learning-title">
+      <div className="kb-panel-head">
+        <h3 id="learning-title">Trilhas de aprendizagem</h3>
+        <span className="kb-count">{paths?.length ?? 0}</span>
       </div>
+      <p className="kb-muted kb-small">Estruture o onboarding por departamento ou cargo autorizado.</p>
 
-      {error && <p className="auth-error" role="alert">{error}</p>}
+      {error && <p className="kb-alert" role="alert">{error}</p>}
 
       {paths === null ? (
-        <p>Carregando trilhas…</p>
+        <p className="kb-muted">Carregando trilhas…</p>
       ) : paths.length === 0 ? (
-        <p className="module-empty">Nenhuma trilha cadastrada nesta empresa.</p>
+        <p className="kb-empty">Nenhuma trilha cadastrada nesta empresa.</p>
       ) : (
-        <ul className="workspace-list">
+        <ul className="kb-rows">
           {paths.map(path => (
-            <li key={path.id}>
-              <span>{path.title}</span>
-              <span className="status-pill">{pathStatuses[path.status] ?? path.status}</span>
+            <li key={path.id} className="kb-row-item">
+              <span className={`kb-dot is-${path.status}`} aria-hidden="true" />
+              <span className="kb-row-label">{path.title}</span>
+              <span className={`kb-status is-${path.status}`}>{pathStatuses[path.status] ?? path.status}</span>
             </li>
           ))}
         </ul>
       )}
 
-      <form className="auth-form" onSubmit={createPath}>
-        <label htmlFor="learning-title-input">Título da trilha</label>
-        <input id="learning-title-input" name="title" type="text" maxLength={200} required placeholder="Ex.: Onboarding de Suporte" />
+      <form className="kb-form" onSubmit={createPath}>
+        <div className="kb-field">
+          <label htmlFor="learning-title-input">Título da trilha</label>
+          <input id="learning-title-input" name="title" type="text" maxLength={200} required placeholder="Ex.: Onboarding de Suporte" />
+        </div>
 
-        <label htmlFor="learning-dept-id">ID do departamento (opcional se informar cargo)</label>
-        <input id="learning-dept-id" name="departmentId" type="text" maxLength={36} placeholder="UUID do departamento" />
+        <div className="kb-field">
+          <label htmlFor="learning-dept-id">ID do departamento (opcional se informar cargo)</label>
+          <input id="learning-dept-id" name="departmentId" type="text" maxLength={36} placeholder="UUID do departamento" />
+        </div>
 
-        <label htmlFor="learning-job-id">ID do cargo (opcional se informar departamento)</label>
-        <input id="learning-job-id" name="jobTitleId" type="text" maxLength={36} placeholder="UUID do cargo" />
+        <div className="kb-field">
+          <label htmlFor="learning-job-id">ID do cargo (opcional se informar departamento)</label>
+          <input id="learning-job-id" name="jobTitleId" type="text" maxLength={36} placeholder="UUID do cargo" />
+        </div>
 
-        <button className="auth-submit" type="submit" disabled={busy}>
+        <button className="kb-btn kb-btn-primary kb-btn-block" type="submit" disabled={busy}>
           {busy ? 'Criando trilha…' : 'Criar trilha'}
         </button>
       </form>
-    </section>
+    </div>
   );
 }

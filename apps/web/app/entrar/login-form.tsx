@@ -15,7 +15,17 @@ export function LoginForm() {
     try {
       const response = await fetch('/api/identity/login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
       if (!response.ok) {
-        setMessage(response.status === 401 ? 'E-mail ou senha inválidos.' : 'Não foi possível entrar. Tente novamente mais tarde.');
+        if (response.status === 401) {
+          setMessage('E-mail ou senha inválidos.');
+        } else if (response.status === 429) {
+          setMessage('Muitas tentativas recentes. Aguarde alguns minutos e tente novamente.');
+        } else if (response.status === 403) {
+          setMessage('Origem da requisição não autorizada. Verifique o endereço de acesso.');
+        } else if (response.status >= 500 || response.status === 404) {
+          setMessage('Serviço de autenticação indisponível no momento. Verifique se a API está ativa e configurada.');
+        } else {
+          setMessage('Não foi possível entrar. Tente novamente mais tarde.');
+        }
         setState('error'); return;
       }
       window.location.assign('/area');

@@ -1,7 +1,7 @@
 'use client';
 
-import { FormEvent, useCallback, useEffect, useState } from 'react';
-import { Users } from 'lucide-react';
+import { FormEvent, ReactNode, useCallback, useEffect, useState } from 'react';
+
 
 interface Structure {
   departments: { id: string; name: string }[];
@@ -28,7 +28,7 @@ const roles = [
   ['viewer', 'Visualizador'],
 ] as const;
 
-export function MembersStructurePanel({ organizationId }: { organizationId: string }) {
+export function MembersStructurePanel({ organizationId, aside }: { organizationId: string; aside?: ReactNode }) {
   const [structure, setStructure] = useState<Structure | null>(null);
   const [members, setMembers] = useState<Member[] | null>(null);
   const [error, setError] = useState('');
@@ -47,6 +47,9 @@ export function MembersStructurePanel({ organizationId }: { organizationId: stri
       if (membersRes.ok) {
         const m = (await membersRes.json()) as Member[];
         setMembers(m);
+      } else {
+        setMembers([]);
+        setError('Não foi possível carregar as pessoas da empresa.');
       }
     } catch {
       if (!signal?.aborted) setError('Não foi possível carregar estrutura e membros.');
@@ -139,95 +142,121 @@ export function MembersStructurePanel({ organizationId }: { organizationId: stri
   }
 
   return (
-    <section className="workspace-module" id="modulo-equipe" aria-labelledby="team-title">
-      <div className="module-header">
-        <span className="module-icon" aria-hidden="true">
-          <Users size={18} />
-        </span>
-        <div>
-          <h3 id="team-title">Equipe, departamentos e cargos</h3>
-          <p className="module-subtitle">Gerencie papéis de acesso, cargos profissionais e vínculos departamentais.</p>
-        </div>
-      </div>
+    <>
+      <header className="kb-section-head">
+        <h2 id="team-title">Equipe</h2>
+        <p>Papéis de acesso, cargos e departamentos. O cargo descreve a função; o papel define o que cada pessoa pode fazer.</p>
+      </header>
 
-      {error && <p className="auth-error" role="alert">{error}</p>}
+      {error && <p className="kb-alert" role="alert">{error}</p>}
 
-      {structure && (
-        <div className="structure-summary">
-          <p className="field-help">
-            <strong>{structure.departments.length}</strong> departamentos · <strong>{structure.jobTitles.length}</strong> cargos cadastrados
-          </p>
-          {structure.jobTitles.length > 0 && (
-            <div className="hierarchy-steps">
-              {structure.jobTitles.map(jt => (
-                <span key={jt.id} className="status-pill">{jt.name}</span>
+      <div className="kb-split kb-split-wide">
+        <div className="kb-panel kb-panel-flush">
+          <div className="kb-panel-head kb-panel-head-pad">
+            <h3>Pessoas</h3>
+            <span className="kb-count">{members?.length ?? 0}</span>
+          </div>
+          {members === null ? (
+            <p className="kb-muted kb-pad">Carregando pessoas…</p>
+          ) : members.length === 0 ? (
+            <p className="kb-empty kb-pad">Nenhuma pessoa encontrada. Gere um código de convite para trazer a equipe.</p>
+          ) : (
+            <ul className="kb-people">
+              {members.map(member => (
+                <li key={member.userId} className="kb-person">
+                  <div className="kb-person-id">
+                    <span className="kb-avatar" aria-hidden="true">
+                      {member.fullName
+                        .split(/\s+/)
+                        .slice(0, 2)
+                        .map(part => part[0]?.toUpperCase() ?? '')
+                        .join('')}
+                    </span>
+                    <span>
+                      <strong>{member.fullName}</strong>
+                      <small>{member.email}</small>
+                    </span>
+                  </div>
+                  <div className="kb-person-controls">
+                    <select
+                      aria-label={`Papel de ${member.fullName}`}
+                      value={member.role}
+                      disabled={busy}
+                      onChange={e => void updateRole(member.userId, e.target.value, member.status)}
+                    >
+                      {roles.map(([val, label]) => (
+                        <option key={val} value={val}>{label}</option>
+                      ))}
+                    </select>
+                    <select
+                      aria-label={`Status de ${member.fullName}`}
+                      value={member.status}
+                      disabled={busy}
+                      onChange={e => void updateRole(member.userId, member.role, e.target.value)}
+                    >
+                      <option value="active">Ativo</option>
+                      <option value="suspended">Suspenso</option>
+                    </select>
+                  </div>
+                  {structure && (
+                    <form className="kb-person-context" onSubmit={e => void assignContext(e, member.userId)}>
+                      <select aria-label={`Departamento de ${member.fullName}`} name="departmentId" defaultValue={member.departmentIds[0] ?? ''}>
+                        <option value="">Sem departamento</option>
+                        {structure.departments.map(d => (
+                          <option key={d.id} value={d.id}>{d.name}</option>
+                        ))}
+                      </select>
+                      <select aria-label={`Cargo de ${member.fullName}`} name="jobTitleId" defaultValue={member.jobTitleIds[0] ?? ''}>
+                        <option value="">Sem cargo</option>
+                        {structure.jobTitles.map(jt => (
+                          <option key={jt.id} value={jt.id}>{jt.name}</option>
+                        ))}
+                      </select>
+                      <button className="kb-btn kb-btn-soft kb-btn-sm" type="submit" disabled={busy}>
+                        Vincular contexto
+                      </button>
+                    </form>
+                  )}
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </div>
-      )}
 
-      <form className="auth-form" onSubmit={createJobTitle}>
-        <label htmlFor="job-title-name">Novo cargo</label>
-        <input id="job-title-name" name="name" type="text" maxLength={120} required placeholder="Ex.: Analista de Suporte N2" />
-        <label htmlFor="job-title-desc">Descrição (opcional)</label>
-        <input id="job-title-desc" name="description" type="text" maxLength={500} />
-        <button className="auth-submit" type="submit" disabled={busy}>
-          {busy ? 'Salvando…' : 'Cadastrar cargo'}
-        </button>
-      </form>
-
-      {members && members.length > 0 && (
-        <ul className="workspace-list">
-          {members.map(member => (
-            <li key={member.userId} className="member-row">
-              <div>
-                <strong>{member.fullName}</strong> <span className="field-help">({member.email})</span>
-              </div>
-              <div className="member-controls">
-                <select
-                  aria-label={`Papel de ${member.fullName}`}
-                  value={member.role}
-                  disabled={busy}
-                  onChange={e => void updateRole(member.userId, e.target.value, member.status)}
-                >
-                  {roles.map(([val, label]) => (
-                    <option key={val} value={val}>{label}</option>
-                  ))}
-                </select>
-                <select
-                  aria-label={`Status de ${member.fullName}`}
-                  value={member.status}
-                  disabled={busy}
-                  onChange={e => void updateRole(member.userId, member.role, e.target.value)}
-                >
-                  <option value="active">Ativo</option>
-                  <option value="suspended">Suspenso</option>
-                </select>
-              </div>
+        <div className="kb-stack">
+          <div className="kb-panel">
+            <div className="kb-panel-head">
+              <h3>Cargos</h3>
               {structure && (
-                <form className="member-context-form" onSubmit={e => void assignContext(e, member.userId)}>
-                  <select aria-label={`Departamento de ${member.fullName}`} name="departmentId" defaultValue={member.departmentIds[0] ?? ''}>
-                    <option value="">Sem departamento</option>
-                    {structure.departments.map(d => (
-                      <option key={d.id} value={d.id}>{d.name}</option>
-                    ))}
-                  </select>
-                  <select aria-label={`Cargo de ${member.fullName}`} name="jobTitleId" defaultValue={member.jobTitleIds[0] ?? ''}>
-                    <option value="">Sem cargo</option>
-                    {structure.jobTitles.map(jt => (
-                      <option key={jt.id} value={jt.id}>{jt.name}</option>
-                    ))}
-                  </select>
-                  <button className="workspace-action-btn" type="submit" disabled={busy}>
-                    Vincular contexto
-                  </button>
-                </form>
+                <span className="kb-muted kb-small">
+                  {structure.departments.length} departamentos, {structure.jobTitles.length} cargos
+                </span>
               )}
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+            </div>
+            {structure && structure.jobTitles.length > 0 && (
+              <div className="kb-tags">
+                {structure.jobTitles.map(jt => (
+                  <span key={jt.id} className="kb-tag">{jt.name}</span>
+                ))}
+              </div>
+            )}
+            <form className="kb-form" onSubmit={createJobTitle}>
+              <div className="kb-field">
+                <label htmlFor="job-title-name">Novo cargo</label>
+                <input id="job-title-name" name="name" type="text" maxLength={120} required placeholder="Ex.: Analista de Suporte N2" />
+              </div>
+              <div className="kb-field">
+                <label htmlFor="job-title-desc">Descrição (opcional)</label>
+                <input id="job-title-desc" name="description" type="text" maxLength={500} />
+              </div>
+              <button className="kb-btn kb-btn-primary kb-btn-block" type="submit" disabled={busy}>
+                {busy ? 'Salvando…' : 'Cadastrar cargo'}
+              </button>
+            </form>
+          </div>
+          {aside}
+        </div>
+      </div>
+    </>
   );
 }

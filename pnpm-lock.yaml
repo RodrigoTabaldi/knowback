@@ -86,6 +86,9 @@ importers:
 
   apps/web:
     dependencies:
+      geist:
+        specifier: ^1.10.0
+        version: 1.10.0(next@15.5.29(@playwright/test@1.66.0)(@types/node@24.10.13)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))
       lucide-react:
         specifier: ^1.91.0
         version: 1.91.0(@types/react@19.2.14)(react@19.2.4)
@@ -924,6 +927,14 @@ packages:
 
   flatted@3.6.1:
     resolution: {integrity: sha512-y+dSAAo8rcx1/R6Z3XbZkNN2bou7nx+EhemVqSpklBZdLCxJbtCG4WnuGXrDanpFht8umbN0+4BLlf8wtDoLhg==}
+
+  geist@1.10.0:
+    resolution: {integrity: sha512-se//HRh8eqvCv5jtWppNgmtAegg9tDHEfLJJcd7uJTDD0PLNwD3HcLQISGXzksmKGEEqSOK2mAxU3foHLI1fjQ==}
+    peerDependencies:
+      next: '>=13.2.0'
+    peerDependenciesMeta:
+      next:
+        optional: true
 
   glob-parent@5.1.2:
     resolution: {integrity: sha512-AOIgSQCepiJYwP3ARnGx+5VnTu2HBYdzbGP45eLw1vr3zB3vZLeyed1sC9hnbcOc9/SrMyM5RPQrkGz4aS9Zow==}
@@ -2313,6 +2324,10 @@ snapshots:
       hookified: 1.15.1
 
   flatted@3.6.1: {}
+
+  geist@1.10.0(next@15.5.29(@playwright/test@1.66.0)(@types/node@24.10.13)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)):
+    optionalDependencies:
+      next: 15.5.29(@playwright/test@1.66.0)(@types/node@24.10.13)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
 
   glob-parent@5.1.2:
     dependencies:

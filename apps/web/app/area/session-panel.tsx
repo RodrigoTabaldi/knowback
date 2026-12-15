@@ -1,13 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { Building2, LogOut, ShieldAlert } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { KeyRound } from 'lucide-react';
 import { BrandLogo } from '../brand-logo';
 import { ThemeToggle } from '../theme-toggle';
 import { CreateOrganization } from './create-organization';
-import { OrganizationsList } from './organizations-list';
+import { Organization, OrganizationsList, isManagerialRole } from './organizations-list';
 import { AcceptInvitation } from './invitation-form';
+import { NavSection, TopBar, scrollToSection } from './top-bar';
 
 type State = 'loading' | 'authenticated' | 'unauthenticated' | 'error' | 'signing-out';
 
@@ -15,6 +16,9 @@ export function AccountPanel() {
   const [state, setState] = useState<State>('loading');
   const [revision, setRevision] = useState(0);
   const [userId, setUserId] = useState('');
+  const [organizations, setOrganizations] = useState<Organization[] | null>(null);
+  const [orgError, setOrgError] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -37,6 +41,50 @@ export function AccountPanel() {
     return () => controller.abort();
   }, []);
 
+  useEffect(() => {
+    if (state !== 'authenticated') return;
+    const controller = new AbortController();
+    setOrgError(false);
+    fetch('/api/organizations', { credentials: 'same-origin', cache: 'no-store', signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error('Request failed');
+        const data: unknown = await response.json();
+        if (
+          !Array.isArray(data) ||
+          !data.every(
+            item =>
+              item &&
+              typeof item.id === 'string' &&
+              typeof item.name === 'string' &&
+              typeof item.slug === 'string' &&
+              typeof item.role === 'string',
+          )
+        ) {
+          throw new Error('Invalid response');
+        }
+        setOrganizations(data);
+        setSelectedId(current => (current && data.some(o => o.id === current) ? current : (data[0]?.id ?? null)));
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setOrgError(true);
+      });
+    return () => controller.abort();
+  }, [state, revision]);
+
+  const focusSearch = useCallback(() => scrollToSection('memoria', 'knowledge-search'), []);
+  const focusComposer = useCallback(() => scrollToSection('memoria', 'knowledge-entry-title'), []);
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        focusSearch();
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [focusSearch]);
+
   async function logout(allDevices = false) {
     setState('signing-out');
     try {
@@ -50,43 +98,61 @@ export function AccountPanel() {
     }
   }
 
+  const activeOrg = organizations?.find(o => o.id === selectedId) ?? null;
+  const managerial = activeOrg ? isManagerialRole(activeOrg.role) : false;
+  const sections = useMemo<NavSection[]>(() => {
+    if (!activeOrg) return [];
+    return [
+      { id: 'visao-geral', label: 'Visão geral' },
+      { id: 'memoria', label: 'Memória' },
+      { id: 'assistente', label: 'Assistente' },
+      { id: 'continuidade', label: 'Continuidade' },
+      ...(managerial ? [{ id: 'equipe', label: 'Equipe' }] : []),
+    ];
+  }, [activeOrg, managerial]);
+
   if (state !== 'authenticated') {
     return (
-      <div className="auth-layout">
-        <div className="auth-card">
-          <div className="workspace-topbar">
-            <Link className="auth-brand" href="/" aria-label="Início da KnowBack">
+      <div className="kb-app kb-gate">
+        <div className="kb-ambient" aria-hidden="true" />
+        <div className="kb-gate-card">
+          <div className="kb-gate-top">
+            <Link className="kb-brand" href="/" aria-label="Início da KnowBack">
               <BrandLogo />
             </Link>
             <ThemeToggle />
           </div>
-          <div className="auth-context-icon" aria-hidden="true">
-            <Building2 size={19} />
-          </div>
+          <span className="kb-gate-icon" aria-hidden="true">
+            <KeyRound size={18} />
+          </span>
           <h1>Sua conta</h1>
-          {state === 'loading' && <p role="status">Verificando sessão…</p>}
+          {(state === 'loading' || state === 'signing-out') && (
+            <p role="status" className="kb-muted">
+              {state === 'loading' ? 'Verificando sessão…' : 'Encerrando sessão…'}
+            </p>
+          )}
           {state === 'unauthenticated' && (
-            <div className="workspace-empty-session">
-              <p>Sua sessão não está ativa.</p>
-              <div className="auth-links-row">
-                <Link className="auth-submit" href="/entrar">
+            <div className="kb-gate-body">
+              <p className="kb-muted">Sua sessão não está ativa.</p>
+              <div className="kb-row">
+                <Link className="kb-btn kb-btn-primary" href="/entrar">
                   Entrar na conta
                 </Link>
-                <Link className="auth-back" href="/cadastrar">
+                <Link className="kb-btn kb-btn-ghost" href="/cadastrar">
                   Criar conta
                 </Link>
               </div>
             </div>
           )}
           {state === 'error' && (
-            <>
-              <p className="auth-error" role="alert">
+            <div className="kb-gate-body">
+              <p className="kb-alert" role="alert">
                 Não foi possível verificar sua conta. Tente novamente.
               </p>
-              <button className="auth-submit" type="button" onClick={() => window.location.reload()}>
+              <button className="kb-btn kb-btn-primary" type="button" onClick={() => window.location.reload()}>
                 Tentar novamente
               </button>
-            </>
+            </div>
           )}
         </div>
       </div>
@@ -94,52 +160,43 @@ export function AccountPanel() {
   }
 
   return (
-    <div className="app-shell">
-      <header className="app-topbar">
-        <div className="app-topbar-inner">
-          <div className="app-topbar-left">
-            <Link className="app-brand" href="/" aria-label="Início da KnowBack">
-              <BrandLogo />
-            </Link>
-            <span className="app-divider" aria-hidden="true">/</span>
-            <h1 className="app-page-title">Espaço de Trabalho</h1>
-            <span role="status" className="sr-only">Sessão ativa</span>
-          </div>
+    <div className="kb-app">
+      <div className="kb-ambient" aria-hidden="true" />
+      <TopBar
+        organizations={organizations}
+        activeOrg={activeOrg}
+        sections={sections}
+        busy={false}
+        onSelectOrg={setSelectedId}
+        onAddCompany={() => scrollToSection('empresas', 'invitation-token')}
+        onSearch={focusSearch}
+        onCreate={focusComposer}
+        onLogout={allDevices => void logout(allDevices)}
+      />
+      <h1 className="sr-only">Sua conta</h1>
+      <span role="status" className="sr-only">
+        Sessão ativa
+      </span>
 
-          <div className="app-topbar-right">
-            <ThemeToggle />
-            <button
-              className="workspace-ghost-btn"
-              type="button"
-              disabled={state !== 'authenticated'}
-              onClick={() => void logout(false)}
-            >
-              <LogOut size={14} aria-hidden="true" />
-              Sair da conta
-            </button>
-            <button
-              className="workspace-ghost-btn workspace-danger-btn"
-              type="button"
-              disabled={state !== 'authenticated'}
-              onClick={() => void logout(true)}
-            >
-              <ShieldAlert size={14} aria-hidden="true" />
-              Encerrar todas as sessões
-            </button>
-          </div>
-        </div>
-      </header>
+      <div className="kb-main">
+        <OrganizationsList
+          organizations={organizations}
+          error={orgError}
+          activeOrg={activeOrg}
+          userId={userId}
+          onCompose={focusComposer}
+        />
 
-      <div className="app-body">
-        <OrganizationsList revision={revision} userId={userId} />
-
-        <details className="app-onboarding-accordion" open>
-          <summary>Criar nova empresa ou aceitar código de convite</summary>
-          <div className="workspace-onboarding-grid">
+        <section id="empresas" className="kb-section kb-companies" aria-labelledby="companies-title">
+          <header className="kb-section-head">
+            <h2 id="companies-title">{organizations && organizations.length === 0 ? 'Comece por uma empresa' : 'Outras empresas'}</h2>
+            <p>Entre com um código recebido de um administrador ou crie um espaço novo para a sua equipe.</p>
+          </header>
+          <div className="kb-companies-grid">
             <AcceptInvitation onJoined={() => setRevision(value => value + 1)} />
             <CreateOrganization onCreated={() => setRevision(value => value + 1)} />
           </div>
-        </details>
+        </section>
       </div>
     </div>
   );

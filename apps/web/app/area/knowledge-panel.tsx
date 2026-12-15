@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useCallback, useEffect, useState } from 'react';
-import { BookOpen } from 'lucide-react';
+import { Search } from 'lucide-react';
 
 interface Entry {
   id: string;
@@ -188,85 +188,86 @@ export function KnowledgePanel({ organizationId, role }: { organizationId: strin
     void load(activeQuery, targetPage, cursorStack[targetPage]);
   }
 
-  return (
-    <section className="organization-create" aria-labelledby="knowledge-title">
-      <div className="module-header">
-        <span className="module-icon" aria-hidden="true">
-          <BookOpen size={18} />
-        </span>
-        <div>
-          <h2 id="knowledge-title">Conhecimento</h2>
-          <p className="module-subtitle">Registre procedimentos, revise versões e pesquise conteúdo aprovado.</p>
-        </div>
-      </div>
+  const canCreate = ['owner', 'admin', 'manager', 'reviewer', 'contributor', 'member'].includes(role);
 
+  return (
+    <>
+      <header className="kb-section-head">
+        <h2 id="knowledge-title">Memória</h2>
+        <p>Procedimentos, soluções e experiências da equipe. Tudo começa como rascunho e só é publicado depois de revisado por uma pessoa.</p>
+      </header>
+
+      <div className={`kb-split kb-split-wide${canCreate ? '' : ' is-single'}`}>
+      <div className="kb-panel kb-panel-flush">
       <form
-        className="knowledge-search-row"
+        className="kb-search"
         onSubmit={event => {
           event.preventDefault();
           setCursorStack([undefined]);
           void load(query, 0);
         }}
       >
-        <div className="knowledge-search-field">
-          <label htmlFor="knowledge-search" className="sr-only">Pesquisar conteúdo publicado</label>
-          <input
-            id="knowledge-search"
-            placeholder="Pesquisar conteúdo publicado…"
-            value={query}
-            onChange={event => setQuery(event.target.value)}
-            maxLength={200}
-          />
-        </div>
-        <button className="workspace-primary-cta" type="submit">
+        <Search className="kb-search-icon" size={16} aria-hidden="true" />
+        <label htmlFor="knowledge-search" className="sr-only">Pesquisar conteúdo publicado</label>
+        <input
+          id="knowledge-search"
+          placeholder="Pesquisar conteúdo publicado…"
+          value={query}
+          onChange={event => setQuery(event.target.value)}
+          maxLength={200}
+        />
+        <button className="kb-btn kb-btn-primary kb-btn-sm" type="submit">
           Pesquisar
         </button>
       </form>
 
       {error && (
-        <p className="auth-error" role="alert">
+        <p className="kb-alert" role="alert">
           {error}
         </p>
       )}
 
       {loading ? (
-        <p>Carregando conhecimentos…</p>
+        <div className="kb-skeleton-list" aria-busy="true">
+          <span className="kb-skeleton kb-skeleton-card" />
+          <span className="kb-skeleton kb-skeleton-card" />
+          <p className="sr-only">Carregando conhecimentos…</p>
+        </div>
       ) : entries.length === 0 ? (
-        <p className="module-empty">Nenhum conhecimento encontrado.</p>
+        <p className="kb-empty">
+          {activeQuery ? `Nada publicado corresponde a “${activeQuery}”. Tente outras palavras.` : 'Nenhum conhecimento encontrado. Registre o primeiro procedimento ao lado.'}
+        </p>
       ) : (
-        <ul className="workspace-list">
+        <ul className="kb-records">
           {entries.map(entry => (
-            <li key={entry.id} className="memory-entry-card">
-              <div className="memory-entry-meta">
-                <span className="memory-record-kicker">REGISTRO</span>
-                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                  <span className="status-pill">{labels[entry.status] ?? entry.status}</span>
-                  {entry.version !== undefined && <span className="status-pill">v{entry.version}</span>}
-                  {entry.visibility && <span className="status-pill">{visibilityLabels[entry.visibility] ?? entry.visibility}</span>}
-                </div>
+            <li key={entry.id} className={`kb-record is-${entry.status}`}>
+              <div className="kb-record-meta">
+                <span className={`kb-status is-${entry.status}`}>{labels[entry.status] ?? entry.status}</span>
+                {entry.version !== undefined && <span className="kb-version">v{entry.version}</span>}
+                {entry.visibility && <span className="kb-tag">{visibilityLabels[entry.visibility] ?? entry.visibility}</span>}
               </div>
-              <h3 className="memory-entry-title">{entry.title}</h3>
-              <p className="memory-entry-body">{entry.body}</p>
+              <h3 className="kb-record-title">{entry.title}</h3>
+              <p className="kb-record-body">{entry.body}</p>
 
-              <div className="interview-actions">
+              <div className="kb-row kb-record-actions">
                 {entry.can_submit && (
-                  <button className="workspace-action-btn" type="button" disabled={busy} onClick={() => void transition(entry.id, 'pending_review')}>
+                  <button className="kb-btn kb-btn-soft kb-btn-sm" type="button" disabled={busy} onClick={() => void transition(entry.id, 'pending_review')}>
                     Enviar para revisão
                   </button>
                 )}
                 {entry.can_review && (
-                  <button className="workspace-action-btn" type="button" disabled={busy} onClick={() => void transition(entry.id, 'approved')}>
+                  <button className="kb-btn kb-btn-soft kb-btn-sm" type="button" disabled={busy} onClick={() => void transition(entry.id, 'approved')}>
                     Aprovar
                   </button>
                 )}
                 {entry.can_publish && (
-                  <button className="workspace-action-btn" type="button" disabled={busy} onClick={() => void transition(entry.id, 'published')}>
+                  <button className="kb-btn kb-btn-primary kb-btn-sm" type="button" disabled={busy} onClick={() => void transition(entry.id, 'published')}>
                     Publicar
                   </button>
                 )}
                 {entry.can_edit && (
                   <button
-                    className="workspace-ghost-btn"
+                    className="kb-btn kb-btn-ghost kb-btn-sm"
                     type="button"
                     disabled={busy}
                     onClick={() => setEditingId(editingId === entry.id ? null : entry.id)}
@@ -277,15 +278,21 @@ export function KnowledgePanel({ organizationId, role }: { organizationId: strin
               </div>
 
               {editingId === entry.id && (
-                <form className="auth-form" onSubmit={e => void saveEdit(e, entry.id)}>
-                  <label htmlFor={`edit-title-${entry.id}`}>Novo título</label>
-                  <input id={`edit-title-${entry.id}`} name="title" defaultValue={entry.title} required maxLength={200} />
-                  <label htmlFor={`edit-body-${entry.id}`}>Novo conteúdo</label>
-                  <textarea id={`edit-body-${entry.id}`} name="body" defaultValue={entry.body} required maxLength={20000} />
+                <form className="kb-form kb-record-edit" onSubmit={e => void saveEdit(e, entry.id)}>
+                  <div className="kb-field">
+                    <label htmlFor={`edit-title-${entry.id}`}>Novo título</label>
+                    <input id={`edit-title-${entry.id}`} name="title" defaultValue={entry.title} required maxLength={200} />
+                  </div>
+                  <div className="kb-field">
+                    <label htmlFor={`edit-body-${entry.id}`}>Novo conteúdo</label>
+                    <textarea id={`edit-body-${entry.id}`} name="body" defaultValue={entry.body} required maxLength={20000} />
+                  </div>
                   <input type="hidden" name="visibility" value={entry.visibility ?? 'organization'} />
-                  <button className="auth-submit" type="submit" disabled={busy}>
-                    Salvar edição
-                  </button>
+                  <div className="kb-row">
+                    <button className="kb-btn kb-btn-primary" type="submit" disabled={busy}>
+                      Salvar edição
+                    </button>
+                  </div>
                 </form>
               )}
             </li>
@@ -293,38 +300,51 @@ export function KnowledgePanel({ organizationId, role }: { organizationId: strin
         </ul>
       )}
 
-      <div className="interview-actions">
-        {page > 0 && (
-          <button className="workspace-ghost-btn" type="button" disabled={busy} onClick={prevPage}>
-            Página anterior
-          </button>
-        )}
-        {entries.length === 50 && page < 10000 && (
-          <button className="workspace-ghost-btn" type="button" disabled={busy} onClick={nextPage}>
-            Próxima página
-          </button>
-        )}
+      {(page > 0 || (entries.length === 50 && page < 10000)) && (
+        <div className="kb-row kb-pager">
+          {page > 0 && (
+            <button className="kb-btn kb-btn-ghost kb-btn-sm" type="button" disabled={busy} onClick={prevPage}>
+              Página anterior
+            </button>
+          )}
+          {entries.length === 50 && page < 10000 && (
+            <button className="kb-btn kb-btn-ghost kb-btn-sm" type="button" disabled={busy} onClick={nextPage}>
+              Próxima página
+            </button>
+          )}
+        </div>
+      )}
       </div>
 
-      {['owner', 'admin', 'manager', 'reviewer', 'contributor', 'member'].includes(role) && (
-        <form className="auth-form" onSubmit={create}>
-          <h3>Novo rascunho</h3>
-          <label htmlFor="knowledge-entry-title">Título</label>
-          <input id="knowledge-entry-title" name="title" required maxLength={200} />
-          <label htmlFor="knowledge-body">Conteúdo</label>
-          <textarea id="knowledge-body" name="body" required maxLength={20000} />
-          <label htmlFor="knowledge-visibility">Visibilidade</label>
-          <select id="knowledge-visibility" name="visibility" defaultValue="organization">
-            <option value="organization">Empresa inteira</option>
-            <option value="private">Privado (apenas autor)</option>
-            <option value="department">Departamento específico</option>
-            <option value="job_title">Cargo específico</option>
-          </select>
-          <button className="auth-submit" disabled={busy}>
+      {canCreate && (
+        <form className="kb-panel kb-composer kb-form" onSubmit={create}>
+          <div className="kb-panel-head">
+            <h3>Novo rascunho</h3>
+          </div>
+          <div className="kb-field">
+            <label htmlFor="knowledge-entry-title">Título</label>
+            <input id="knowledge-entry-title" name="title" required maxLength={200} placeholder="Ex.: Reprocessar lotes travados no ERP" />
+          </div>
+          <div className="kb-field">
+            <label htmlFor="knowledge-body">Conteúdo</label>
+            <textarea id="knowledge-body" name="body" required maxLength={20000} placeholder="O que aconteceu, o que você fez e como confirmar que funcionou." />
+          </div>
+          <div className="kb-field">
+            <label htmlFor="knowledge-visibility">Visibilidade</label>
+            <select id="knowledge-visibility" name="visibility" defaultValue="organization">
+              <option value="organization">Empresa inteira</option>
+              <option value="private">Privado (apenas autor)</option>
+              <option value="department">Departamento específico</option>
+              <option value="job_title">Cargo específico</option>
+            </select>
+          </div>
+          <button className="kb-btn kb-btn-primary kb-btn-block" disabled={busy}>
             Salvar rascunho
           </button>
+          <p className="kb-hint">Não inclua senhas nem dados pessoais desnecessários.</p>
         </form>
       )}
-    </section>
+      </div>
+    </>
   );
 }
