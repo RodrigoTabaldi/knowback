@@ -1,5 +1,38 @@
 # Estado de implementa??o
 
+## Etapa 8 — início parcial
+
+Conexão inicial: quando `IDENTITY_ENABLED=true` e a configuração obrigatória de identidade está presente, Nest registra o controller de identidade e as operações POST/GET `organizations/:organizationId/learning-paths` e `organizations/:organizationId/continuity-interviews`. Sessão e origem são verificadas no servidor; a associação ativa é consultada em cada transação. Por ausência de atribuições de departamentos a gestores, trilhas estão restritas a proprietários e administradores. Entrevistas podem ser criadas pelo próprio titular ou por proprietário/administrador e listadas apenas pelo titular ou criador. O teste HTTP/PostgreSQL usa sessões simuladas e verifica revogação de associação, privacidade, roles, tenant e origem; o teste de identidade existente verifica sessões no banco separadamente. A aplicação ainda não oferece criação de etapas, conclusões, respostas, revisão, IA, dashboards, notificações ou interface. A habilitação não constitui conclusão dos módulos.
+
+Verificação após a conexão: 43 testes unitários da API, 4 integrações PostgreSQL e 33 testes Python passaram. O build passou, com a web reproduzida do cache. `lint` não executa tarefas. A configuração e as limitações estão descritas no README.
+
+Continuação: Docker Desktop foi iniciado e o PostgreSQL local do Compose está em execução. As cinco migrations foram aplicadas. `Migration20261214000004` cria tabelas iniciais de trilhas, etapas, conclusões, entrevistas, respostas e rascunhos com chaves compostas e RLS por empresa. Três testes de integração passaram no PostgreSQL, incluindo leitura isolada das novas tabelas com papel sem bypass de RLS e o teste existente de identidade. RLS não implementa autorização entre usuários da mesma empresa; o esquema ainda não está ligado a repositórios de aplicação, endpoints, IA ou interface e não cobre revisão, histórico ou notificações. Passaram 43 testes unitários da API, 33 testes Python e build; lint não possui tarefas. Não apresentar os módulos como concluídos.
+
+Continuação: adicionadas regras isoladas para cálculo de progresso de trilha e estados de entrevista, além de criação de rascunho somente a partir de entrevista concluída. A orientação de entrevista proíbe solicitar credenciais e publicar automaticamente, mas texto de prompt não garante proteção técnica. Não há persistência, integração com IA, controle de acesso, endpoints ou telas para essas regras. Foram executados 43 testes unitários da API e 33 testes Python; o build passou (web em cache) e o lint continua sem tarefas configuradas. Os módulos solicitados continuam incompletos.
+
+O pedido atual autoriza iniciar Learning, Continuity, Risk e Insights, embora os fluxos essenciais das etapas anteriores ainda não estejam operacionais nem validados de ponta a ponta. Foi adicionada apenas a regra determinística `apps/api/src/risk/domain/continuity-risk.ts`, com critérios em `docs/product/continuity-risk-criteria.md` e testes unitários. Ela recebe contagens agregadas, explicita dados faltantes e não gera dados nem avalia indivíduos. Não há integração com banco, API, permissões, revisão por gestores ou dashboards. Learning, Continuity, Insights e as notificações solicitadas permanecem pendentes. Não declarar a etapa concluída.
+
+Verificação: 41 testes unitários da API e 33 testes Python passaram; build passou (web reproduzida do cache), incluindo compilação TypeScript da API. O comando de lint não executa tarefas. Docker está instalado, mas o daemon está inacessível, portanto não houve testes de banco, RLS ou ponta a ponta. Próximas ações: completar e validar identidade, associação, conhecimento publicado e recuperação autorizada; depois implementar persistência transacional, autorização e integração dos módulos, notificações por outbox e indicadores agregados reais.
+
+## Estado atual recuperado — etapa 7
+
+O pedido atual prioriza a etapa 7; a etapa 8 ainda não foi iniciada. Os títulos de commits não comprovam conclusão. A API registrada em `apps/api/src/main.ts` expõe apenas health e Swagger; a página Next.js é estática. Não há fluxo operacional de chat ou RAG, e nenhuma etapa de produto está concluída de ponta a ponta.
+
+- Etapa 1: monorepo, Compose, documentação e build iniciais; sem validação operacional completa.
+- Etapa 2: serviços e adaptadores de identidade, sessões e migrations parciais; controller não registrado, integração PostgreSQL não validada nesta sessão; faltam Google, recuperação e perfil.
+- Etapa 3: regras de autorização, catálogo, criação de empresa e algumas migrations/RLS; faltam integração à API, memberships completos e validação real de isolamento.
+- Etapa 4: regras de publicação e visibilidade; não há tabelas de conhecimento, API ou interface.
+- Etapa 5: contratos de eventos e funções Python; faltam captura, filas, outbox de domínio e processamento integrado.
+- Etapa 6: chunking, fusão de rankings, métricas e adaptador OpenAI de embeddings; faltam armazenamento, indexação e pesquisa autorizada operacionais.
+- Etapa 7: políticas, portas, busca Brave, componentes isolados de prompts, citações, recuperação e SSE; faltam persistência de conversas, integração, autorização atual, contabilização, interface e testes ponta a ponta.
+- Etapa 8: sem módulos Learning, Continuity, Risk ou Insights operacionais; não avançar antes do escopo autorizado.
+
+O daemon Docker estava indisponível; migrations e testes PostgreSQL/RLS não foram executados. Os testes unitários não comprovam isolamento em produção. O build passou, 37 testes da API foram reproduzidos do cache e 33 testes Python executados; `lint` não possui tarefas. Dependências de provedores, configurações e dados sensíveis devem ser autorizadas por empresa antes de uso. Prioridades: modelo persistente de conhecimento aprovado e recuperação autorizada, identidade integrada, conversa e controle transacional de uso, seguidos por integração e testes reais. Consulte `docs/ai/rag-architecture.md` e `docs/adr/0001-modular-monolith.md`.
+
+Continuação da etapa 7: `apps/api/src/assistant/infrastructure/openai-llm.ts` usa o SDK oficial, separa instruções dos dados, desativa armazenamento da resposta, limita saída e tempo e rejeita respostas incompletas. Exige autorização explícita ao criar o adaptador, mas essa autorização ainda não é conectada a configurações confiáveis; tampouco há controle de consumo, integração com o chat ou teste com provedor real. Após a alteração, 39 testes da API passaram. Não habilitar o adaptador em produção nessas condições.
+
+O serviço de citações agora exige tanto o identificador quanto a versão citada: se a versão atual mudar, a referência antiga deixa de resolver em vez de apontar silenciosamente para outra versão. A verificação continua dependente de um repositório real que aplique autorização e verifique a publicação vigente; o teste existente usa dados simulados. Após essa correção, passaram 39 testes da API e 33 testes Python.
+
 Funda??o inicial: workspace pnpm/Turbo, aplica??o Next.js m?nima, API NestJS/Fastify com health e Swagger, Compose local e documenta??o arquitetural. O endpoint health verifica apenas o processo.
 
 Ainda n?o implementado: autentica??o, multi-tenancy, MikroORM e migrations, regras de neg?cio, outbox, DLQ, workers, IA, Terraform, CI, Tailwind, shadcn/ui, logs estruturados completos, correlation IDs e testes. N?o usar em produ??o.
@@ -53,6 +86,12 @@ Continuação RAG: implementado adaptador de embeddings com SDK oficial OpenAI, 
 A avaliação agora também detecta identificadores proibidos em toda a lista retornada e representa recall como indefinido quando não há itens relevantes. Trinta e três testes unitários Python passaram; nenhum deles valida uma busca real. O PostgreSQL instalado localmente contém apenas o diretório de dados; servidor e pgvector não foram encontrados. A implementação integrada permanece pendente.
 
 ## Assistente empresarial — início
+
+Continuação: adicionados `PromptManager` versionado e `CitationService` com resolução novamente autorizada a cada acesso, além de testes unitários com repositório simulado. O repositório real deve verificar versão vigente e autorização no banco; a filtragem adicional não substitui essa verificação. Instruções no prompt não garantem resistência a prompt injection nem validam afirmações ou citações geradas. Esses componentes ainda não estão conectados ao RAG, a um modelo ou à API. Não há chat operacional, SSE, persistência de conversas, controle de custos ou testes integrados; o critério de aceite permanece pendente.
+
+A inicialização do ORM de identidade foi ajustada para a API tipada do driver PostgreSQL. O build do monorepo passou. Uma camada de recuperação percorre cargo, departamento e empresa, filtrando evidências novamente antes de avaliar suficiência. Ela depende de repositório que filtre permissões e versão vigente antes de carregar texto, de dados de associação confiáveis e de avaliador real de suficiência: nenhum está integrado. Os 32 testes da API e 33 testes Python passaram com componentes simulados; não validam PostgreSQL nem o assistente de ponta a ponta. O comando de lint não encontra tarefas configuradas.
+
+Foram acrescentados um serializador SSE com interrupção da leitura e uma fronteira de busca externa que exige consulta pública previamente revisada, autorizações atuais e reserva de cota. A autorização, a revisão e a cota são portas sem implementação persistente; não há endpoint SSE nem cancelamento efetivo de provedor conectado. A revisão humana de consultas é uma restrição conservadora temporária, não a formulação automática solicitada. Trinta e sete testes da API e 33 testes Python passaram, sem chamadas a provedores ou banco reais. O assistente permanece indisponível.
 
 Adicionada uma política de domínio para priorizar evidências suficientes de cargo, departamento e empresa, e negar pesquisa externa sem autorização da empresa, usuário, provedor e validação da consulta. As entradas ainda não vêm de serviços confiáveis; a política não executa recuperação, não protege dados por si só e não está conectada à API. Quatorze testes unitários da API passaram.
 

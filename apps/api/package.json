@@ -19,6 +19,7 @@
     "@nestjs/swagger": "11.2.6",
     "argon2": "^0.45.3",
     "nodemailer": "^10.6.7",
+    "openai": "^6.49.0",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2"
   },

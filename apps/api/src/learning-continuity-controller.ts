@@ -1,0 +1,66 @@
+import { Body, Controller, Get, HttpException, Param, Post, Req, Res } from '@nestjs/common';
+import { IdentityRuntime } from './identity-runtime';
+import { PostgresLearning } from './learning/infrastructure/postgres-learning';
+import { PostgresContinuity } from './continuity/infrastructure/postgres-continuity';
+
+interface RequestContext { readonly headers: Record<string, string | string[] | undefined>; readonly cookies: Record<string, string | undefined> }
+interface ReplyContext { header(name: string, value: string): ReplyContext }
+
+@Controller('organizations/:organizationId')
+export class LearningContinuityController {
+  private readonly learning: PostgresLearning;
+  private readonly continuity: PostgresContinuity;
+
+  constructor(private readonly runtime: IdentityRuntime) {
+    this.learning = new PostgresLearning(runtime.orm);
+    this.continuity = new PostgresContinuity(runtime.orm);
+  }
+
+  private async actor(request: RequestContext, reply: ReplyContext, write = false): Promise<string> {
+    reply.header('Cache-Control', 'no-store');
+    if (write && request.headers.origin !== this.runtime.config.webOrigin) throw new HttpException('Forbidden', 403);
+    const name = this.runtime.config.secureCookie ? '__Host-kb_session' : 'kb_session';
+    const session = await this.runtime.sessions.authenticate(request.cookies[name] ?? '');
+    if (!session) throw new HttpException('Unauthorized', 401);
+    return session.userId;
+  }
+
+  private body(value: unknown): Record<string, unknown> {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new HttpException('Invalid request', 400);
+    return value as Record<string, unknown>;
+  }
+
+  private async translate<T>(operation: () => Promise<T>): Promise<T> {
+    try { return await operation(); } catch (error) {
+      if (error instanceof Error && error.message === 'Forbidden') throw new HttpException('Forbidden', 403);
+      if (error instanceof Error && error.message === 'Invalid request') throw new HttpException('Invalid request', 400);
+      throw error;
+    }
+  }
+
+  @Get('learning-paths')
+  async paths(@Param('organizationId') org: string, @Req() req: RequestContext, @Res({ passthrough: true }) reply: ReplyContext) {
+    const actor = await this.actor(req, reply);
+    return this.translate(() => this.learning.list(org, actor));
+  }
+
+  @Post('learning-paths')
+  async createPath(@Param('organizationId') org: string, @Req() req: RequestContext, @Res({ passthrough: true }) reply: ReplyContext, @Body() input: unknown) {
+    const actor = await this.actor(req, reply, true), body = this.body(input);
+    if (typeof body.title !== 'string' || (body.departmentId != null && typeof body.departmentId !== 'string') || (body.jobTitleId != null && typeof body.jobTitleId !== 'string')) throw new HttpException('Invalid request', 400);
+    return { id: await this.translate(() => this.learning.create(org, actor, body.title as string, (body.departmentId as string | null | undefined) ?? null, (body.jobTitleId as string | null | undefined) ?? null)) };
+  }
+
+  @Get('continuity-interviews')
+  async interviews(@Param('organizationId') org: string, @Req() req: RequestContext, @Res({ passthrough: true }) reply: ReplyContext) {
+    const actor = await this.actor(req, reply);
+    return this.translate(() => this.continuity.list(org, actor));
+  }
+
+  @Post('continuity-interviews')
+  async createInterview(@Param('organizationId') org: string, @Req() req: RequestContext, @Res({ passthrough: true }) reply: ReplyContext, @Body() input: unknown) {
+    const actor = await this.actor(req, reply, true), body = this.body(input);
+    if (typeof body.subjectUserId !== 'string' || typeof body.reason !== 'string') throw new HttpException('Invalid request', 400);
+    return { id: await this.translate(() => this.continuity.create(org, actor, body.subjectUserId as string, body.reason as string)) };
+  }
+}

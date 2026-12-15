@@ -1,0 +1,53 @@
+require('reflect-metadata');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { randomUUID } = require('node:crypto');
+const { MikroORM } = require('@mikro-orm/postgresql');
+const { NestFactory } = require('@nestjs/core');
+const { FastifyAdapter } = require('@nestjs/platform-fastify');
+const cookie = require('@fastify/cookie');
+const { FeatureModule } = require('../../dist/feature-module');
+
+const url = process.env.TEST_DATABASE_URL;
+test('HTTP paths enforce membership, role, interview privacy, origin and revocation', { skip: !url }, async () => {
+  const orm = new MikroORM({ clientUrl: url, entities: [], discovery: { warnWhenNoEntities: false } });
+  await orm.connect();
+  const conn = orm.em.getConnection();
+  const org = randomUUID(), otherOrg = randomUUID(), department = randomUUID();
+  const owner = randomUUID(), member = randomUUID(), other = randomUUID();
+  const sessions = { owner, member, other };
+  const runtime = { orm, config: { webOrigin: 'http://localhost:3000', secureCookie: false }, sessions: { async authenticate(token) { return sessions[token] ? { userId: sessions[token] } : null; } } };
+  const app = await NestFactory.create(FeatureModule.register(runtime), new FastifyAdapter(), { logger: false });
+  try {
+    await app.register(cookie);
+    await app.init();
+    const server = app.getHttpAdapter().getInstance();
+    await server.ready();
+    await conn.execute('insert into organizations (id,name,slug) values (?, ?, ?), (?, ?, ?)', [org, 'A', org, otherOrg, 'B', otherOrg]);
+    for (const id of [owner, member, other]) await conn.execute('insert into identity_users (id,email,full_name,terms_accepted_at,privacy_accepted_at) values (?, ?, ?, now(), now())', [id, `${id}@example.com`, 'Test']);
+    for (const [tenant, user, role] of [[org, owner, 'owner'], [org, member, 'member'], [otherOrg, other, 'owner']]) {
+      await conn.execute("insert into organization_memberships (organization_id,user_id,role,status) values (?, ?, ?, 'active')", [tenant, user, role]);
+    }
+    await conn.execute('insert into organization_departments (organization_id,id,name) values (?, ?, ?)', [org, department, 'Test']);
+    const inject = (method, path, who, payload, origin = 'http://localhost:3000') => server.inject({ method, url: `/organizations/${org}/${path}`, headers: { cookie: `kb_session=${who}`, origin }, payload });
+    assert.equal((await inject('GET', 'learning-paths', 'missing')).statusCode, 401);
+    assert.equal((await inject('POST', 'learning-paths', 'owner', { title: 'Path', departmentId: department }, 'https://attacker.test')).statusCode, 403);
+    assert.equal((await inject('POST', 'learning-paths', 'member', { title: 'Path', departmentId: department })).statusCode, 403);
+    assert.equal((await inject('GET', 'learning-paths', 'other')).statusCode, 403);
+    assert.equal((await inject('POST', 'learning-paths', 'owner', { title: 'Path', departmentId: department })).statusCode, 201);
+    assert.equal((await inject('GET', 'learning-paths', 'owner')).json().length, 1);
+    assert.equal((await inject('POST', 'continuity-interviews', 'member', { subjectUserId: member, reason: 'vacation' })).statusCode, 201);
+    assert.equal((await inject('POST', 'continuity-interviews', 'member', { subjectUserId: owner, reason: 'vacation' })).statusCode, 403);
+    assert.equal((await inject('GET', 'continuity-interviews', 'owner')).json().length, 0);
+    assert.equal((await inject('GET', 'continuity-interviews', 'member')).json().length, 1);
+    await conn.execute("update organization_memberships set status = 'suspended' where organization_id = ? and user_id = ?", [org, member]);
+    assert.equal((await inject('GET', 'continuity-interviews', 'member')).statusCode, 403);
+  } finally {
+    await app.close();
+    await conn.execute('delete from learning_paths where organization_id = ?', [org]);
+    await conn.execute('delete from continuity_interviews where organization_id = ?', [org]);
+    await conn.execute('delete from organizations where id in (?, ?)', [org, otherOrg]);
+    await conn.execute('delete from identity_users where id in (?, ?, ?)', [owner, member, other]);
+    await orm.close();
+  }
+});

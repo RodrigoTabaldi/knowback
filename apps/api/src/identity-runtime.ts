@@ -1,4 +1,4 @@
-﻿import { MikroORM, PostgreSqlDriver } from '@mikro-orm/postgresql';
+import { MikroORM } from '@mikro-orm/postgresql';
 import { hashPassword } from './identity/infrastructure/password-hasher';
 import { DeliveryCipher } from './identity/infrastructure/delivery-cipher';
 import { PostgresRegistrationRepository } from './identity/infrastructure/postgres-registration-repository';
@@ -32,7 +32,8 @@ export class IdentityRuntime {
     if (!config.secureCookie && origin.protocol !== 'http:') throw new Error('Secure cookies are required for HTTPS');
     const cipher = new DeliveryCipher(config.deliveryKey);
     if (config.rateLimitKey.length < 32) throw new Error('Invalid rate limit key');
-    const orm = await MikroORM.init<PostgreSqlDriver>({ clientUrl: config.databaseUrl, entities: [], discovery: { warnWhenNoEntities: false } });
+    const orm = new MikroORM({ clientUrl: config.databaseUrl, entities: [], discovery: { warnWhenNoEntities: false } });
+    await orm.connect();
     try {
       const repository = new PostgresIdentityRepository(orm);
       const dummyHash = await hashPassword(randomDummyPassword());

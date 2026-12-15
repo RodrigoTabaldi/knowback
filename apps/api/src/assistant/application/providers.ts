@@ -9,5 +9,5 @@ export interface WebSearchProvider {
 }
 
 export interface LLMProvider {
-  stream(input: { readonly prompt: string; readonly maxOutputTokens: number; readonly signal?: AbortSignal }): AsyncIterable<string>;
+  stream(input: { readonly system: string; readonly prompt: string; readonly maxOutputTokens: number; readonly signal?: AbortSignal }): AsyncIterable<string>;
 }
