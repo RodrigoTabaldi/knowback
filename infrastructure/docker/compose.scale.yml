@@ -22,6 +22,7 @@ services:
       DATABASE_URL: postgresql://knowback_scale:local_scale_only@postgres:5432/knowback_scale
       IDENTITY_ENABLED: ${IDENTITY_ENABLED:-false}
       WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+      TRUST_PROXY: "true"
       DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-10}
       IDENTITY_DELIVERY_KEY_BASE64: ${IDENTITY_DELIVERY_KEY_BASE64:-}
       IDENTITY_RATE_LIMIT_KEY_BASE64: ${IDENTITY_RATE_LIMIT_KEY_BASE64:-}

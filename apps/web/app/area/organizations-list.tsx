@@ -5,6 +5,7 @@ import { Building2, MessageSquareText } from 'lucide-react';
 import { CreateInvitation } from './invitation-form';
 import { KnowledgePanel } from './knowledge-panel';
 import { LearningPathsPanel } from './learning-paths-panel';
+import { MembersStructurePanel } from './members-structure-panel';
 
 interface Organization {
   id: string;
@@ -250,6 +251,7 @@ function Workspace({ organization, userId }: { organization: Organization; userI
           <a href="#modulo-conhecimento">Conhecimento</a>
           <a href="#modulo-entrevistas">Entrevistas</a>
           {isManagerial && <a href="#modulo-trilhas">Trilhas</a>}
+          {isManagerial && <a href="#modulo-equipe">Equipe</a>}
           {isManagerial && <a href="#modulo-convites">Convites</a>}
         </nav>
       </div>
@@ -265,6 +267,7 @@ function Workspace({ organization, userId }: { organization: Organization; userI
       </div>
 
       {isManagerial && <LearningPathsPanel organizationId={organization.id} />}
+      {isManagerial && <MembersStructurePanel organizationId={organization.id} />}
 
       <section id="modulo-entrevistas" className="workspace-module" aria-labelledby="interviews-title">
         <div className="module-header">

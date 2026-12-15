@@ -93,4 +93,33 @@ export class IdentityController {
     await this.runtime.sessions.logoutAll(session.userId);
     reply.header('Cache-Control', 'no-store').clearCookie(this.cookieName, this.cookieOptions());
   }
+
+  @Post('password-reset/request') @HttpCode(202)
+  async requestPasswordReset(@Req() request: RequestContext, @Body() raw: unknown): Promise<{ message: string }> {
+    this.origin(request);
+    const body = objectBody(raw);
+    const email = textField(body, 'email', 254).trim().toLowerCase();
+    await this.limit('reset-request-ip', request.ip, 20);
+    await this.limit('reset-request-email', email, 5);
+    await this.runtime.passwordReset.requestReset(email);
+    return { message: 'If eligible, password reset instructions will be sent.' };
+  }
+
+  @Post('password-reset/confirm') @HttpCode(200)
+  async confirmPasswordReset(@Req() request: RequestContext, @Body() raw: unknown): Promise<{ reset: boolean }> {
+    this.origin(request);
+    await this.limit('reset-confirm-ip', request.ip, 20);
+    const body = objectBody(raw);
+    try {
+      const reset = await this.runtime.passwordReset.confirmReset(
+        textField(body, 'token', 43),
+        textField(body, 'password', 512),
+        textField(body, 'confirmPassword', 512),
+      );
+      return { reset };
+    } catch (error) {
+      if (error instanceof Error && error.message === 'Invalid password reset') throw new HttpException('Invalid password reset', 400);
+      throw error;
+    }
+  }
 }

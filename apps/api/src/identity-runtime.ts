@@ -7,6 +7,8 @@ import { PostgresRateLimiter } from './identity/infrastructure/postgres-rate-lim
 import { RegistrationService } from './identity/application/registration-service';
 import { SessionService } from './identity/application/session-service';
 import { EmailVerificationService } from './identity/application/email-verification-service';
+import { PasswordResetService } from './identity/application/password-reset-service';
+import { PostgresPasswordResetRepository } from './identity/infrastructure/postgres-password-reset-repository';
 
 export interface IdentityConfig {
   readonly databaseUrl: string;
@@ -25,6 +27,7 @@ export class IdentityRuntime {
     readonly sessions: SessionService,
     readonly verification: EmailVerificationService,
     readonly limiter: PostgresRateLimiter,
+    readonly passwordReset: PasswordResetService,
   ) {}
 
   static async create(config: IdentityConfig): Promise<IdentityRuntime> {
@@ -41,7 +44,8 @@ export class IdentityRuntime {
       return new IdentityRuntime(orm, config,
         new RegistrationService(new PostgresRegistrationRepository(orm, cipher)),
         new SessionService(repository, dummyHash, 7 * 24 * 60 * 60 * 1000),
-        new EmailVerificationService(repository), new PostgresRateLimiter(orm, config.rateLimitKey));
+        new EmailVerificationService(repository), new PostgresRateLimiter(orm, config.rateLimitKey),
+        new PasswordResetService(new PostgresPasswordResetRepository(orm, cipher)));
     } catch (error) { await orm.close(); throw error; }
   }
 }
