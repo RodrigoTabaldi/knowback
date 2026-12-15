@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { CheckCircle2, LoaderCircle } from 'lucide-react';
 
 export function VerificationForm() {
   const token = useRef('');
@@ -25,7 +26,7 @@ export function VerificationForm() {
     } catch { setState('error'); }
   }
   if (state === 'loading') return <p role="status">Preparando confirmação…</p>;
-  if (state === 'success') return <p role="status">E-mail confirmado. Agora você pode entrar.</p>;
+  if (state === 'success') return <p className="verify-success" role="status"><CheckCircle2 size={18} aria-hidden="true" />E-mail confirmado. Agora você pode entrar.</p>;
   if (state === 'invalid') return <p role="alert">O link de confirmação é inválido, expirou ou já foi utilizado.</p>;
-  return <><p>{state === 'error' ? 'Não foi possível confirmar o e-mail. Tente novamente.' : 'Confirme seu endereço de e-mail para acessar sua conta.'}</p><button className="auth-submit verify-button" type="button" disabled={state === 'submitting'} onClick={verify}>{state === 'submitting' ? 'Confirmando…' : 'Confirmar e-mail'}</button></>;
+  return <><p>{state === 'error' ? 'Não foi possível confirmar o e-mail. Tente novamente.' : 'Confirme seu endereço de e-mail para acessar sua conta.'}</p><button className="auth-submit verify-button" type="button" disabled={state === 'submitting'} onClick={verify}>{state === 'submitting' ? <><LoaderCircle className="button-spinner" size={17} aria-hidden="true" />Confirmando...</> : <>Confirmar e-mail</>}</button></>;
 }

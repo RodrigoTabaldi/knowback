@@ -148,3 +148,10 @@ Continuação do assistente: adicionados contratos de LLM e busca e um adaptador
 ## Continuação Identity
 
 Adicionado hash e verificação de senhas Argon2id e uma primeira migration MikroORM para usuários, sessões e desafios com digest de tokens. O runner exige DATABASE_URL. O build e 18 testes da API passaram; a tentativa de aplicar a migration falhou com ECONNREFUSED em localhost:5432. A migration não foi validada em PostgreSQL e não está conectada a casos de uso ou endpoints. Autenticação, multi-tenancy e demais fluxos continuam incompletos.
+
+## Interface — aplicação da identidade visual oficial
+
+Aplicada a paleta do manual KnowBack v1.0 (Deep Obsidian, Electric Indigo, Alabaster, Muted Slate e Light Slate) e as assinaturas oficiais clara/escura e o ícone independente extraídos das pranchas do PDF fornecido pelo usuário. As telas existentes receberam superfícies, bordas, ícones, interações de foco/hover, animações discretas e menu móvel operável por teclado. O design evita sombras projetadas e respeita `prefers-reduced-motion`, conforme o manual. O portfólio continua como referência apenas de linguagem de interação.
+
+Validação: build da aplicação web concluído com sucesso em Node.js 26.13.0 (a CI está configurada para Node.js 22). Revisão manual via Playwright em desktop e mobile confirmou a troca de tema/logo, abertura e navegação do menu e ausência de overflow horizontal a 390 px. A suíte E2E do projeto não foi executada nesta alteração.
+Aviso do build: o Next.js informou que o plugin ESLint do Next nao foi detectado na configuracao ESLint atual; o build concluiu mesmo assim.

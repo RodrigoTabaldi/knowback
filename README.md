@@ -247,6 +247,8 @@ AGENTS.md                    Instruções de trabalho para agentes e contribuido
 - [Threat model](docs/security/threat-model.md) · [revisão de segurança](docs/security/review-2026-12.md)
 - [Decisões arquiteturais (ADRs)](docs/adr/) · [design frontend](docs/architecture/frontend-design.md)
 
+- [Identidade visual e manual oficial](docs/architecture/brand-identity.md) - [PDF do manual](docs/brand/Manual%20de%20Identidade%20Visual%20-%20KnowBack.pdf)
+
 ---
 
 **KnowBack — O conhecimento permanece, mesmo quando as pessoas vão embora.**

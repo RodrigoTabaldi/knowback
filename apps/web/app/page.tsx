@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowRight, BookOpen, Boxes, Check, CircleHelp, GitBranch, LockKeyhole, Sparkles } from 'lucide-react';
 import { copy } from './text';
-import { ThemeToggle } from './theme-toggle';
+import { SiteNavigation } from './site-navigation';
+import { BrandLogo, BrandSymbol } from './brand-logo';
 
 const principles = [
   { number: '01', icon: BookOpen, title: copy.principles.capture.title, text: copy.principles.capture.text },
@@ -8,14 +9,13 @@ const principles = [
   { number: '03', icon: Sparkles, title: copy.principles.find.title, text: copy.principles.find.text },
 ];
 function Brand() {
-  return <a className="brand" href="#inicio" aria-label="KnowBack — início"><span className="brand-mark" aria-hidden="true"><span /><span /><span /><span /></span><span>knowback<span className="brand-dot">.</span></span></a>;
+  return <a className="brand" href="#inicio" aria-label="Início da KnowBack"><BrandLogo /></a>;
 }
 export default function Home() {
   return <>
     <a className="skip-link" href="#conteudo">{copy.skip}</a>
     <header className="header" id="inicio"><div className="header-inner">
-      <Brand /><nav className="desktop-nav" aria-label={copy.navLabel}><a href="#problema">{copy.nav.problem}</a><a href="#abordagem">{copy.nav.approach}</a><a href="#principios">{copy.nav.principles}</a></nav>
-      <div className="header-actions"><ThemeToggle />{process.env.NEXT_PUBLIC_IDENTITY_ENABLED === 'true' && <a className="header-link" href="/entrar">Entrar</a>}<a className="header-link" href="#abordagem">{copy.nav.discover}<ArrowRight size={15} aria-hidden="true" /></a></div>
+      <Brand /><SiteNavigation identityEnabled={process.env.NEXT_PUBLIC_IDENTITY_ENABLED === 'true'} />
     </div></header>
     <main id="conteudo"><section className="hero"><div className="hero-inner">
       <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-dot" />{copy.eyebrow}</div>
@@ -24,7 +24,7 @@ export default function Home() {
         <p className="availability"><span />{copy.availability}</p></div>
       <div className="hero-art" aria-hidden="true"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" />
         <div className="node node-a"><BookOpen size={18} /></div><div className="node node-b"><GitBranch size={18} /></div><div className="node node-c"><Boxes size={18} /></div><div className="node node-d"><CircleHelp size={18} /></div>
-        <div className="core"><span className="core-mark"><span /><span /><span /><span /></span><small>KNOWBACK</small></div>
+        <div className="core"><BrandSymbol /><small>KNOWBACK</small></div>
         <span className="art-label art-label-one">conhecimento</span><span className="art-label art-label-two">continuidade</span><span className="art-label art-label-three">contexto</span>
       </div></div><div className="hero-bottom"><span>{copy.hero.bottomLeft}</span><span>{copy.hero.bottomRight} <span className="tiny-star">✳</span></span></div></section>
       <section className="problem section-wrap" id="problema"><div className="section-kicker"><span>01 / {copy.problem.label}</span><span className="kicker-line" /></div>

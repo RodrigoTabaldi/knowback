@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from 'react';
 import Link from 'next/link';
+import { ArrowRight, LoaderCircle } from 'lucide-react';
 
 export function LoginForm() {
   const [state, setState] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
@@ -33,6 +34,6 @@ export function LoginForm() {
     <label htmlFor="email">E-mail</label><input id="email" name="email" type="email" autoComplete="email" required maxLength={254} />
     <label htmlFor="password">Senha</label><input id="password" name="password" type="password" autoComplete="current-password" required maxLength={512} />
     {message && <p className="auth-error" role="alert">{message}</p>}
-    <button className="auth-submit" type="submit" disabled={state === 'loading'}>{state === 'loading' ? 'Entrando…' : 'Entrar'}</button>
+    <button className="auth-submit" type="submit" disabled={state === 'loading'}>{state === 'loading' ? <><LoaderCircle className="button-spinner" size={17} aria-hidden="true" />Entrando...</> : <>Entrar<ArrowRight size={16} aria-hidden="true" /></>}</button>
   </form>;
 }
