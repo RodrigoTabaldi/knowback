@@ -1,11 +1,23 @@
 'use client';
 
 import { FormEvent, useEffect, useState } from 'react';
-import { Building2, MessageSquareText } from 'lucide-react';
+import {
+  AlertTriangle,
+  BookOpen,
+  ChevronDown,
+  Home,
+  MessageSquareText,
+  Plus,
+  Search,
+  Sparkles,
+  Users,
+  Zap,
+} from 'lucide-react';
 import { CreateInvitation } from './invitation-form';
 import { KnowledgePanel } from './knowledge-panel';
 import { LearningPathsPanel } from './learning-paths-panel';
 import { MembersStructurePanel } from './members-structure-panel';
+import { AssistantPanel } from './assistant-panel';
 
 interface Organization {
   id: string;
@@ -24,6 +36,17 @@ interface Answer {
   question: string;
   answer: string;
 }
+
+type WorkspaceTab = 'all' | 'overview' | 'structure' | 'memory' | 'assistant' | 'quick' | 'risk';
+
+const TABS: { id: Exclude<WorkspaceTab, 'all'>; label: string; icon: typeof Home }[] = [
+  { id: 'overview', label: 'Visão Geral', icon: Home },
+  { id: 'structure', label: 'Departamentos & Cargos', icon: Users },
+  { id: 'memory', label: 'Memória Corporativa', icon: BookOpen },
+  { id: 'assistant', label: 'Assistente IA', icon: Sparkles },
+  { id: 'quick', label: 'Registro Rápido', icon: Zap },
+  { id: 'risk', label: 'Risco & Continuidade', icon: AlertTriangle },
+];
 
 const reasons: Record<string, string> = {
   departure: 'Desligamento',
@@ -49,6 +72,15 @@ const roleLabels: Record<string, string> = {
   member: 'Membro',
   viewer: 'Visualizador',
 };
+
+function initials(name: string): string {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(w => w[0]?.toUpperCase() ?? '')
+    .join('') || 'KB';
+}
 
 function InterviewDetails({
   organizationId,
@@ -179,12 +211,25 @@ function InterviewDetails({
 }
 
 function Workspace({ organization, userId }: { organization: Organization; userId: string }) {
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('all');
   const [interviews, setInterviews] = useState<Interview[] | null>(null);
   const [error, setError] = useState(false);
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
   const [createError, setCreateError] = useState('');
   const [selectedInterview, setSelectedInterview] = useState<string | null>(null);
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setActiveTab('memory');
+        requestAnimationFrame(() => document.getElementById('knowledge-search')?.focus());
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -239,102 +284,186 @@ function Workspace({ organization, userId }: { organization: Organization; userI
   }
 
   const isManagerial = ['owner', 'admin'].includes(organization.role);
+  const show = (tab: Exclude<WorkspaceTab, 'all'>) => activeTab === 'all' || activeTab === tab;
+  const activeInterviews = interviews?.filter(i => i.status === 'draft' || i.status === 'in_progress').length ?? 0;
+  const completedInterviews = interviews?.filter(i => i.status === 'completed').length ?? 0;
 
   return (
     <section className="workspace-active" aria-labelledby="workspace-title">
-      <div className="workspace-active-header">
-        <div>
-          <span className="status-pill">{roleLabels[organization.role] ?? organization.role}</span>
-          <h2 id="workspace-title">Empresa selecionada: {organization.name}</h2>
-        </div>
-        <nav className="workspace-quick-nav" aria-label="Atalhos da empresa">
-          <a href="#modulo-conhecimento">Conhecimento</a>
-          <a href="#modulo-entrevistas">Entrevistas</a>
-          {isManagerial && <a href="#modulo-trilhas">Trilhas</a>}
-          {isManagerial && <a href="#modulo-equipe">Equipe</a>}
-          {isManagerial && <a href="#modulo-convites">Convites</a>}
+      <div className="workspace-nav-shell">
+        <nav className="workspace-tabs-bar" aria-label="Módulos do espaço de trabalho">
+          {TABS.map(tab => {
+            const Icon = tab.icon;
+            const isCurrent = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                className={`workspace-tab${isCurrent ? ' is-active' : ''}`}
+                aria-pressed={isCurrent}
+                onClick={() => setActiveTab(isCurrent ? 'all' : tab.id)}
+              >
+                <Icon size={15} aria-hidden="true" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
         </nav>
-      </div>
 
-      {isManagerial && (
-        <div id="modulo-convites" className="workspace-module">
-          <CreateInvitation organizationId={organization.id} />
-        </div>
-      )}
-
-      <div id="modulo-conhecimento" className="workspace-module">
-        <KnowledgePanel organizationId={organization.id} role={organization.role} />
-      </div>
-
-      {isManagerial && <LearningPathsPanel organizationId={organization.id} />}
-      {isManagerial && <MembersStructurePanel organizationId={organization.id} />}
-
-      <section id="modulo-entrevistas" className="workspace-module" aria-labelledby="interviews-title">
-        <div className="module-header">
-          <span className="module-icon" aria-hidden="true">
-            <MessageSquareText size={18} />
-          </span>
-          <div>
-            <h3 id="interviews-title">Entrevistas de transferência</h3>
-            <p className="module-subtitle">Registre conhecimento crítico em desligamentos, férias ou mudanças de cargo.</p>
-          </div>
-        </div>
-
-        {error ? (
-          <p className="auth-error" role="alert">
-            Não foi possível carregar as entrevistas. Verifique seu acesso e atualize a página.
-          </p>
-        ) : interviews === null ? (
-          <p>Carregando entrevistas…</p>
-        ) : interviews.length === 0 ? (
-          <p className="module-empty">Nenhuma entrevista disponível para você.</p>
-        ) : (
-          <ul className="workspace-list">
-            {interviews.map(interview => (
-              <li key={interview.id}>
-                <span>
-                  {reasons[interview.reason] ?? 'Transferência'} — {statuses[interview.status] ?? 'Estado desconhecido'}
-                </span>
-                <button className="workspace-action-btn" type="button" onClick={() => setSelectedInterview(interview.id)}>
-                  Abrir entrevista
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {!error &&
-          interviews
-            ?.filter(interview => interview.id === selectedInterview)
-            .map(interview => (
-              <InterviewDetails
-                key={interview.id}
-                organizationId={organization.id}
-                interview={interview}
-                onChange={() => setRevision(value => value + 1)}
-              />
-            ))}
-
-        <form className="auth-form" onSubmit={createInterview}>
-          <label htmlFor="transfer-reason">Motivo da transferência</label>
-          <select id="transfer-reason" name="reason" defaultValue="vacation">
-            {Object.entries(reasons).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-          {createError && (
-            <p className="auth-error" role="alert">
-              {createError}
-            </p>
-          )}
-          <button className="auth-submit" type="submit" disabled={busy}>
-            {busy ? 'Criando…' : 'Criar minha entrevista'}
+        <div className="workspace-header-actions">
+          <button
+            type="button"
+            className="workspace-search-shortcut"
+            onClick={() => {
+              setActiveTab('memory');
+              document.getElementById('knowledge-search')?.focus();
+            }}
+          >
+            <Search size={14} aria-hidden="true" />
+            <span>Buscar na memória…</span>
+            <kbd>⌘&nbsp;K</kbd>
           </button>
-        </form>
-        <p className="field-help">Não informe senhas nem dados pessoais desnecessários. O criador da entrevista também pode ler as respostas.</p>
-      </section>
+          <button
+            type="button"
+            className="workspace-primary-cta"
+            onClick={() => {
+              setActiveTab('quick');
+              document.getElementById('knowledge-entry-title')?.focus();
+            }}
+          >
+            <Plus size={15} aria-hidden="true" />
+            Novo Registro
+          </button>
+        </div>
+      </div>
+
+      <h2 id="workspace-title" className="sr-only">
+        Empresa selecionada: {organization.name}
+      </h2>
+
+      <div className="workspace-two-col">
+        <div className="workspace-main-col">
+          {(activeTab === 'overview' || activeTab === 'assistant') && (
+            <AssistantPanel organizationId={organization.id} organizationName={organization.name} />
+          )}
+
+          {(show('memory') || show('quick') || activeTab === 'overview') && (
+            <div id="modulo-conhecimento" className="workspace-module">
+              <KnowledgePanel organizationId={organization.id} role={organization.role} />
+            </div>
+          )}
+
+          {(show('structure') || activeTab === 'overview') && isManagerial && (
+            <MembersStructurePanel organizationId={organization.id} />
+          )}
+
+          {show('risk') && isManagerial && <LearningPathsPanel organizationId={organization.id} />}
+
+          {(show('risk') || activeTab === 'overview') && (
+            <section id="modulo-entrevistas" className="workspace-module" aria-labelledby="interviews-title">
+              <div className="module-header">
+                <span className="module-icon" aria-hidden="true">
+                  <MessageSquareText size={18} />
+                </span>
+                <div>
+                  <h3 id="interviews-title">Entrevistas de transferência</h3>
+                  <p className="module-subtitle">Registre conhecimento crítico em desligamentos, férias ou mudanças de cargo.</p>
+                </div>
+              </div>
+
+              {error ? (
+                <p className="auth-error" role="alert">
+                  Não foi possível carregar as entrevistas. Verifique seu acesso e atualize a página.
+                </p>
+              ) : interviews === null ? (
+                <p>Carregando entrevistas…</p>
+              ) : interviews.length === 0 ? (
+                <p className="module-empty">Nenhuma entrevista disponível para você.</p>
+              ) : (
+                <ul className="workspace-list">
+                  {interviews.map(interview => (
+                    <li key={interview.id}>
+                      <span>
+                        {reasons[interview.reason] ?? 'Transferência'} — {statuses[interview.status] ?? 'Estado desconhecido'}
+                      </span>
+                      <button className="workspace-action-btn" type="button" onClick={() => setSelectedInterview(interview.id)}>
+                        Abrir entrevista
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {!error &&
+                interviews
+                  ?.filter(interview => interview.id === selectedInterview)
+                  .map(interview => (
+                    <InterviewDetails
+                      key={interview.id}
+                      organizationId={organization.id}
+                      interview={interview}
+                      onChange={() => setRevision(value => value + 1)}
+                    />
+                  ))}
+
+              <form className="auth-form" onSubmit={createInterview}>
+                <label htmlFor="transfer-reason">Motivo da transferência</label>
+                <select id="transfer-reason" name="reason" defaultValue="vacation">
+                  {Object.entries(reasons).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+                {createError && (
+                  <p className="auth-error" role="alert">
+                    {createError}
+                  </p>
+                )}
+                <button className="auth-submit" type="submit" disabled={busy}>
+                  {busy ? 'Criando…' : 'Criar minha entrevista'}
+                </button>
+              </form>
+              <p className="field-help">Não informe senhas nem dados pessoais desnecessários. O criador da entrevista também pode ler as respostas.</p>
+            </section>
+          )}
+        </div>
+
+        <aside className="workspace-side-col" aria-label="Ficha de continuidade e convites">
+          <section className="workspace-module continuity-summary-card">
+            <h3>Risco de Continuidade</h3>
+            <p className="module-subtitle">Indicadores reais de {organization.name}</p>
+            <div className="continuity-metrics">
+              <div className="continuity-metric-row">
+                <span>Entrevistas ativas</span>
+                <span className="status-pill">{activeInterviews}</span>
+              </div>
+              <div className="continuity-metric-row">
+                <span>Entrevistas concluídas</span>
+                <span className="status-pill">{completedInterviews}</span>
+              </div>
+              <div className="continuity-metric-row">
+                <span>Seu papel</span>
+                <span className="status-pill">{roleLabels[organization.role] ?? organization.role}</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="workspace-primary-cta"
+              style={{ width: '100%', marginTop: '14px' }}
+              onClick={() => setActiveTab('risk')}
+            >
+              Gerenciar Entrevistas
+            </button>
+          </section>
+
+          {isManagerial && (
+            <div id="modulo-convites" className="workspace-module">
+              <CreateInvitation organizationId={organization.id} />
+            </div>
+          )}
+        </aside>
+      </div>
     </section>
   );
 }
@@ -343,6 +472,7 @@ export function OrganizationsList({ revision, userId }: { revision: number; user
   const [organizations, setOrganizations] = useState<Organization[] | null>(null);
   const [error, setError] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [switcherOpen, setSwitcherOpen] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -365,6 +495,7 @@ export function OrganizationsList({ revision, userId }: { revision: number; user
           throw new Error('Invalid response');
         }
         setOrganizations(data);
+        setSelectedId(current => (current && data.some(o => o.id === current) ? current : (data[0]?.id ?? null)));
       })
       .catch(() => {
         if (!controller.signal.aborted) setError(true);
@@ -372,57 +503,65 @@ export function OrganizationsList({ revision, userId }: { revision: number; user
     return () => controller.abort();
   }, [revision]);
 
+  const activeOrg = organizations?.find(o => o.id === selectedId) ?? null;
+
   return (
-    <section className="organization-create" aria-labelledby="organizations-title">
-      <div className="module-header">
-        <span className="module-icon" aria-hidden="true">
-          <Building2 size={18} />
-        </span>
-        <div>
-          <h2 id="organizations-title">Suas empresas</h2>
-          <p className="module-subtitle">Selecione uma empresa para acessar conhecimento, trilhas e entrevistas autorizadas.</p>
-        </div>
+    <section className="app-workspace-container" aria-labelledby="organizations-title">
+      <div className="org-switcher-bar">
+        <h2 id="organizations-title" className="sr-only">
+          Suas empresas
+        </h2>
+
+        {error ? (
+          <p className="auth-error" role="alert">
+            Não foi possível carregar suas empresas. Atualize a página para tentar novamente.
+          </p>
+        ) : organizations === null ? (
+          <p>Carregando empresas…</p>
+        ) : organizations.length === 0 ? (
+          <p className="module-empty">Você ainda não participa de uma empresa. Crie uma empresa abaixo para começar.</p>
+        ) : (
+          <div className="org-switcher-inline">
+            {activeOrg && (
+              <button
+                type="button"
+                className="org-pill-trigger"
+                aria-expanded={switcherOpen}
+                onClick={() => setSwitcherOpen(v => !v)}
+              >
+                <span className="org-initials">{initials(activeOrg.name)}</span>
+                <span className="org-pill-name">{activeOrg.name}</span>
+                <span className="online-dot" aria-hidden="true" />
+                <ChevronDown size={14} aria-hidden="true" />
+              </button>
+            )}
+            <div className={`org-switcher-chips${switcherOpen ? ' is-open' : ''}`}>
+              {organizations.map(organization => {
+                const isSelected = organization.id === selectedId;
+                return (
+                  <button
+                    key={organization.id}
+                    className={`org-chip-btn${isSelected ? ' is-active' : ''}`}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => {
+                      setSelectedId(organization.id);
+                      setSwitcherOpen(false);
+                    }}
+                  >
+                    <span>
+                      {organization.name} ({organization.slug})
+                    </span>
+                    <span className="sr-only">Selecionar {organization.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
-      {error ? (
-        <p className="auth-error" role="alert">
-          Não foi possível carregar suas empresas. Atualize a página para tentar novamente.
-        </p>
-      ) : organizations === null ? (
-        <p>Carregando empresas…</p>
-      ) : organizations.length === 0 ? (
-        <p className="module-empty">Você ainda não participa de uma empresa.</p>
-      ) : (
-        <ul className="org-selector-grid">
-          {organizations.map(organization => {
-            const isSelected = organization.id === selectedId;
-            return (
-              <li key={organization.id} className={isSelected ? 'is-selected' : ''}>
-                <div className="org-card-meta">
-                  <strong>
-                    {organization.name} ({organization.slug})
-                  </strong>
-                  <span className="status-pill">{roleLabels[organization.role] ?? organization.role}</span>
-                </div>
-                <button
-                  className={`workspace-action-btn${isSelected ? ' is-active' : ''}`}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => setSelectedId(organization.id)}
-                >
-                  Selecionar {organization.name}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-
-      {organizations
-        ?.filter(organization => organization.id === selectedId)
-        .map(organization => (
-          <Workspace key={organization.id} organization={organization} userId={userId} />
-        ))}
+      {activeOrg && <Workspace key={activeOrg.id} organization={activeOrg} userId={userId} />}
     </section>
   );
 }

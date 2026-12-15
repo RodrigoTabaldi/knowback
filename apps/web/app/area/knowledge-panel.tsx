@@ -201,16 +201,24 @@ export function KnowledgePanel({ organizationId, role }: { organizationId: strin
       </div>
 
       <form
-        className="auth-form"
+        className="knowledge-search-row"
         onSubmit={event => {
           event.preventDefault();
           setCursorStack([undefined]);
           void load(query, 0);
         }}
       >
-        <label htmlFor="knowledge-search">Pesquisar conteúdo publicado</label>
-        <input id="knowledge-search" value={query} onChange={event => setQuery(event.target.value)} maxLength={200} />
-        <button className="auth-submit" type="submit">
+        <div className="knowledge-search-field">
+          <label htmlFor="knowledge-search" className="sr-only">Pesquisar conteúdo publicado</label>
+          <input
+            id="knowledge-search"
+            placeholder="Pesquisar conteúdo publicado…"
+            value={query}
+            onChange={event => setQuery(event.target.value)}
+            maxLength={200}
+          />
+        </div>
+        <button className="workspace-primary-cta" type="submit">
           Pesquisar
         </button>
       </form>
@@ -228,16 +236,17 @@ export function KnowledgePanel({ organizationId, role }: { organizationId: strin
       ) : (
         <ul className="workspace-list">
           {entries.map(entry => (
-            <li key={entry.id} style={{ display: 'block' }}>
-              <div className="org-card-meta">
-                <h3>{entry.title}</h3>
+            <li key={entry.id} className="memory-entry-card">
+              <div className="memory-entry-meta">
+                <span className="memory-record-kicker">REGISTRO</span>
                 <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                  <span className="status-pill">{labels[entry.status] ?? entry.status}</span>
                   {entry.version !== undefined && <span className="status-pill">v{entry.version}</span>}
                   {entry.visibility && <span className="status-pill">{visibilityLabels[entry.visibility] ?? entry.visibility}</span>}
                 </div>
               </div>
-              <p>{labels[entry.status] ?? entry.status}</p>
-              <p style={{ whiteSpace: 'pre-wrap' }}>{entry.body}</p>
+              <h3 className="memory-entry-title">{entry.title}</h3>
+              <p className="memory-entry-body">{entry.body}</p>
 
               <div className="interview-actions">
                 {entry.can_submit && (

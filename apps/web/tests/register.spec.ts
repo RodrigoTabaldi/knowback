@@ -18,9 +18,10 @@ test('register validates password confirmation and submits to the identity API',
   await page.getByRole('button', { name: 'Criar conta' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'confirmação de senha' })).toBeVisible();
 
+  await page.route('**/api/identity/login', route => route.fulfill({ status: 401 }));
   await page.getByLabel('Confirmar senha').fill('SenhaForte1234!');
   await page.getByRole('button', { name: 'Criar conta' }).click();
-  await expect(page.getByRole('status')).toContainText('Solicitação recebida');
+  await expect(page.getByRole('status')).toContainText('Conta criada!');
   expect(payload).toEqual({
     fullName: 'Maria Silva',
     email: 'maria@example.com',

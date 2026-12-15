@@ -44,6 +44,20 @@ export function RegisterForm() {
         setState('error');
         return;
       }
+      try {
+        const loginRes = await fetch('/api/identity/login', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+        if (loginRes.ok) {
+          window.location.assign('/area');
+          return;
+        }
+      } catch {
+        // Fallback to manual login view if auto-login cannot complete.
+      }
       setState('submitted');
     } catch {
       setMessage('Não foi possível conectar ao serviço. Tente novamente.');
@@ -56,9 +70,9 @@ export function RegisterForm() {
       <div className="auth-success" role="status">
         <p className="verify-success">
           <CheckCircle2 size={18} aria-hidden="true" />
-          Solicitação recebida. Se o endereço for elegível, enviaremos uma mensagem de verificação.
+          Conta criada! Você já pode entrar na sua conta.
         </p>
-        <p className="field-help">Após confirmar seu e-mail pelo link enviado, você poderá entrar na sua conta.</p>
+        <p className="field-help">Acesse sua conta agora mesmo com seu e-mail e senha.</p>
         <Link className="auth-submit" href="/entrar">
           Ir para o login
           <ArrowRight size={16} aria-hidden="true" />
@@ -73,7 +87,7 @@ export function RegisterForm() {
       <input id="fullName" name="fullName" type="text" autoComplete="name" required maxLength={200} />
 
       <label htmlFor="email">E-mail</label>
-      <input id="email" name="email" type="email" autoComplete="email" required maxLength={254} />
+      <input id="email" name="email" type="email" autoComplete="email" spellCheck={false} required maxLength={254} />
 
       <label htmlFor="password">Senha</label>
       <input id="password" name="password" type="password" autoComplete="new-password" required minLength={12} maxLength={512} />
