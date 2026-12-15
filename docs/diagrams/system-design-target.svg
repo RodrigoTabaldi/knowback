@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="720" viewBox="0 0 1220 720" role="img" aria-labelledby="title desc">
+  <title id="title">System Design alvo de crescimento da KnowBack</title>
+  <desc id="desc">Fluxo alvo de usuários via DNS, CDN e WAF para frontend e load balancer, réplicas da API NestJS, PostgreSQL primário e read replicas opcionais. Outbox envia eventos a SQS e DLQ para workers Python; armazenamento privado e provedores de IA autorizados. Recursos são propostos e não estão implantados.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b1220"/><stop offset="1" stop-color="#111b2d"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#164e8a"/><stop offset="1" stop-color="#123263"/></linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#67b7ff"/></marker>
+    <marker id="grayArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#93a4ba"/></marker>
+    <style>
+      text{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#e6edf7}.muted{fill:#a4b3c7}.small{font-size:13px}.label{font-size:11px;font-weight:700;letter-spacing:1px;fill:#8fcaff}.title{font-size:26px;font-weight:750}.node{fill:#111e31;stroke:#344a66;stroke-width:1.5}.core{fill:url(#blue);stroke:#3996eb;stroke-width:1.5}.optional{fill:#171f2c;stroke:#8494a8;stroke-dasharray:7 6;stroke-width:1.5}.line{fill:none;stroke:#67b7ff;stroke-width:2.2;marker-end:url(#arrow)}.soft{fill:none;stroke:#93a4ba;stroke-width:1.8;stroke-dasharray:6 6;marker-end:url(#grayArrow)}
+    </style>
+  </defs>
+  <rect width="1220" height="720" rx="24" fill="url(#bg)"/>
+  <text x="48" y="52" class="label">KNOWBACK · SYSTEM DESIGN ALVO</text>
+  <text x="48" y="88" class="title">Uma aplicação modular, com escala independente por componente</text>
+  <rect x="892" y="34" width="280" height="34" rx="17" fill="#382a15" stroke="#8a6425"/>
+  <text x="912" y="56" font-size="12" font-weight="700" fill="#f5ca76">PROPOSTA — NÃO IMPLANTADA</text>
+
+  <!-- entrada e web -->
+  <rect x="48" y="154" width="124" height="82" rx="15" class="node"/>
+  <text x="70" y="184" class="label">PESSOAS</text><text x="70" y="211" font-size="18" font-weight="700">Usuários</text>
+  <rect x="214" y="154" width="152" height="82" rx="15" class="node"/>
+  <text x="236" y="184" class="label">BORDA</text><text x="236" y="211" font-size="17" font-weight="700">DNS · CDN · WAF</text>
+  <rect x="408" y="154" width="156" height="82" rx="15" class="core"/>
+  <text x="432" y="184" class="label">WEB</text><text x="432" y="211" font-size="18" font-weight="700">Next.js</text>
+  <rect x="606" y="154" width="158" height="82" rx="15" class="node"/>
+  <text x="630" y="184" class="label">TRÁFEGO</text><text x="630" y="211" font-size="18" font-weight="700">Load balancer</text>
+  <path d="M172 195H204M366 195H398M564 195H596" class="line"/>
+
+  <!-- aplicação -->
+  <rect x="810" y="126" width="340" height="138" rx="20" fill="#0e1929" stroke="#3b5678" stroke-width="1.5"/>
+  <text x="834" y="157" class="label">CAMADA DE APLICAÇÃO · SEM ESTADO LOCAL</text>
+  <rect x="834" y="176" width="132" height="63" rx="12" class="core"/>
+  <text x="853" y="202" font-size="16" font-weight="700">NestJS API</text><text x="853" y="223" class="small">réplica A</text>
+  <rect x="984" y="176" width="142" height="63" rx="12" class="core"/>
+  <text x="1003" y="202" font-size="16" font-weight="700">NestJS API</text><text x="1003" y="223" class="small">réplica N</text>
+  <path d="M764 195H800" class="line"/>
+
+  <!-- dados -->
+  <rect x="810" y="326" width="190" height="95" rx="17" class="core"/>
+  <text x="834" y="357" class="label">DADOS TRANSACIONAIS</text><text x="834" y="386" font-size="18" font-weight="700">PostgreSQL primário</text><text x="834" y="407" class="small">autorização e escrita</text>
+  <rect x="1040" y="326" width="150" height="95" rx="17" class="optional"/>
+  <text x="1060" y="357" class="label">OPCIONAL</text><text x="1060" y="386" font-size="17" font-weight="700">Read replica(s)</text><text x="1060" y="407" class="small muted">leitura tolerante a atraso</text>
+  <path d="M910 264V316" class="line"/><path d="M1000 372H1030" class="soft"/>
+
+  <!-- eventos -->
+  <rect x="48" y="326" width="156" height="95" rx="17" class="node"/>
+  <text x="70" y="357" class="label">MESMA TRANSAÇÃO</text><text x="70" y="386" font-size="18" font-weight="700">Outbox</text><text x="70" y="407" class="small muted">evento confiável</text>
+  <rect x="256" y="326" width="162" height="95" rx="17" class="node"/>
+  <text x="280" y="357" class="label">MENSAGERIA</text><text x="280" y="386" font-size="18" font-weight="700">SQS + DLQ</text><text x="280" y="407" class="small muted">retry e reprocesso</text>
+  <rect x="470" y="326" width="180" height="95" rx="17" class="core"/>
+  <text x="494" y="357" class="label">PROCESSAMENTO</text><text x="494" y="386" font-size="18" font-weight="700">Workers Python</text><text x="494" y="407" class="small">escala pela fila</text>
+  <path d="M810 236V285H126V316" class="soft"/>
+  <path d="M204 373H246M418 373H460" class="line"/>
+
+  <!-- object store + ai -->
+  <rect x="702" y="484" width="220" height="100" rx="17" class="node"/>
+  <text x="728" y="516" class="label">ARQUIVOS PRIVADOS</text><text x="728" y="546" font-size="19" font-weight="700">Object storage / S3</text><text x="728" y="568" class="small muted">acesso controlado</text>
+  <rect x="972" y="484" width="218" height="100" rx="17" class="optional"/>
+  <text x="996" y="516" class="label">SOMENTE AUTORIZADOS</text><text x="996" y="546" font-size="18" font-weight="700">Provedores de IA</text><text x="996" y="568" class="small muted">dados mínimos necessários</text>
+  <path d="M560 421V455H812V474" class="line"/>
+  <path d="M650 373H700V474" class="line"/>
+  <path d="M650 397H940V534H962" class="soft"/>
+  <path d="M910 326V284H900V274" class="soft"/>
+
+  <!-- notes -->
+  <rect x="48" y="626" width="1142" height="55" rx="14" fill="#0b1421" stroke="#26364d"/>
+  <text x="70" y="650" class="small">Leituras de autorização/revogação usam fonte consistente. Redis é opcional e só entra com necessidade medida.</text>
+  <text x="70" y="671" class="small muted">Requer: idempotência, backpressure, pooling, health checks, métricas, backups restauráveis e validação de custos.</text>
+</svg>

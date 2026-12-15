@@ -1,5 +1,9 @@
 # Estado de implementa??o
 
+## Documentação de entrada e navegação
+
+O README foi reorganizado para apresentar a proposta do produto, orientar execução local, separar o estado atual do desenho-alvo e apontar limites do protótipo. Foram adicionados dois diagramas SVG: componentes existentes e System Design proposto para crescimento. `arquivo.md` documenta responsabilidades das pastas, distinguindo código parcial de diretórios reservados e infraestrutura não implantada. Verificações desta atualização documental: links locais em README/arquivo.md resolvem, os SVGs são XML válido e `git diff --check` não reportou erros. Nenhum teste de aplicação ou build foi executado, pois não houve alteração de código executável.
+
 ## Direção visual do frontend
 
 O frontend existente recebeu uma camada visual inspirada no portfólio indicado pelo usuário: fundos escuros e azul-marinho, bordas sutis, cartões arredondados, ícones lineares e destaques azuis. A mudança atinge landing e telas de autenticação existentes, preservando os dois temas e os fluxos já implementados; não acrescenta funcionalidades de produto. Os 26 testes Playwright passaram em desktop/mobile, incluindo verificações automatizadas de acessibilidade nas páginas cobertas. A revisão manual de acessibilidade continua pendente.

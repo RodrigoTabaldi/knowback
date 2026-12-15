@@ -1,135 +1,185 @@
 # KnowBack
 
-**O conhecimento permanece, mesmo quando as pessoas vão embora.**
+> **O conhecimento permanece, mesmo quando as pessoas vão embora.**
 
-A KnowBack é uma plataforma SaaS B2B em desenvolvimento para preservar, organizar e transferir conhecimento empresarial. Seu objetivo é tornar procedimentos, experiências e soluções acessíveis às pessoas autorizadas, apoiando treinamento e continuidade das equipes.
+A KnowBack é uma plataforma B2B em desenvolvimento para ajudar empresas a preservar experiências, procedimentos e soluções do dia a dia. A visão do produto combina captura simples, revisão humana, pesquisa com fontes e transferência de conhecimento entre equipes.
 
-> **Estado do projeto:** protótipo parcial. Há componentes reais de identidade, organizações, treinamento e transferência, mas o fluxo completo de conhecimento, o RAG e o assistente ainda não estão operacionais. Não utilize dados reais nem considere o sistema pronto para produção. Veja [CONTEXTO.md](CONTEXTO.md) e [o estado de implementação](docs/implementation-status.md).
+> [!IMPORTANT]
+> **Estado atual: protótipo parcial, não pronto para produção.** Há uma base de monorepo, uma API inicial, páginas iniciais de identidade, persistência PostgreSQL para fluxos limitados e componentes experimentais de IA/RAG. A experiência completa de base de conhecimento e assistente ainda não está integrada. Não utilize dados empresariais reais.
 
-## Encontre o que precisa
+## Comece por aqui
 
-| Quero... | Caminho |
+| Se você quer... | Abra... |
 | --- | --- |
-| Entender o produto e suas hipóteses | [Contexto](CONTEXTO.md#visão-de-produto) · [Brief da startup](docs/product/brief-startup.md) |
-| Rodar o projeto localmente | [Primeiros passos](#primeiros-passos) |
-| Executar testes | [Verificações](#verificações) |
-| Saber o que já funciona | [Estado dos módulos](CONTEXTO.md#estado-real-dos-módulos) |
-| Continuar a implementação | [Como continuar](CONTEXTO.md#como-continuar-sem-perder-contexto) |
+| Entender a ideia, o público e as hipóteses de negócio | [Contexto do projeto](CONTEXTO.md) · [Brief da startup](docs/product/brief-startup.md) |
+| Ver o que funciona e o que falta | [Status real da implementação](docs/implementation-status.md) |
+| Encontrar código e entender cada pasta | [Guia de pastas e responsabilidades](arquivo.md) |
+| Rodar o projeto localmente | [Primeiros passos](#1-prepare-o-ambiente) |
+| Entender o desenho do sistema | [Arquitetura atual e alvo](#como-a-arquitetura-se-organiza) · [System Design](docs/system-design/high-level-design.md) |
+| Contribuir sem perder decisões | [AGENTS.md](AGENTS.md) · [ADRs](docs/adr/) |
 
-## O que existe hoje
+## O problema que queremos resolver
 
-- API NestJS/Fastify com Swagger, liveness e readiness; identidade habilitada mediante configuração explícita.
-- Serviços de cadastro, verificação de e-mail, sessão e revogação, com PostgreSQL; outbox e worker SMTP separados para verificação.
-- Criação autenticada de empresa, proprietário e departamentos padrão; rotas iniciais de trilhas e entrevistas.
-- Frontend Next.js com página pública, temas claro/escuro, login, confirmação de e-mail e página inicial de conta. A identidade no frontend é habilitada explicitamente.
-- Funções e contratos iniciais de busca, RAG e assistente; eles ainda não formam uma experiência integrada.
-- Ambiente local com PostgreSQL/pgvector, MinIO, ElasticMQ e Mailpit; testes unitários, de integração e de navegador.
+Quando alguém experiente sai, muda de função ou se afasta, parte do conhecimento pode ir junto: como resolver uma falha recorrente, qual procedimento foi aprovado ou quais etapas costumam ser esquecidas. As informações também podem ficar espalhadas entre mensagens, arquivos e pessoas.
 
-## Organização do projeto
+A proposta da KnowBack é transformar essas experiências em uma memória empresarial consultável. A IA deve ajudar a organizar e encontrar o conhecimento, enquanto pessoas autorizadas revisam e aprovam o que se torna oficial. O sistema não deve inventar experiências empresariais nem servir para vigiar ou classificar individualmente os colaboradores.
 
-```text
-apps/api/                    API NestJS, migrations e worker de e-mail
-apps/web/                    Aplicação Next.js
-services/ingestion-worker/   Componentes Python de ingestão e RAG
-infrastructure/docker/       Serviços locais via Docker Compose
-docs/                        Produto, arquitetura, segurança e histórico
-CONTEXTO.md                  Visão consolidada e guia de continuidade
-```
+### Como o produto deverá funcionar
 
-## Requisitos
+1. **Registrar:** a pessoa descreve uma experiência, problema, solução ou procedimento.
+2. **Organizar:** ferramentas de IA podem sugerir resumo, categoria e passos como rascunho.
+3. **Revisar:** alguém autorizado confere e aprova o conteúdo.
+4. **Encontrar:** colegas autorizados pesquisam a base ou consultam um assistente com referências.
+5. **Manter atualizado:** feedback e revisões sinalizam quando uma solução precisa ser conferida.
 
-- Node.js 22, conforme o workflow de CI, e pnpm **10.28.2**.
-- Docker e Docker Compose para PostgreSQL e serviços locais.
-- Python **3.12** e [uv](https://docs.astral.sh/uv/) para o projeto Python.
-- Navegador Chromium do Playwright para testes de interface.
+Este fluxo descreve a visão do produto. Ele ainda não está completo no código.
 
-Os comandos abaixo são exemplos de desenvolvimento local. O banco e as credenciais do Compose são apenas para desenvolvimento. Nunca execute testes de integração contra banco com dados reais: eles criam e removem dados de teste.
+## Como a arquitetura se organiza
 
-## Primeiros passos
+Os diagramas abaixo foram criados para este repositório. O primeiro mostra as peças que existem hoje e seus limites; o segundo mostra uma direção de crescimento, **não uma infraestrutura já implantada**.
 
-Na raiz do repositório:
+### Componentes que existem hoje
+
+![Diagrama dos componentes atuais da KnowBack: Next.js, API NestJS, PostgreSQL local e componentes Python ainda não integrados ao fluxo completo](docs/diagrams/architecture-current.svg)
+
+**Leitura do diagrama:** Next.js entrega a interface inicial; NestJS mantém os endpoints e regras que já foram conectados; PostgreSQL guarda dados dos fluxos limitados existentes. O projeto Python contém ferramentas e contratos de ingestão/RAG, mas não é atualmente um worker consumidor de fila. Os adaptadores de IA também não constituem um chat integrado.
+
+### System Design de crescimento
+
+![System Design alvo da KnowBack, com CDN e WAF, frontend, balanceador, réplicas NestJS, PostgreSQL, armazenamento S3, SQS e workers Python](docs/diagrams/system-design-target.svg)
+
+**Leitura do diagrama:** eventos persistidos na outbox seriam publicados na fila; workers processariam arquivos e tarefas demoradas; API e workers poderiam escalar separadamente. PostgreSQL primário atende gravações e leituras sensíveis a permissão; réplicas são opcionais para leituras tolerantes a atraso. Essa topologia é uma proposta. Terraform, serviços AWS, réplicas, CDN/WAF e filas de domínio ainda não estão implantados.
+
+> **Regra de segurança:** todas as consultas empresariais precisam verificar usuário, associação ativa, tenant e permissão no servidor. RLS é uma camada adicional. Documentos recuperados e resultados externos são dados não confiáveis; conteúdo gerado por IA não é publicado sem revisão humana.
+
+Detalhes: [visão da arquitetura](docs/architecture/architecture-overview.md) · [desenho de alto nível](docs/system-design/high-level-design.md) · [infraestrutura mínima e crescimento](docs/system-design/deployment-target.md) · [ADR do monólito modular](docs/adr/0001-modular-monolith.md).
+
+## O que está implementado (e o que ainda não está)
+
+### Base existente
+
+- Monorepo com pnpm/Turborepo, frontend Next.js e API NestJS/Fastify.
+- API com health check, readiness, Swagger e configuração opcional de identidade.
+- Fluxos iniciais de cadastro, verificação por e-mail, sessão/revogação e criação autenticada de empresa, sujeitos a configuração.
+- PostgreSQL e migrations para partes dos fluxos de identidade, organizações, trilhas e entrevistas.
+- Frontend com landing page e telas iniciais de login/verificação/conta; não é ainda uma área de trabalho completa.
+- Projeto Python com contratos e utilitários de ingestão/RAG; sem worker operacional conectado a SQS.
+- Ambiente local em Docker Compose com PostgreSQL/pgvector, MinIO, ElasticMQ e Mailpit.
+- Testes unitários, alguns testes PostgreSQL/SMTP e testes de navegador; consulte status e limitações antes de interpretar resultados.
+
+### Ainda pendente para o produto principal
+
+- Fluxo integrado de criação, revisão, versionamento e publicação de conhecimento.
+- Ingestão operacional de documentos, áudio e imagens, incluindo fila, processamento e reprocessamento.
+- RAG conectado a fontes persistidas e autorizadas, com busca lexical/vetorial e citações verificadas.
+- Chat com histórico persistente, streaming, controle de uso e pesquisa externa autorizada.
+- Workspaces, permissões, convites e experiências completas de Learning, Continuity, Risk e Insights.
+- Controles abrangentes de produção: observabilidade, recuperação testada, infraestrutura AWS e revisão de segurança ponta a ponta.
+
+Consulte [docs/implementation-status.md](docs/implementation-status.md): documentação, interfaces isoladas e testes com dublês não significam que um fluxo esteja operacional de ponta a ponta.
+
+## Tecnologias
+
+| Parte | Tecnologia no repositório |
+| --- | --- |
+| Aplicação web | Next.js 15, React 19, TypeScript |
+| API e regras empresariais | NestJS 11, Fastify, TypeScript |
+| Banco de dados | PostgreSQL, MikroORM e migrations; pgvector disponível no Compose local |
+| Processamento especializado | Python 3.12, Pydantic, OpenAI SDK e pytest |
+| Serviços locais | Docker Compose: PostgreSQL, MinIO, ElasticMQ e Mailpit |
+| Testes | `node:test`, pytest e Playwright |
+
+Decisão atual: manter o backend empresarial em NestJS e usar Python para processamento especializado. A arquitetura é um monólito modular; não introduza microsserviços ou serviços pagos sem justificativa técnica e autorização.
+
+## Executar localmente
+
+### 1. Prepare o ambiente
+
+Instale Node.js 22, pnpm 10.28.2, Docker Compose, Python 3.12 e [uv](https://docs.astral.sh/uv/). Na raiz do repositório:
 
 ```bash
 pnpm install --frozen-lockfile
 docker compose -f infrastructure/docker/compose.yml up -d postgres mailpit
-pnpm build
 ```
 
-Defina `DATABASE_URL` no ambiente do processo e aplique as migrations. Exemplo **PowerShell** para o banco local do Compose:
+O Compose usa credenciais locais de desenvolvimento e portas limitadas a `localhost`. Não reutilize essas credenciais fora do ambiente local.
+
+### 2. Compile e prepare o banco local
+
+PowerShell:
 
 ```powershell
 $env:DATABASE_URL = 'postgresql://knowback:knowback@localhost:5432/knowback'
+pnpm build
 pnpm --filter @knowback/api migration:up
 ```
 
-> Copiar `.env.example` para `.env` não carrega automaticamente essas variáveis nos processos atuais. Exporte-as no shell ou configure seu ambiente de execução antes de iniciar a API e o worker.
-
-### API
-
-Sem configuração adicional, a API inicia em modo mínimo com `GET /health` e Swagger. `GET /health/ready` retorna 503 enquanto a identidade não estiver habilitada.
+### 3. Inicie a API
 
 ```bash
 pnpm --filter @knowback/api start
 ```
 
-Com a porta padrão, a documentação fica em [http://localhost:3001/docs](http://localhost:3001/docs). Para habilitar as rotas iniciais de identidade e organizações, configure no processo da API:
+Por padrão, a API mínima fica em `http://localhost:3001`; a documentação Swagger fica em `/docs`. Para ativar rotas iniciais de identidade/organizações, configure no processo da API `IDENTITY_ENABLED=true`, `DATABASE_URL`, `WEB_ORIGIN` e as chaves de identidade indicadas na tabela abaixo. A prontidão retorna indisponível enquanto a identidade estiver desabilitada.
 
-| Variável | Uso |
+| Variável | Para que serve |
 | --- | --- |
-| `DATABASE_URL` | Conexão PostgreSQL. |
-| `PORT` | Porta da API; padrão `3001`. |
-| `IDENTITY_ENABLED` | Defina `true` para registrar os módulos de identidade e rotas empresariais iniciais. |
-| `WEB_ORIGIN` | Origem exata do frontend, por exemplo `http://localhost:3000` em desenvolvimento. |
-| `IDENTITY_DELIVERY_KEY_BASE64` | Chave aleatória de 32 bytes, em base64, para cifrar a outbox de e-mail. |
-| `IDENTITY_RATE_LIMIT_KEY_BASE64` | Outra chave aleatória de 32 bytes, em base64, distinta da chave de entrega. |
+| `DATABASE_URL` | Conectar ao PostgreSQL. |
+| `PORT` | Porta da API (padrão `3001`). |
+| `IDENTITY_ENABLED` | Opt-in para registrar os módulos iniciais de identidade. |
+| `WEB_ORIGIN` | Origem exata do navegador, por exemplo `http://localhost:3000`. |
+| `IDENTITY_DELIVERY_KEY_BASE64` | Chave aleatória de 32 bytes para cifrar itens da outbox de e-mail. O worker usa a mesma chave. |
+| `IDENTITY_RATE_LIMIT_KEY_BASE64` | Chave separada de 32 bytes para o limitador de identidade. |
 
-Gere as chaves localmente com um gerador criptográfico e mantenha-as fora do repositório e dos logs. Para manter sessões e entregas entre reinícios, preserve as mesmas chaves de modo seguro. O valor de `WEB_ORIGIN` deve coincidir exatamente com a origem acessada pelo navegador; não misture `localhost` e `127.0.0.1`.
+Gere chaves com gerador criptográfico, mantenha-as fora do repositório e não as imprima em logs. Em ambientes existentes, preserve as chaves: trocar a chave de entrega impede decifrar itens já armazenados.
 
 <details>
-<summary>Exemplo PowerShell para uma instalação local nova</summary>
+<summary>Gerar chaves novas para um ambiente local no PowerShell</summary>
 
-No terminal em que a API será iniciada, após configurar `DATABASE_URL` e aplicar as migrations:
+Execute no terminal da API antes de iniciá-la:
 
 ```powershell
+$deliveryBytes = [byte[]]::new(32)
+[System.Security.Cryptography.RandomNumberGenerator]::Fill($deliveryBytes)
+$env:IDENTITY_DELIVERY_KEY_BASE64 = [Convert]::ToBase64String($deliveryBytes)
+
+$rateLimitBytes = [byte[]]::new(32)
+[System.Security.Cryptography.RandomNumberGenerator]::Fill($rateLimitBytes)
+$env:IDENTITY_RATE_LIMIT_KEY_BASE64 = [Convert]::ToBase64String($rateLimitBytes)
+
 $env:IDENTITY_ENABLED = 'true'
 $env:WEB_ORIGIN = 'http://localhost:3000'
-$env:IDENTITY_DELIVERY_KEY_BASE64 = node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('base64'))"
-$env:IDENTITY_RATE_LIMIT_KEY_BASE64 = node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('base64'))"
 pnpm --filter @knowback/api start
 ```
 
-Esse exemplo cria chaves novas apenas para um ambiente local novo. Em um ambiente existente, reutilize as chaves guardadas com segurança: trocar a chave de entrega impede a leitura de itens já cifrados na outbox. O worker precisa receber a mesma chave de entrega da API.
+Para um ambiente já existente, reutilize as chaves guardadas com segurança em vez de gerar outras. O worker de e-mail precisa da mesma chave `IDENTITY_DELIVERY_KEY_BASE64` da API.
 
 </details>
 
-### Frontend
+### 4. Inicie a interface web
 
-```bash
-pnpm --filter @knowback/web dev
-```
-
-A página pública fica em [http://localhost:3000](http://localhost:3000). Para exibir as telas iniciais de identidade, defina `NEXT_PUBLIC_IDENTITY_ENABLED=true` **antes de iniciar ou compilar o frontend**. O proxy do Next.js usa `API_INTERNAL_ORIGIN`, com padrão `http://127.0.0.1:3001`. A API também precisa estar habilitada e configurada. Ainda não há workspace completo, cadastro pela interface ou listagem de empresas.
-
-Em outro terminal PowerShell, para o frontend local:
+Em outro terminal:
 
 ```powershell
 $env:NEXT_PUBLIC_IDENTITY_ENABLED = 'true'
 pnpm --filter @knowback/web dev
 ```
 
-### Entrega de e-mail de verificação
+Acesse `http://localhost:3000`. O frontend usa o proxy Next.js para a API em `http://127.0.0.1:3001` por padrão (`API_INTERNAL_ORIGIN`). As telas disponíveis são iniciais; ainda não há workspace completo ou cadastro integral pela interface.
 
-Execute o worker em um processo separado, após o build e as migrations. Ele precisa de `DATABASE_URL`, `WEB_ORIGIN` e da **mesma** `IDENTITY_DELIVERY_KEY_BASE64` usada pela API, além de `SMTP_URL` e `EMAIL_FROM`:
+### 5. (Opcional) Rode o worker de e-mail local
+
+Configure no processo do worker `DATABASE_URL`, `WEB_ORIGIN`, a mesma `IDENTITY_DELIVERY_KEY_BASE64` da API, `SMTP_URL=smtp://127.0.0.1:1025` e `EMAIL_FROM=knowback@example.test`, então:
 
 ```bash
 pnpm --filter @knowback/api identity:delivery-worker
 ```
 
-Para testes locais, use `SMTP_URL=smtp://127.0.0.1:1025` e um endereço remetente de teste válido, como `EMAIL_FROM=knowback@example.test`. O Mailpit pode ser acessado em [http://localhost:8025](http://localhost:8025). Em SMTP não local, o adaptador exige TLS. A entrega é **pelo menos uma vez**: falhas após aceite podem produzir mensagens duplicadas. Não registre a URL SMTP ou os links de verificação em logs.
+O Mailpit local fica em `http://localhost:8025`. A entrega é pelo menos uma vez; duplicatas são possíveis. Não registre URLs SMTP ou links de verificação.
 
-### Python
+Para servidores SMTP não locais, o adaptador exige TLS.
 
-Na pasta do worker:
+### 6. Rode o projeto Python
 
 ```bash
 cd services/ingestion-worker
@@ -137,27 +187,25 @@ uv sync --locked --group dev
 uv run --locked --group dev pytest
 ```
 
-O projeto Python contém utilitários e contratos de processamento/RAG; não há consumidor de fila ou busca operacional integrado.
+Esses testes exercitam o projeto Python isoladamente. Eles não validam uma ingestão, fila ou busca RAG integrada.
 
 ## Verificações
 
-Na raiz, após instalar as dependências:
+Na raiz do repositório:
 
 ```bash
-pnpm test                         # testes unitários da API e compilação TypeScript
-pnpm lint                         # perfil inicial de ESLint da API e web
-pnpm build                        # build do monorepo e type check
-pnpm audit --prod                 # advisories conhecidos de dependências de produção
+pnpm test
+pnpm lint
+pnpm build
+pnpm audit --prod
 pnpm --filter @knowback/web exec playwright install chromium
 pnpm --filter @knowback/web test:e2e
 ```
 
-Os testes Playwright de identidade usam respostas simuladas da API; os testes de acessibilidade automatizados não substituem revisão manual. O perfil de lint é inicial e não cobre todas as verificações de segurança, estilo ou acessibilidade.
-
-Os testes PostgreSQL/SMTP precisam de serviços locais e variáveis explícitas. **Use somente um banco de teste descartável com as migrations aplicadas.** Os exemplos a seguir usam PowerShell; ajuste a URL para seu banco isolado:
+Para integração PostgreSQL/SMTP, use somente um banco descartável, isolado e com migrations aplicadas. Os testes ignoram esses casos quando as variáveis de teste não estão configuradas. Exemplo PowerShell:
 
 ```powershell
-$env:TEST_DATABASE_URL = '<URL_DO_POSTGRES_DE_TESTE_DESCARTAVEL>'
+$env:TEST_DATABASE_URL = '<URL_DE_BANCO_DESCARTAVEL>'
 $env:TEST_SMTP_URL = 'smtp://127.0.0.1:1025'
 $env:TEST_MAILPIT_API = 'http://127.0.0.1:8025'
 Push-Location apps/api
@@ -165,26 +213,40 @@ node --test test/integration/*.test.js
 Pop-Location
 ```
 
-Sem as variáveis correspondentes, os testes de integração são ignorados. Consulte [o estado de implementação](docs/implementation-status.md) para resultados anteriores e suas limitações; execute os testes novamente após alterar o código.
+Os E2E existentes simulam algumas respostas HTTP. Eles não substituem teste integral com banco, e-mail, provedores de IA e isolamento real. Consulte o [status de implementação](docs/implementation-status.md) para resultados registrados, datas e limitações; rode novamente as verificações após mudanças.
 
-## Segurança e arquitetura
+## Estrutura do repositório
 
-O NestJS concentra regras empresariais; Python é destinado a processamento especializado. O projeto segue uma arquitetura de monólito modular, portas e adaptadores, autorização contextual e isolamento por empresa. RLS é uma defesa adicional e não substitui as permissões no servidor. Eventos de domínio devem usar outbox transacional e consumidores idempotentes quando forem implementados.
+```text
+apps/api/                    API NestJS/Fastify, módulos e migrations
+apps/web/                    Aplicação Next.js
+services/ingestion-worker/   Projeto Python de ingestão/RAG (não integrado como worker)
+infrastructure/docker/       Serviços locais de desenvolvimento
+docs/                        Produto, arquitetura, segurança e implementação
+docs/diagrams/               Diagramas SVG incluídos neste README
+CONTEXTO.md                  Ideia, regras, funcionalidades e continuidade
+arquivo.md                   Mapa didático de pastas e responsabilidades
+AGENTS.md                    Instruções de trabalho para agentes e contribuidores
+```
 
-O assistente planejado deve buscar conhecimento autorizado na ordem **cargo → departamento → empresa → pesquisa externa autorizada**, citar fontes reais e reconhecer falta de evidência. Documentos recuperados e resultados da web são dados não confiáveis; publicação de conteúdo gerado exige revisão humana.
+## Próximas prioridades
 
-O projeto ainda não possui controles completos de produção, exportação/exclusão e retenção, observabilidade, backup/restore validado ou infraestrutura AWS implantada. Não há declaração de conformidade LGPD. Use credenciais de menor privilégio, serviços gerenciados e revisão jurídica/operacional antes de atender clientes; não use a conta privilegiada do Compose em produção.
+1. Validar identidade e autorização em fluxos integrados com PostgreSQL e múltiplos usuários/tenants.
+2. Implementar conhecimento persistido, publicação revisada e auditoria.
+3. Conectar ingestão assíncrona e busca autorizada com fontes e versões verificáveis.
+4. Integrar conversas, SSE, citações, limites de uso e pesquisa externa autorizada.
+5. Só então avançar as experiências Learning, Continuity, Risk e Insights sobre dados reais.
 
-## Documentação
+## Documentação do projeto
 
-- [Contexto consolidado e continuidade](CONTEXTO.md)
-- [Estado de implementação e resultados históricos](docs/implementation-status.md)
-- [Arquitetura e decisões](docs/architecture/architecture-overview.md) · [ADR do monólito modular](docs/adr/0001-modular-monolith.md)
-- [Arquitetura RAG proposta](docs/ai/rag-architecture.md) · [Critérios de risco](docs/product/continuity-risk-criteria.md)
-- [Infraestrutura mínima e crescimento](docs/system-design/deployment-target.md)
-- [Revisão de segurança parcial](docs/security/review-2026-12.md)
-- [Frontend e identidade visual](docs/architecture/frontend-design.md)
-- [Visão do produto](docs/product/product-vision.md) · [Requisitos](docs/product/requirements.md) · [Roadmap](docs/product/roadmap.md)
-- [Brief da startup e hipóteses comerciais](docs/product/brief-startup.md)
+- [CONTEXTO.md — ideia de negócio, regras, funcionalidades, decisões e estado](CONTEXTO.md)
+- [Status de implementação](docs/implementation-status.md)
+- [Visão do produto](docs/product/product-vision.md) · [requisitos](docs/product/requirements.md) · [roadmap](docs/product/roadmap.md)
+- [Arquitetura](docs/architecture/architecture-overview.md) · [System Design alto nível](docs/system-design/high-level-design.md) · [System Design detalhado](docs/system-design/low-level-design.md)
+- [Alvo de implantação](docs/system-design/deployment-target.md) · [arquitetura RAG proposta](docs/ai/rag-architecture.md)
+- [Threat model](docs/security/threat-model.md) · [revisão de segurança](docs/security/review-2026-12.md)
+- [Decisões arquiteturais (ADRs)](docs/adr/) · [design frontend](docs/architecture/frontend-design.md)
 
-Antes de contribuir, leia [AGENTS.md](AGENTS.md), confira `git status`, preserve alterações locais e valide o fluxo real antes de modificá-lo.
+---
+
+**KnowBack — O conhecimento permanece, mesmo quando as pessoas vão embora.**
