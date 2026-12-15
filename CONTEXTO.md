@@ -9,10 +9,12 @@
 | Se você precisa... | Consulte |
 | --- | --- |
 | Entender a proposta e as hipóteses de negócio | [Ideia de negócio](#ideia-de-negócio) e [visão de produto](#visão-de-produto) |
+| Consultar funcionalidades planejadas | [Features previstas](#features-previstas-por-módulo) |
+| Consultar as regras do produto | [Regras de negócio](#regras-de-negócio) |
 | Saber o que existe e o que falta | [Estado dos módulos](#estado-real-dos-módulos) e [histórico de implementação](docs/implementation-status.md) |
 | Preparar o ambiente e executar testes | [Primeiros passos no README](README.md#primeiros-passos) e [verificações](README.md#verificações) |
 | Entender decisões e limites de segurança | [Princípios de engenharia](#princípios-de-engenharia-e-decisões) e [dados e privacidade](#dados-segurança-e-privacidade) |
-| Continuar o desenvolvimento | [Próximas ações](#riscos-e-próximas-ações) e [guia de continuidade](#como-continuar-sem-perder-contexto) |
+| Continuar o desenvolvimento | [Orientações](#orientações-para-desenvolvimento) e [próximas ações](#riscos-e-próximas-ações) |
 
 **Leitura rápida:** o objetivo é preservar conhecimento empresarial com acesso autorizado e revisão humana. A implementação atual tem componentes parciais de identidade, organizações, Learning e Continuity; conhecimento persistido, RAG e assistente completo ainda faltam. O backend existente é NestJS, não ASP.NET Core.
 
@@ -74,7 +76,7 @@ Empresas poderão organizar colaboradores por departamentos e cargos; registrar 
 
 O público inicial sugerido são empresas de 50 a 500 colaboradores. Posicionamento, diferenciais, exemplos de uso, preços, projeções e retorno financeiro são hipóteses a validar, detalhadas no [brief da startup](docs/product/brief-startup.md); não constituem preços ativos, evidência de mercado ou funcionalidades concluídas.
 
-### Capacidades pretendidas
+### Features previstas por módulo
 
 - **Entrada e empresas:** contas individuais, verificação de e-mail, recuperação de senha, login social, criação de empresa, convites por link/código, departamentos, cargos padrão e personalizados, associações e permissões.
 - **Conhecimento e captura:** instruções iniciais, experiências, procedimentos e soluções com categorias, visibilidade, histórico, aprovação, favoritos, feedback e auditoria. Captura por texto, documentos, imagens e áudio; extração e organização por IA devem produzir rascunhos revisáveis.
@@ -85,7 +87,58 @@ O público inicial sugerido são empresas de 50 a 500 colaboradores. Posicioname
 - **Comercial:** preparar Free Trial, Starter, Professional, Business e Enterprise, com entitlements e limites configuráveis de colaboradores, armazenamento, processamento, tokens e buscas externas. Medir consumo real antes de integrar pagamentos; não simular cobrança.
 - **Experiência:** páginas públicas, onboarding, áreas do colaborador e administração, design system, responsividade, acessibilidade, temas claro/escuro e português inicial com preparação para inglês. Funcionalidades sem suporte real devem ficar ocultas ou desabilitadas.
 
+**Referência visual para o frontend:** [portfólio de Rodrigo Tabaldi](https://portifoliorodrigotabaldi.vercel.app/). Inspirar-se em fundos escuros com nuances azul-marinho, bordas discretas, cartões arredondados, ícones lineares e destaques azuis, preservando a identidade da KnowBack, a acessibilidade e os fluxos reais. Detalhes em [frontend-design.md](docs/architecture/frontend-design.md).
+
 Extensões futuras possíveis incluem simulador de treinamento, documentação por vídeo, manuais ilustrados, fluxogramas, passagem de turno e integrações com Google Workspace/Drive, Microsoft Teams/SharePoint, WhatsApp Business, Slack, Notion, GitHub, Jira, TOTVS, Fluig, ServiceNow, GLPI e SAP. Essas integrações não estão apresentadas como funcionais.
+
+## Regras de negócio
+
+As regras abaixo orientam o produto. A coluna **estado** diferencia as regras já presentes no código das que ainda precisam de integração ou desenvolvimento. Uma regra isolada ou um teste com simulação não garante proteção em produção.
+
+### Identidade, empresas e acesso
+
+| Regra | Descrição | Estado |
+| --- | --- | --- |
+| ID-01 | Uma conta só pode iniciar sessão após a verificação do e-mail; sessões podem expirar e ser revogadas. | Serviços e persistência iniciais; fluxo completo de interface ainda pendente. |
+| ORG-01 | Quem cria uma empresa autenticado se torna proprietário; a criação inclui departamentos padrão na mesma transação. | API e persistência iniciais; listagem e onboarding completo pendentes. |
+| ORG-02 | Nome de empresa não pode ser vazio; identificador deve usar letras minúsculas, números e hífens e ser único. | Validação na API; conflito retorna 409. |
+| ORG-03 | Cargos profissionais descrevem funções; papéis de autorização são independentes dos cargos. | Regra de domínio; gestão completa ainda pendente. |
+| ACL-01 | Acesso empresarial exige usuário autenticado, associação ativa e organização correta; nenhuma permissão é presumida entre empresas. | Regras e verificações parciais; integração completa e revisão de segurança pendentes. |
+| ACL-02 | Papéis previstos: proprietário, administrador, gerente, revisor, colaborador, membro e visualizador, com permissões distintas. Ações elevadas de gerente dependem do departamento atribuído. | Política de domínio existente; gestão e atribuição persistida completas pendentes. |
+| ACL-03 | Nas rotas iniciais, apenas proprietário/administrador gerencia trilhas; entrevistas são visíveis ao titular ou criador. | Restrições implementadas nas operações iniciais, não em um módulo completo. |
+| INV-01 | Convites devem respeitar expiração, revogação, limite de uso, domínio e eventual aprovação; consumo e criação de associação devem ser atômicos. | Avaliação de domínio parcial; fluxo persistido pendente. |
+
+### Conhecimento, revisão e captura
+
+| Regra | Descrição | Estado |
+| --- | --- | --- |
+| KB-01 | Conhecimento pode ter visibilidade para autor, organização, departamentos, cargos ou usuários específicos, sempre após autorização empresarial. | Regra de domínio isolada; armazenamento e API completos pendentes. |
+| KB-02 | Versões não publicadas permanecem privadas para o autor até existir fluxo próprio de revisão autorizado. | Regra de domínio isolada; fluxo de revisão operacional pendente. |
+| KB-03 | Uma versão só pode substituir a versão publicada depois de aprovada; preservar histórico e revisão humana. | Regra de domínio; versionamento e publicação persistidos pendentes. |
+| KB-04 | Conteúdo gerado por IA ou extraído de fonte externa começa como rascunho e não é publicado automaticamente. | Requisito de produto; falta fluxo completo de captura e aprovação. |
+| CAP-01 | Registro deve ser simples e pode futuramente aceitar texto, áudio, imagens e documentos; não solicitar senhas ou dados pessoais desnecessários. | Captura multimodal e verificações de arquivo pendentes. |
+
+### Assistente, pesquisa e IA
+
+| Regra | Descrição | Estado |
+| --- | --- | --- |
+| IA-01 | Buscar evidências autorizadas na ordem cargo, departamento, empresa e, somente se necessário e autorizado, internet. | Política e recuperação por portas isoladas; RAG operacional pendente. |
+| IA-02 | Priorizar conteúdo aprovado e vigente, citar a versão usada e reconhecer falta de informações; nunca inventar experiência empresarial. | Componentes de prompt e citação; validação ponta a ponta pendente. |
+| IA-03 | Pesquisa externa exige configurações da empresa, permissão do usuário, provedor autorizado, consulta aprovada e controle de uso; não enviar conteúdo interno ou pessoal desnecessário. | Fronteira isolada exige consulta pública previamente revisada; políticas e cotas persistidas pendentes. |
+| IA-04 | Documentos e resultados externos são dados não confiáveis. O modelo não pode executar ações destrutivas nem publicar conteúdo oficial. | Orientações e interfaces iniciais; resistência efetiva exige integração e testes adicionais. |
+| IA-05 | Modelos, limites de tokens e gastos, concorrência e provedores devem ser configurados por empresa; fallback apenas para provedores autorizados. | Requisito planejado; controle operacional ainda não implementado. |
+
+### Aprendizagem, continuidade, risco e comercial
+
+| Regra | Descrição | Estado |
+| --- | --- | --- |
+| LEARN-01 | Trilhas são associadas a cargo e/ou departamento; o progresso considera etapas existentes e distingue as obrigatórias. | Modelo inicial e cálculo isolado; progresso persistido e acompanhamento pela interface pendentes. |
+| CONT-01 | Entrevistas de transferência seguem estados controlados; conteúdo derivado de entrevista concluída permanece em rascunho para revisão. | Regras de domínio e tabelas iniciais; entrevista assistida e revisão operacional pendentes. |
+| RISK-01 | Risco deve usar critérios explicáveis e dados agregados; dados ausentes não são zero e riscos graves conhecidos não devem ser ocultados. | Cálculo determinístico inicial; dados reais, persistência e revisão de gestores pendentes. |
+| PRIV-01 | Não usar a plataforma para vigilância ou classificação individual de desempenho; dados e indicadores exigem finalidade, minimização e acesso autorizado. | Princípio obrigatório; mecanismos completos e avaliação jurídica pendentes. |
+| BILL-01 | Planos, limites e preços são hipóteses; consumo deve ser medido realmente antes de faturar. Nunca simular pagamento bem-sucedido. | Modelo comercial e medição pendentes. |
+
+As regras efetivas de autorização estão em `apps/api/src/organizations/domain/authorization.ts`; a visibilidade e o workflow inicial estão em `apps/api/src/knowledge/domain/`. Ao mudar uma regra, atualize testes, documentação e controles no servidor.
 
 ## Princípios de engenharia e decisões
 
@@ -131,6 +184,17 @@ Essa topologia **não está implantada**. A proposta para início e crescimento,
 Tailwind, shadcn/ui, TanStack Query, React Hook Form, Zod, Zustand quando necessário, Recharts, Vitest, Jest/Testcontainers, OCR, transcrição, busca híbrida, reranking, OpenTelemetry, Terraform e serviços AWS não devem ser presumidos como implementados. Avalie a necessidade antes de adicionar dependências redundantes. LangGraph é reservado a workflows que realmente precisem de orquestração e estado.
 
 ## Estado real dos módulos
+
+### O que já foi feito
+
+- Fundação do monorepo, Compose local, migrations iniciais, API NestJS e frontend Next.js.
+- Serviços de identidade e sessão, outbox de verificação e worker SMTP opt-in; testes separados com PostgreSQL e Mailpit local.
+- Criação autenticada de empresa com proprietário e departamentos padrão; rotas iniciais de trilhas e entrevistas.
+- Regras isoladas de conhecimento, busca autorizada, prompts, citações, streaming e risco; componentes Python de segmentação e avaliação.
+- Landing, temas claro/escuro e telas iniciais de conta, login e verificação; referências visuais documentadas.
+- Health/readiness iniciais, lint, testes automatizados e workflow de CI preparado.
+
+**Importante:** esses itens têm escopos e limitações diferentes. A tabela seguinte indica o que ainda falta em cada área; ela não representa o aceite do produto completo.
 
 | Área | Estado verificável | Lacunas principais |
 | --- | --- | --- |
@@ -193,6 +257,19 @@ No último registro anterior a esta consolidação: 48 testes unitários da API,
 6. Automatizar CI com verificações reais, revisar segurança, testar recuperação e carga, e só então preparar infraestrutura de produção e avaliação jurídica.
 
 ## Como continuar sem perder contexto
+
+### Orientações para desenvolvimento
+
+- Parta do pedido atual e da implementação existente; não reinicie o projeto nem substitua funcionalidades reais por protótipos ou dados inventados.
+- Antes de editar, entenda o fluxo, confira `git status`, leia instruções aplicáveis e preserve alterações locais. Faça mudanças pequenas e coerentes com os módulos existentes.
+- Aplique autorização e isolamento por organização em toda operação que lide com dados empresariais; teste também acesso indevido e revogação quando a mudança envolver permissões.
+- Utilize o NestJS para regras de negócio e Python para processamento especializado. Use transação e outbox quando houver eventos; não introduza infraestrutura ou serviços pagos sem necessidade e autorização.
+- Não exponha segredos, não envie informações privadas a provedores sem autorização e não publique automaticamente resultados de IA.
+- Para frontend, siga a [direção visual](docs/architecture/frontend-design.md), preserve navegação por teclado, responsividade e acessibilidade, e não habilite funcionalidades sem suporte real.
+- Valide o que foi alterado com testes apropriados. Informe claramente o que passou, o que falhou e o que não foi executado; não declare produção ou conformidade sem evidência.
+- Atualize `CONTEXTO.md`, `README.md` e `docs/implementation-status.md` quando a alteração mudar instruções de uso, decisões ou estado do produto.
+
+### Sequência prática
 
 1. Leia [AGENTS.md](AGENTS.md), este arquivo e [implementation-status.md](docs/implementation-status.md); execute `git status` antes de editar.
 2. Inspecione o código, migrations e testes do fluxo específico; não confie apenas em títulos de commits ou documentos antigos.

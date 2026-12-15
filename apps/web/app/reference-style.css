@@ -1,0 +1,91 @@
+/* KnowBack's own tokens, inspired by the reference's dark surfaces and blue accents. */
+:root {
+  --bg: #07090d;
+  --panel: #101820;
+  --text: #f5f7fb;
+  --muted: #b3c0d0;
+  --lime: #82b8ff;
+  --line: #263447;
+  --ink: #101928;
+}
+
+.header { height: auto; padding: 14px 24px 0; border: 0; background: #07090d; }
+.header-inner {
+  max-width: 1176px;
+  height: 68px;
+  padding: 0 24px;
+  border: 1px solid #252e3b;
+  border-radius: 17px;
+  background: #101216;
+}
+.desktop-nav { color: #c3cbd6; }
+.hero { background: radial-gradient(ellipse at 75% 42%, #101b39 0%, #090e20 38%, #07090d 76%); }
+.hero h1 span, .problem h2 span, .section-heading h2 span, .trust h2 span { color: #a2c8ff; }
+.hero-description, .text-link, .availability { color: #c0c9d8; }
+.eyebrow, .section-kicker { color: #a8c9f5; }
+.eyebrow-dot, .availability span { background: #4c95fa; box-shadow: 0 0 12px #2677ee; }
+.button { border-radius: 999px; }
+.button-primary { color: #fff; background: #2467d7; }
+.button-primary:hover { background: #1955b4; }
+.button-light { background: #f4f8ff; color: #102440; }
+.hero-bottom { border-color: #24354d; color: #a3b4c9; }
+.hero-art .orbit { border-color: rgba(126, 174, 243, .20); }
+.core { border-color: #3d6cad; background: linear-gradient(145deg, #203c69, #101a2b); }
+.core small { color: #c5dcff; }
+.node { border-color: #345784; background: #14253d; color: #a6cdff; }
+.art-label { color: #9eb4d0; }
+.approach { background: #0b1017; }
+.principle-card { border-color: #25384e; background: #101923; border-radius: 16px; }
+.icon-box, .trust-icon { border: 1px solid #2d4d73; background: #16283f; color: #a6cdff; }
+.card-top { color: #b5c7dc; }
+.card-line { background: linear-gradient(90deg, #579bfa 0 22%, #293c52 22%); }
+.principle-card p, .trust-item p { color: #b7c5d6; }
+.roadmap-note, .footer p, .footer-right { color: #a9b6c7; }
+.check { border-color: #6389b5; color: #a6cdff; }
+.closing { background: #122544; color: #f5f8ff; border-top: 1px solid #28466f; }
+.closing-label { color: #b1d0ff; }
+.closing h2 span { color: #a2c8ff; }
+.theme-toggle { border-radius: 10px; }
+.auth-layout { background: radial-gradient(ellipse at 50% 10%, #122443, transparent 55%), var(--bg); }
+.auth-card { border-color: #29394d; background: #101820; border-radius: 16px; }
+.auth-submit { border-radius: 999px; background: #2467d7; color: #fff; }
+.auth-form input { border-color: #455970; background: #0b111b; border-radius: 8px; }
+
+html[data-theme=light] {
+  --bg: #f5f7fb;
+  --panel: #fff;
+  --text: #17243a;
+  --muted: #40516b;
+  --lime: #2256a5;
+  --line: #c5d2e4;
+  --ink: #fff;
+}
+html[data-theme=light] .header { background: #f5f7fb; }
+html[data-theme=light] .header-inner { border-color: #ced9e8; background: #fff; }
+html[data-theme=light] .desktop-nav { color: #40516b; }
+html[data-theme=light] .hero { background: radial-gradient(ellipse at 75% 42%, #dceaff, transparent 60%), #f2f6fd; }
+html[data-theme=light] .hero h1 span, html[data-theme=light] .problem h2 span,
+html[data-theme=light] .section-heading h2 span, html[data-theme=light] .trust h2 span { color: #315f9d; }
+html[data-theme=light] .hero-description, html[data-theme=light] .text-link, html[data-theme=light] .availability { color: #40516b; }
+html[data-theme=light] .eyebrow, html[data-theme=light] .section-kicker { color: #315f9d; }
+html[data-theme=light] .button-primary, html[data-theme=light] .auth-submit { background: #1f5db8; color: #fff; }
+html[data-theme=light] .button-primary:hover { background: #194c97; }
+html[data-theme=light] .hero-bottom { border-color: #ccd9eb; color: #40516b; }
+html[data-theme=light] .approach { background: #eaf0f8; }
+html[data-theme=light] .principle-card { background: #fff; border-color: #cbd8e9; }
+html[data-theme=light] .principle-card p, html[data-theme=light] .trust-item p,
+html[data-theme=light] .roadmap-note, html[data-theme=light] .footer p, html[data-theme=light] .footer-right { color: #40516b; }
+html[data-theme=light] .card-top { color: #40516b; }
+html[data-theme=light] .icon-box, html[data-theme=light] .trust-icon { background: #e3edfb; border-color: #bdcfea; color: #24568f; }
+html[data-theme=light] .auth-layout { background: radial-gradient(ellipse at 50% 10%, #d9e8ff, transparent 55%), var(--bg); }
+html[data-theme=light] .auth-card { background: #fff; border-color: #cbd8e9; }
+html[data-theme=light] .auth-form input { background: #f7f9fd; border-color: #8194ae; }
+html[data-theme=light] .closing { background: #dceafd; color: #102440; border-color: #c1d5f0; }
+html[data-theme=light] .closing-label { color: #315b91; }
+html[data-theme=light] .closing h2 span { color: #365e92; }
+html[data-theme=light] .button-light { background: #1f5db8; color: #fff; }
+
+@media (max-width: 800px) {
+  .header { padding: 10px 14px 0; }
+  .header-inner { padding: 0 16px; }
+}

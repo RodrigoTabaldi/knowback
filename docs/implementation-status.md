@@ -1,5 +1,9 @@
 # Estado de implementa??o
 
+## Direção visual do frontend
+
+O frontend existente recebeu uma camada visual inspirada no portfólio indicado pelo usuário: fundos escuros e azul-marinho, bordas sutis, cartões arredondados, ícones lineares e destaques azuis. A mudança atinge landing e telas de autenticação existentes, preservando os dois temas e os fluxos já implementados; não acrescenta funcionalidades de produto. Os 26 testes Playwright passaram em desktop/mobile, incluindo verificações automatizadas de acessibilidade nas páginas cobertas. A revisão manual de acessibilidade continua pendente.
+
 ## Contexto de produto e documentação
 
 O `CONTEXTO.md` e o `README.md` foram organizados com navegação por objetivos, instruções de execução e separação explícita entre implementação e planejamento. A visão apresentada para a startup, incluindo exemplos, público inicial, preços e projeções hipotéticas, está em `docs/product/brief-startup.md`; os valores não são planos ativos. A sugestão de C#/ASP.NET na visão de negócio não substitui a decisão existente por NestJS; nenhuma migração foi feita. Visão e roadmap foram atualizados para evitar tratar etapas parciais como concluídas. Verificados links locais e `git diff --check`; nenhuma funcionalidade ou teste de aplicação foi alterado nesta atualização documental.
