@@ -101,3 +101,35 @@ test('organization creation reports conflicts and waits for API confirmation', a
   await page.getByRole('button', { name: 'Criar empresa' }).click();
   await expect(page.getByText('Empresa criada. Identificador interno: test-id')).toBeVisible();
 });
+
+test('owner can list and create learning paths and revoke all sessions', async ({ page }) => {
+  const deptId = '11111111-1111-4111-8111-111111111111';
+  let paths = [{ id: 'p1', title: 'Onboarding Técnico', status: 'draft' }];
+  let revokedAll = false;
+
+  await page.route('**/api/identity/session', route => route.fulfill({ status: revokedAll ? 401 : 200, contentType: 'application/json', body: revokedAll ? '{}' : '{"userId":"test"}' }));
+  await page.route('**/api/identity/logout-all', route => { revokedAll = true; return route.fulfill({ status: 204 }); });
+  await page.route('**/api/organizations', route => route.fulfill({ status: 200, contentType: 'application/json', body: '[{"id":"one","name":"Empresa A","slug":"a","role":"owner"}]' }));
+  await page.route('**/api/organizations/one/continuity-interviews', route => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+  await page.route('**/api/organizations/one/knowledge**', route => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+  await page.route('**/api/organizations/one/learning-paths', route => {
+    if (route.request().method() === 'POST') {
+      const body = route.request().postDataJSON() as { title: string; departmentId: string | null; jobTitleId: string | null };
+      expect(body).toEqual({ title: 'Trilha Suporte', departmentId: deptId, jobTitleId: null });
+      paths = [...paths, { id: 'p2', title: body.title, status: 'draft' }];
+      return route.fulfill({ status: 201, contentType: 'application/json', body: '{"id":"p2"}' });
+    }
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(paths) });
+  });
+
+  await page.goto('/area');
+  await page.getByRole('button', { name: 'Selecionar Empresa A' }).click();
+  await expect(page.getByText('Onboarding Técnico')).toBeVisible();
+  await page.getByLabel('Título da trilha').fill('Trilha Suporte');
+  await page.getByLabel(/ID do departamento/).fill(deptId);
+  await page.getByRole('button', { name: 'Criar trilha' }).click();
+  await expect(page.getByText('Trilha Suporte')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Encerrar todas as sessões' }).click();
+  await expect(page.getByText('Sua sessão não está ativa.')).toBeVisible();
+});

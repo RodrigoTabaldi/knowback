@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-for (const route of ['/', '/entrar', '/area']) {
+for (const route of ['/', '/entrar', '/cadastrar', '/area']) {
   test(`accessibility checks for ${route}`, async ({ page }) => {
     if (route === '/area') await page.route('**/api/identity/session', handler => handler.fulfill({ status: 401 }));
     await page.goto(route);
