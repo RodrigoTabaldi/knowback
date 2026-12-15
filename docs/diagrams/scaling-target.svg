@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="500" viewBox="0 0 1100 500" role="img" aria-labelledby="title desc">
+<title id="title">Arquitetura alvo para crescimento</title><desc id="desc">O balanceador distribui o tráfego para réplicas da API. Leituras sensíveis ficam no banco primário, leituras tolerantes a atraso podem usar réplica. Outbox transacional envia para SQS e fila de falhas. Redis é cache opcional; particionamento de escrita depende de medição.</desc>
+<rect width="1100" height="500" rx="20" fill="#0b0f19"/><style>text{font-family:Arial,sans-serif;fill:#f8fafc}.title{font-size:24px;font-weight:bold}.label{font-size:16px;font-weight:bold}.note{font-size:13px;fill:#cbd5e1}.box{fill:#182338;stroke:#667eea;stroke-width:2}.future{fill:#182338;stroke:#a5b4fc;stroke-width:2;stroke-dasharray:7 5}.line{fill:none;stroke:#a5b4fc;stroke-width:2.5;marker-end:url(#arrow)}</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a5b4fc"/></marker></defs>
+<text class="title" x="35" y="45">Crescimento — desenho alvo, não implantado</text>
+<rect class="future" x="35" y="115" width="140" height="70" rx="10"/><text class="label" x="62" y="155">Usuários</text>
+<rect class="future" x="225" y="115" width="160" height="70" rx="10"/><text class="label" x="245" y="147">Balanceador</text><text class="note" x="252" y="170">TLS / entrada</text>
+<rect class="future" x="437" y="115" width="165" height="70" rx="10"/><text class="label" x="459" y="147">APIs NestJS</text><text class="note" x="460" y="170">réplicas / pool</text>
+<rect class="future" x="674" y="68" width="170" height="70" rx="10"/><text class="label" x="699" y="98">PostgreSQL</text><text class="note" x="714" y="120">primário</text>
+<rect class="future" x="887" y="68" width="175" height="70" rx="10"/><text class="label" x="912" y="98">Read replica</text><text class="note" x="907" y="120">leituras tolerantes</text>
+<rect class="future" x="674" y="184" width="170" height="70" rx="10"/><text class="label" x="713" y="214">Redis</text><text class="note" x="706" y="236">cache opcional</text>
+<rect class="future" x="437" y="310" width="165" height="70" rx="10"/><text class="label" x="486" y="340">Outbox</text><text class="note" x="454" y="362">transação do domínio</text>
+<rect class="future" x="674" y="310" width="170" height="70" rx="10"/><text class="label" x="708" y="340">SQS + DLQ</text><text class="note" x="704" y="362">fila / falhas</text>
+<rect class="future" x="887" y="310" width="175" height="70" rx="10"/><text class="label" x="922" y="340">Workers</text><text class="note" x="916" y="362">idempotentes</text>
+<path class="line" d="M175 150 H220"/><path class="line" d="M385 150 H432"/><path class="line" d="M602 135 L669 103"/><path class="line" d="M844 103 H882"/><path class="line" d="M602 169 L669 218"/><path class="line" d="M520 185 V305"/><path class="line" d="M602 345 H669"/><path class="line" d="M844 345 H882"/>
+<text class="note" x="35" y="437">Sessões, permissões e leituras após escrita permanecem no primário. Réplicas, cache e filas exigem testes.</text>
+<text class="note" x="35" y="462">Sharding de escrita só após medir gargalos e definir roteamento, consistência, migração e isolamento.</text>
+</svg>

@@ -37,6 +37,14 @@ test('knowledge is private before review, published only after approval, searcha
     assert.equal((await call('POST', `/${id}/status`, 'reviewer', { status: 'published' })).statusCode, 201);
     assert.equal((await call('GET', '?q=impressora', 'member')).json()[0].id, id);
     assert.equal((await call('GET', '?q=irrelevante', 'member')).json().length, 0);
+    await conn.execute("insert into knowledge_entries (organization_id,id,author_id,title,body,status) select ?, gen_random_uuid(), ?, 'Impressora ' || n, 'Procedimento', 'published' from generate_series(1,50) n", [org, author]);
+    const firstPage = (await call('GET', '?q=impressora&page=0', 'member')).json();
+    const secondPage = (await call('GET', '?q=impressora&page=1', 'member')).json();
+    assert.equal(firstPage.length, 50); assert.equal(secondPage.length, 1);
+    assert.equal(new Set([...firstPage, ...secondPage].map(entry => entry.id)).size, 51);
+    assert.equal((await call('GET', '?page=-1', 'member')).statusCode, 400);
+    assert.equal((await call('GET', '?page=10001', 'member')).statusCode, 400);
+    assert.equal((await call('GET', '?page=1', 'outsider')).statusCode, 403);
     await conn.execute("update organization_memberships set status = 'suspended' where organization_id = ? and user_id = ?", [org, member]);
     assert.equal((await call('GET', '', 'member')).statusCode, 403);
     assert.equal((await call('POST', '', 'member', { title: 'Teste', body: 'Resolução' })).statusCode, 403);

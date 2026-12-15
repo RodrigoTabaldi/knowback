@@ -1,14 +1,13 @@
-import { Body, Controller, Get, HttpException, Param, Post, Query, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpException, Inject, Param, Post, Query, Req, Res } from '@nestjs/common';
 import { IdentityRuntime } from './identity-runtime';
-import { PostgresKnowledge } from './knowledge/infrastructure/postgres-knowledge';
+import { KNOWLEDGE_REPOSITORY, type KnowledgeRepository } from './knowledge/application/knowledge-repository';
 
 interface RequestContext { readonly headers: Record<string, string | string[] | undefined>; readonly cookies: Record<string, string | undefined> }
 interface ReplyContext { header(name: string, value: string): ReplyContext }
 
 @Controller('organizations/:organizationId/knowledge')
 export class KnowledgeController {
-  private readonly knowledge: PostgresKnowledge;
-  constructor(private readonly runtime: IdentityRuntime) { this.knowledge = new PostgresKnowledge(runtime.orm); }
+  constructor(private readonly runtime: IdentityRuntime, @Inject(KNOWLEDGE_REPOSITORY) private readonly knowledge: KnowledgeRepository) {}
 
   private async actor(request: RequestContext, reply: ReplyContext, write = false): Promise<string> {
     reply.header('Cache-Control', 'no-store');
@@ -30,10 +29,10 @@ export class KnowledgeController {
     }
   }
   @Get()
-  async list(@Param('organizationId') org: string, @Query('q') query: unknown, @Req() req: RequestContext, @Res({ passthrough: true }) reply: ReplyContext) {
+  async list(@Param('organizationId') org: string, @Query('q') query: unknown, @Query('page') page: unknown, @Req() req: RequestContext, @Res({ passthrough: true }) reply: ReplyContext) {
     const user = await this.actor(req, reply);
-    if (query !== undefined && typeof query !== 'string') throw new HttpException('Invalid request', 400);
-    return this.translate(() => this.knowledge.list(org, user, (query as string | undefined) ?? ''));
+    if ((query !== undefined && typeof query !== 'string') || (page !== undefined && (typeof page !== 'string' || !/^(0|[1-9][0-9]{0,4})$/.test(page)))) throw new HttpException('Invalid request', 400);
+    return this.translate(() => this.knowledge.list(org, user, (query as string | undefined) ?? '', page === undefined ? 0 : Number(page)));
   }
   @Post()
   async create(@Param('organizationId') org: string, @Req() req: RequestContext, @Res({ passthrough: true }) reply: ReplyContext, @Body() input: unknown) {

@@ -40,3 +40,19 @@ test('a regular member can register and submit a resolution without administrato
   await expect(page.getByText('Em revisão', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Aprovar' })).toHaveCount(0);
 });
+
+test('knowledge pagination loads the next and previous page', async ({ page }) => {
+  await page.route('**/api/identity/session', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{"userId":"user"}' }));
+  await page.route('**/api/organizations', route => route.fulfill({ status: 200, contentType: 'application/json', body: '[{"id":"one","name":"Empresa A","slug":"a","role":"member"}]' }));
+  await page.route('**/api/organizations/one/continuity-interviews', route => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+  await page.route('**/api/organizations/one/knowledge**', route => {
+    const pageNumber = new URL(route.request().url()).searchParams.get('page');
+    const items = pageNumber === '1' ? [{ id: 'last', title: 'Último conhecimento', body: 'Conteúdo final', status: 'published', can_submit: false, can_review: false, can_publish: false }] : Array.from({ length: 50 }, (_, index) => ({ id: String(index), title: `Conhecimento ${index}`, body: 'Conteúdo', status: 'published', can_submit: false, can_review: false, can_publish: false }));
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(items) });
+  });
+  await page.goto('/area'); await page.getByRole('button', { name: 'Selecionar Empresa A' }).click();
+  await page.getByRole('button', { name: 'Próxima página' }).click();
+  await expect(page.getByText('Último conhecimento')).toBeVisible();
+  await page.getByRole('button', { name: 'Página anterior' }).click();
+  await expect(page.getByText('Conhecimento 0', { exact: true })).toBeVisible();
+});

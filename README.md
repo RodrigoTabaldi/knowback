@@ -50,6 +50,28 @@ Os diagramas abaixo foram criados para este repositório. O primeiro mostra as p
 
 **Leitura do diagrama:** eventos persistidos na outbox seriam publicados na fila; workers processariam arquivos e tarefas demoradas; API e workers poderiam escalar separadamente. PostgreSQL primário atende gravações e leituras sensíveis a permissão; réplicas são opcionais para leituras tolerantes a atraso. Essa topologia é uma proposta. Terraform, serviços AWS, réplicas, CDN/WAF e filas de domínio ainda não estão implantados.
 
+### Balanceamento local e crescimento
+
+Foi adicionado um laboratório separado com Nginx e duas instâncias da API, ambas conectadas ao mesmo PostgreSQL. É executável localmente; não é uma medição de capacidade nem um ambiente de produção.
+
+![Topologia local com cliente, Nginx, duas APIs NestJS e um PostgreSQL primário compartilhado](docs/diagrams/local-scale.svg)
+
+O desenho abaixo mostra como leituras, filas e cache poderiam crescer. As caixas tracejadas são **planejamento**, não serviços já conectados à aplicação.
+
+![Arquitetura alvo com balanceador, réplicas de API, PostgreSQL primário, réplica de leitura, cache, outbox, SQS, DLQ e workers](docs/diagrams/scaling-target.svg)
+
+O perfil opcional de mensageria inicia ElasticMQ, compatível com SQS, com fila e DLQ de teste; a API e os workers ainda não estão ligados a elas. Réplica de leitura, sharding de escrita, Redis e AWS também não foram implantados. O [guia de crescimento](docs/system-design/scaling.md) explica limites de consistência, conexões, segurança e testes necessários.
+
+Para experimentar sem afetar o Compose padrão:
+
+```bash
+docker compose -f infrastructure/docker/compose.scale.yml up -d --build
+curl http://127.0.0.1:8080/health
+docker compose -f infrastructure/docker/compose.scale.yml --profile messaging up -d elasticmq
+```
+
+A identidade fica desligada por padrão. Para testar rotas autenticadas, configure `IDENTITY_ENABLED=true`, `WEB_ORIGIN` e duas chaves distintas conforme as instruções de identidade abaixo; compartilhe as mesmas chaves entre as réplicas e aplique as migrations uma única vez no banco de laboratório. O limite do pool por API é configurável com `DATABASE_POOL_MAX`. O laboratório não fornece TLS, alta disponibilidade do banco ou produção segura.
+
 > **Regra de segurança:** todas as consultas empresariais precisam verificar usuário, associação ativa, tenant e permissão no servidor. RLS é uma camada adicional. Documentos recuperados e resultados externos são dados não confiáveis; conteúdo gerado por IA não é publicado sem revisão humana.
 
 Detalhes: [visão da arquitetura](docs/architecture/architecture-overview.md) · [desenho de alto nível](docs/system-design/high-level-design.md) · [infraestrutura mínima e crescimento](docs/system-design/deployment-target.md) · [ADR do monólito modular](docs/adr/0001-modular-monolith.md).
@@ -212,6 +234,8 @@ Push-Location apps/api
 node --test test/integration/*.test.js
 Pop-Location
 ```
+
+Para operação da outbox de verificação, um operador com acesso apropriado ao banco pode executar `pnpm --filter @knowback/api identity:outbox status` para contagens, `pnpm --filter @knowback/api identity:outbox list` para listar até 100 itens esgotados sem revelar conteúdo e `pnpm --filter @knowback/api identity:outbox retry <id>` para reagendar um item esgotado com menos de 23 horas. O worker deve estar em execução para entregá-lo. Itens antigos não são reativados, pois o link pode ter expirado; reenvio de verificação ainda não está implementado. Os comandos não substituem alertas ou monitoramento.
 
 Os E2E comuns simulam respostas HTTP. Para reproduzir o cenário integrado local em um banco **descartável e vazio**, inicie PostgreSQL/pgvector e Mailpit isolados nas portas 55432, 11025 e 18025, compile a API, aplique migrations nesse banco e execute `node apps/web/tests/run-real-integration.cjs` na raiz. O teste inicia a API e o worker localmente, cria dados fictícios e usa Chromium desktop; requer também a instalação prévia do navegador Playwright. O endereço e as credenciais locais de teste esperados estão no script. Não aponte esse teste para bancos de desenvolvimento existentes ou produção. O cadastro é feito por API porque ainda não há formulário de cadastro. Consulte o [status de implementação](docs/implementation-status.md) para resultados e limitações; o cenário não valida provedores de IA nem substitui testes independentes de RLS.
 

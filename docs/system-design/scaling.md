@@ -1,0 +1,31 @@
+# Balanceamento e crescimento
+
+Este documento separa o que pode ser executado localmente do desenho de produção. O projeto continua um protótipo: não há teste que comprove capacidade para milhares de usuários, nem aprovação para dados empresariais reais. A quantidade de usuários simultâneos suportada depende do perfil de uso, consultas, tamanho dos dados e infraestrutura.
+
+## Laboratório local implementado
+
+`infrastructure/docker/compose.scale.yml` inicia duas instâncias independentes da API NestJS, um Nginx e um PostgreSQL/pgvector compartilhado em um volume separado do Compose habitual. Nginx escuta apenas em `127.0.0.1:8080`, distribui requisições e usa DNS do Docker para atualizar os endereços das APIs. O Nginx faz detecção **passiva** de falhas de conexão; ele não consulta `/health/ready` para remover instâncias e não proporciona alta disponibilidade por si só. O teste manual verificou duas APIs atendendo, retorno 200 no health e continuidade de requisições GET quando uma API foi parada; não é teste de carga nem comprovação para todos os tipos de operação.
+
+Uma execução local adicional usou o navegador através do Nginx com as duas APIs, PostgreSQL e Mailpit reais, cobrindo cadastro via API, verificação de e-mail, login, convite, conhecimento, entrevista, logout e acesso negado entre empresas. As duas APIs receberam requisições. Foram usados banco e dados descartáveis; o usuário do banco tinha privilégios elevados, e o teste independente de RLS usou papel sem bypass. Esse cenário não prova failover durante escrita nem capacidade sob carga.
+
+A identidade vem desabilitada por padrão, e `/health/ready` retorna 503 nesse modo. Com identidade habilitada, as duas APIs devem receber as **mesmas** chaves geradas para aquele ambiente; chaves diferentes impedem que o worker descriptografe entregas e prejudicam a consistência de limites. A migração deve ser executada uma única vez por um processo controlado, antes do tráfego. A configuração de exemplo usa conta de banco com privilégios de inicialização, sem TLS: **somente laboratório**, não produção. O worker de e-mail, frontend, armazenamento e tarefas Python não estão conectados a esse Compose.
+
+O MikroORM usa um pool por processo da API; `DATABASE_POOL_MAX` aceita inteiros de 1 a 50 e padrão 10, com mínimo zero. O total potencial de conexões é aproximadamente o número de réplicas multiplicado por esse máximo, mais worker, migrations, administração e outras aplicações. Antes de escalar réplicas, defina o orçamento de conexões do banco e ajuste o limite por processo. O worker SMTP e a ferramenta de migrations possuem pools próprios, não regulados por essa variável. Pool não é uma réplica de banco, nem distribui automaticamente as leituras.
+
+No Nginx local, o backend não confia em cabeçalhos de encaminhamento: o IP observado para rate limiting pode ser o do proxy, fazendo clientes compartilharem limite. Antes de exposição real é necessário configurar uma cadeia de proxies confiáveis, preservar somente IPs verificados e testar fraude de cabeçalhos. O exemplo também não configura TLS, WAF, atualizações contínuas, roteamento multi-zona nem limites de recursos de produção.
+
+## Fila local
+
+O perfil opcional `messaging` inicia ElasticMQ com API compatível com SQS em `127.0.0.1:19324`, uma fila `knowback-processing` e `knowback-processing-dlq`, com visibilidade de 30 segundos e envio à DLQ após três recebimentos sem exclusão. O endereço de fila acompanha o host usado na requisição. O laboratório confirmou listagem e redirecionamento de uma mensagem de teste à DLQ. As mensagens são voláteis e a aplicação **ainda não publica nem consome essas filas**; não existe integração operacional com SQS ou DLQ AWS. A semântica é de pelo menos uma entrega; consumidores precisam ser idempotentes ([documentação ElasticMQ 1.6.12](https://github.com/softwaremill/elasticmq/blob/v1.6.12/README.md)).
+
+## Crescimento de leitura e escrita — desenho alvo
+
+* **Primário e réplica de leitura:** a aplicação atual usa somente o primário. A futura réplica deve receber exclusivamente consultas tolerantes a atraso, com observação de lag e fallback controlado. Sessões, autenticação, permissões, revogações, revisão/publicação e leituras imediatamente após escrita permanecem no primário. Falha da réplica não pode abrir acesso que já foi revogado. Testar lag, indisponibilidade e isolamento com dados reais antes de habilitar o roteamento.
+* **Consultas e pool:** aplicar filtros de tenant, status e permissão no banco, índices adequados e paginação estável. Medir planos, latência e conexões antes de introduzir um pool externo; manter contexto RLS local à transação quando usar pooling transacional. A paginação atual de conhecimento usa offset e pode deslocar resultados durante escritas.
+* **Cache:** Redis é candidato apenas após medir benefício. Nunca deve ser fonte de verdade de permissões ou revogação; chaves devem conter tenant e contexto de acesso quando aplicável, ter TTL e invalidação, e falhas de cache devem deixar o sistema seguro. Ainda não há integração Redis.
+* **Fila e workers:** publicação de evento de domínio deve usar outbox na mesma transação da alteração, seguida de publicador SQS; consumidores precisam validar contrato/tenant, deduplicar eventos, ter limite de concorrência, retries e DLQ observável. A outbox atual é específica de verificação de e-mail e não alimenta SQS.
+* **Escala de escrita:** primeiro medir e otimizar índices, transações, conexões e contenção do primário. Se não bastar, avaliar particionamento ou shards por tenant, com roteamento explícito, migração, backups, operações entre shards e isolamento. Isso não está implementado; réplicas de leitura não aumentam a capacidade de escrita do primário.
+
+## Antes de afirmar capacidade
+
+Definir carga-alvo e SLOs (usuários simultâneos, requisições por segundo, proporção leitura/escrita, tamanhos, p95/p99 e erro), executar testes de carga e duração no fluxo autenticado, medir CPU/memória, latência e pool, conexões/locks/planos PostgreSQL, profundidade de fila e tempo de processamento. Testar restauração de backup, perda de instância e banco, readiness real, deploy sem interrupção e limites de custo. Estabelecer RPO/RTO e alertas. Nenhum desses testes ou recursos pagos foi criado nesta alteração.

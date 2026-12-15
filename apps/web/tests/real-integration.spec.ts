@@ -8,6 +8,7 @@ test('real registration, email verification, organization, invitation and publis
   const ownerContext = await browser.newContext({ baseURL: 'http://127.0.0.1:3100' }), memberContext = await browser.newContext({ baseURL: 'http://127.0.0.1:3100' });
   const owner = await ownerContext.newPage(), member = await memberContext.newPage();
   const password = `local-test-${randomUUID()}`;
+  const mailpit = process.env.KNOWBACK_TEST_MAILPIT_API ?? 'http://127.0.0.1:18025';
   const register = async (page: Page) => {
     const email = `${randomUUID()}@example.test`;
     await page.goto('/entrar');
@@ -18,12 +19,12 @@ test('real registration, email verification, organization, invitation and publis
     expect(response).toBe(202);
     let messageId = '';
     await expect.poll(async () => {
-      const result = await fetch(`http://127.0.0.1:18025/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`);
+      const result = await fetch(`${mailpit}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`);
       const data = await result.json() as { messages: { ID: string }[] };
       messageId = data.messages[0]?.ID ?? '';
       return messageId !== '';
     }, { timeout: 30000 }).toBe(true);
-    const message = await (await fetch(`http://127.0.0.1:18025/api/v1/message/${messageId}`)).json() as { Text: string };
+    const message = await (await fetch(`${mailpit}/api/v1/message/${messageId}`)).json() as { Text: string };
     const link = message.Text.match(/http:\/\/127\.0\.0\.1:3100\/verify-email\?token=[A-Za-z0-9_-]{43}/)?.[0];
     expect(link).toBeTruthy();
     await page.goto(link!);

@@ -3,11 +3,12 @@ import { MikroORM } from '@mikro-orm/postgresql';
 import type { Transaction } from '@mikro-orm/core';
 import { withTenantTransaction } from '../../organizations/infrastructure/tenant-transaction';
 import { canTransition, type KnowledgeStatus } from '../domain/workflow';
+import type { KnowledgeEntry, KnowledgeRepository } from '../application/knowledge-repository';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const reviewers = ['owner', 'admin', 'reviewer'];
 
-export class PostgresKnowledge {
+export class PostgresKnowledge implements KnowledgeRepository {
   constructor(private readonly orm: MikroORM) {}
 
   private async authorized<T>(org: string, actor: string, operation: (tx: Transaction, role: string) => Promise<T>): Promise<T> {
@@ -31,12 +32,12 @@ export class PostgresKnowledge {
     });
   }
 
-  async list(org: string, actor: string, query: string): Promise<readonly { id: string; title: string; body: string; status: string; can_submit: boolean; can_review: boolean; can_publish: boolean }[]> {
+  async list(org: string, actor: string, query: string, page = 0): Promise<readonly KnowledgeEntry[]> {
     const clean = query.trim();
-    if (clean.length > 200) throw new Error('Invalid request');
+    if (clean.length > 200 || !Number.isSafeInteger(page) || page < 0 || page > 10000) throw new Error('Invalid request');
     return this.authorized(org, actor, async (tx, role) => {
       const reviewer = reviewers.includes(role);
-      return this.orm.em.getConnection().execute('select id, title, body, status, (author_id = ? and status = \'draft\') as can_submit, (? and status = \'pending_review\') as can_review, (? and status = \'approved\') as can_publish from knowledge_entries where organization_id = ? and (status = \'published\' or author_id = ? or (? and status in (\'pending_review\', \'approved\'))) and (? = \'\' or (status = \'published\' and to_tsvector(\'portuguese\', title || \' \' || body) @@ plainto_tsquery(\'portuguese\', ?))) order by created_at desc, id limit 50', [actor, reviewer, reviewer, org, actor, reviewer, clean, clean], 'all', tx);
+      return this.orm.em.getConnection().execute('select id, title, body, status, (author_id = ? and status = \'draft\') as can_submit, (? and status = \'pending_review\') as can_review, (? and status = \'approved\') as can_publish from knowledge_entries where organization_id = ? and (status = \'published\' or author_id = ? or (? and status in (\'pending_review\', \'approved\'))) and (? = \'\' or (status = \'published\' and to_tsvector(\'portuguese\', title || \' \' || body) @@ plainto_tsquery(\'portuguese\', ?))) order by created_at desc, id limit 50 offset ?', [actor, reviewer, reviewer, org, actor, reviewer, clean, clean, page * 50], 'all', tx);
     });
   }
 
