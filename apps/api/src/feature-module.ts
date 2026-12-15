@@ -3,10 +3,11 @@ import { IdentityRuntime } from './identity-runtime';
 import { IdentityController } from './identity-controller';
 import { LearningContinuityController } from './learning-continuity-controller';
 import { OrganizationsController } from './organizations/organizations-controller';
+import { KnowledgeController } from './knowledge-controller';
 
 @Module({})
 export class FeatureModule {
   static register(runtime: IdentityRuntime): DynamicModule {
-    return { module: FeatureModule, controllers: [IdentityController, LearningContinuityController, OrganizationsController], providers: [{ provide: IdentityRuntime, useValue: runtime }] };
+    return { module: FeatureModule, controllers: [IdentityController, LearningContinuityController, OrganizationsController, KnowledgeController], providers: [{ provide: IdentityRuntime, useValue: runtime }] };
   }
 }

@@ -69,7 +69,7 @@ Detalhes: [visão da arquitetura](docs/architecture/architecture-overview.md) ·
 
 ### Ainda pendente para o produto principal
 
-- Fluxo integrado de criação, revisão, versionamento e publicação de conhecimento.
+- Fluxo completo de conhecimento, incluindo edição, versionamento e visibilidades restritas. Há um fluxo inicial de texto com revisão, publicação e pesquisa lexical na empresa; um cenário local passou com navegador, API e PostgreSQL reais, conforme o status de implementação.
 - Ingestão operacional de documentos, áudio e imagens, incluindo fila, processamento e reprocessamento.
 - RAG conectado a fontes persistidas e autorizadas, com busca lexical/vetorial e citações verificadas.
 - Chat com histórico persistente, streaming, controle de uso e pesquisa externa autorizada.
@@ -213,7 +213,7 @@ node --test test/integration/*.test.js
 Pop-Location
 ```
 
-Os E2E existentes simulam algumas respostas HTTP. Eles não substituem teste integral com banco, e-mail, provedores de IA e isolamento real. Consulte o [status de implementação](docs/implementation-status.md) para resultados registrados, datas e limitações; rode novamente as verificações após mudanças.
+Os E2E comuns simulam respostas HTTP. Para reproduzir o cenário integrado local em um banco **descartável e vazio**, inicie PostgreSQL/pgvector e Mailpit isolados nas portas 55432, 11025 e 18025, compile a API, aplique migrations nesse banco e execute `node apps/web/tests/run-real-integration.cjs` na raiz. O teste inicia a API e o worker localmente, cria dados fictícios e usa Chromium desktop; requer também a instalação prévia do navegador Playwright. O endereço e as credenciais locais de teste esperados estão no script. Não aponte esse teste para bancos de desenvolvimento existentes ou produção. O cadastro é feito por API porque ainda não há formulário de cadastro. Consulte o [status de implementação](docs/implementation-status.md) para resultados e limitações; o cenário não valida provedores de IA nem substitui testes independentes de RLS.
 
 ## Estrutura do repositório
 

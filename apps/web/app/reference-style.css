@@ -264,9 +264,9 @@ html[data-theme=light] .principle-card { border-color: rgba(100, 116, 139, .25);
 html[data-theme=light] .principle-card:hover { border-color: rgba(79, 70, 229, .5); background: #fff; }
 html[data-theme=light] .icon-box, html[data-theme=light] .trust-icon { border-color: rgba(79, 70, 229, .25); background: #f3f2ff; color: #4338ca; }
 html[data-theme=light] .principle-card:hover .icon-box { color: #3730a3; }
-html[data-theme=light] .card-top { color: #64748b; }
+html[data-theme=light] .card-top { color: #475569; }
 html[data-theme=light] .card-line { background: linear-gradient(90deg, #4f46e5 0 22%, #cbd5e1 22%); }
-html[data-theme=light] .principle-card p, html[data-theme=light] .trust-item p, html[data-theme=light] .roadmap-note, html[data-theme=light] .footer p, html[data-theme=light] .footer-right { color: #64748b; }
+html[data-theme=light] .principle-card p, html[data-theme=light] .trust-item p, html[data-theme=light] .roadmap-note, html[data-theme=light] .footer p, html[data-theme=light] .footer-right { color: #475569; }
 html[data-theme=light] .trust-list, html[data-theme=light] .trust-item, html[data-theme=light] .footer-inner { border-color: rgba(100, 116, 139, .24); }
 html[data-theme=light] .check { border-color: rgba(79, 70, 229, .5); color: #4338ca; }
 html[data-theme=light] .closing { border-color: rgba(100, 116, 139, .24); background: #f1f0ff; color: #0b0f19; }

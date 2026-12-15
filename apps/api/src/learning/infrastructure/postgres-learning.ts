@@ -29,6 +29,14 @@ export class PostgresLearning {
     return withTenantTransaction(this.orm, organizationId, async tx => {
       const members = await conn.execute<{ role: string }[]>("select role from organization_memberships where organization_id = ? and user_id = ? and status = 'active' for share", [organizationId, actorId], 'all', tx);
       if (!members.length || !['owner', 'admin'].includes(members[0].role)) throw new Error('Forbidden');
+      if (departmentId !== null) {
+        const departments = await conn.execute<{ id: string }[]>('select id from organization_departments where organization_id = ? and id = ? for share', [organizationId, departmentId], 'all', tx);
+        if (!departments.length) throw new Error('Invalid request');
+      }
+      if (jobTitleId !== null) {
+        const titles = await conn.execute<{ id: string }[]>('select id from organization_job_titles where organization_id = ? and id = ? for share', [organizationId, jobTitleId], 'all', tx);
+        if (!titles.length) throw new Error('Invalid request');
+      }
       const id = randomUUID();
       await conn.execute("insert into learning_paths (organization_id,id,title,department_id,job_title_id,status,created_by) values (?, ?, ?, ?, ?, 'draft', ?)", [organizationId, id, clean, departmentId, jobTitleId, actorId], 'run', tx);
       return id;

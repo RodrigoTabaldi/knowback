@@ -1,6 +1,6 @@
 # Arquitetura
 
-Estado atual: somente health está registrado na API; os componentes de identidade, autorização, conhecimento e assistente ainda não formam um fluxo integrado. O RAG operacional e a persistência de conhecimento ainda não existem. As demais seções descrevem a arquitetura planejada, não uma implantação pronta.
+Estado atual: a API registra health, readiness e Swagger. Com identidade habilitada e configurada, registra também rotas parciais de identidade, organizações, trilhas, entrevistas e conhecimento textual. Sessões e associações ativas são verificadas no servidor; as operações empresariais existentes usam transações PostgreSQL com contexto de tenant e RLS como defesa adicional. A autorização por departamento e cargo ainda não está ligada a esses fluxos. Conhecimento textual publicado tem busca lexical inicial; RAG e assistente integrados ainda não existem. O projeto Python contém componentes isolados, não um consumidor de fila operacional. As demais seções descrevem a arquitetura planejada, não uma implantação pronta.
 
 Mon?lito modular NestJS, com regras de neg?cio isoladas por dom?nio e adaptadores para persist?ncia e mensageria. Processamento especializado roda em workers Python.
 

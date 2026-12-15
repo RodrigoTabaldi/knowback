@@ -29,17 +29,25 @@ test('authenticated organization creation binds owner and default departments tr
     const session = await sessions.login(email, 'a sufficiently long password');
     assert.ok(session);
     const headers = { cookie: `kb_session=${session.token}`, origin: 'http://localhost:3000' };
+    assert.equal((await server.inject({ method: 'GET', url: '/organizations' })).statusCode, 401);
+    assert.deepEqual((await server.inject({ method: 'GET', url: '/organizations', headers })).json(), []);
     assert.equal((await server.inject({ method: 'POST', url: '/organizations', headers: { ...headers, origin: 'https://attacker.test' }, payload: { name: 'Test', slug } })).statusCode, 403);
     assert.equal((await server.inject({ method: 'POST', url: '/organizations', payload: { name: 'Test', slug }, headers: { origin: 'http://localhost:3000' } })).statusCode, 401);
     const response = await server.inject({ method: 'POST', url: '/organizations', headers, payload: { name: 'Test', slug } });
     assert.equal(response.statusCode, 201);
     organizationId = response.json().id;
+    const listing = await server.inject({ method: 'GET', url: '/organizations', headers });
+    assert.equal(listing.headers['cache-control'], 'no-store');
+    assert.deepEqual(listing.json(), [{ id: organizationId, name: 'Test', slug, role: 'owner' }]);
     const members = await conn.execute('select role,status from organization_memberships where organization_id = ? and user_id = ?', [organizationId, userId]);
     assert.deepEqual(members, [{ role: 'owner', status: 'active' }]);
     const departments = await conn.execute('select id from organization_departments where organization_id = ?', [organizationId]);
     assert.equal(departments.length, 14);
     assert.equal((await server.inject({ method: 'POST', url: '/organizations', headers, payload: { name: 'Duplicate', slug } })).statusCode, 409);
+    await conn.execute("update organization_memberships set status = 'suspended' where organization_id = ? and user_id = ?", [organizationId, userId]);
+    assert.deepEqual((await server.inject({ method: 'GET', url: '/organizations', headers })).json(), []);
     await sessions.logout(session.token);
+    assert.equal((await server.inject({ method: 'GET', url: '/organizations', headers })).statusCode, 401);
     assert.equal((await server.inject({ method: 'POST', url: '/organizations', headers, payload: { name: 'Again', slug: `${slug}-again` } })).statusCode, 401);
   } finally {
     await app.close();

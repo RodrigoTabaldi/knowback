@@ -1,7 +1,9 @@
-import { Body, Controller, HttpException, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpException, Param, Post, Req, Res } from '@nestjs/common';
 import { IdentityRuntime } from '../identity-runtime';
 import { PostgresOrganizationCreator } from './infrastructure/postgres-organization-creator';
 import { UniqueConstraintViolationException } from '@mikro-orm/core';
+import { PostgresOrganizationList } from './infrastructure/postgres-organization-list';
+import { PostgresInvitations } from './infrastructure/postgres-invitations';
 
 interface RequestContext {
   readonly ip: string;
@@ -13,7 +15,51 @@ interface ReplyContext { header(name: string, value: string): ReplyContext }
 @Controller('organizations')
 export class OrganizationsController {
   private readonly creator: PostgresOrganizationCreator;
-  constructor(private readonly runtime: IdentityRuntime) { this.creator = new PostgresOrganizationCreator(runtime.orm); }
+  private readonly organizations: PostgresOrganizationList;
+  private readonly invitations: PostgresInvitations;
+  constructor(private readonly runtime: IdentityRuntime) { this.creator = new PostgresOrganizationCreator(runtime.orm); this.organizations = new PostgresOrganizationList(runtime.orm); this.invitations = new PostgresInvitations(runtime.orm); }
+
+  private async actor(request: RequestContext, reply: ReplyContext): Promise<string> {
+    reply.header('Cache-Control', 'no-store');
+    if (request.headers.origin !== this.runtime.config.webOrigin) throw new HttpException('Forbidden', 403);
+    const cookieName = this.runtime.config.secureCookie ? '__Host-kb_session' : 'kb_session';
+    const session = await this.runtime.sessions.authenticate(request.cookies[cookieName] ?? '');
+    if (!session) throw new HttpException('Unauthorized', 401);
+    return session.userId;
+  }
+
+  @Post(':organizationId/invitations')
+  async invite(@Param('organizationId') organizationId: string, @Req() request: RequestContext, @Res({ passthrough: true }) reply: ReplyContext) {
+    const userId = await this.actor(request, reply);
+    if (!await this.runtime.limiter.allow('invitation-create', userId, 20, 3600)) throw new HttpException('Too many requests', 429);
+    try { return { token: await this.invitations.create(organizationId, userId) }; }
+    catch (error) {
+      if (error instanceof Error && error.message === 'Forbidden') throw new HttpException('Forbidden', 403);
+      if (error instanceof Error && error.message === 'Invalid request') throw new HttpException('Invalid request', 400);
+      throw error;
+    }
+  }
+
+  @Post('invitations/accept')
+  async acceptInvitation(@Req() request: RequestContext, @Res({ passthrough: true }) reply: ReplyContext, @Body() raw: unknown) {
+    const userId = await this.actor(request, reply);
+    if (!await this.runtime.limiter.allow('invitation-accept', userId, 20, 3600)) throw new HttpException('Too many requests', 429);
+    if (!raw || typeof raw !== 'object' || !('token' in raw) || typeof raw.token !== 'string') throw new HttpException('Invalid invitation', 400);
+    try { await this.invitations.accept(userId, raw.token); return { joined: true }; }
+    catch (error) {
+      if (error instanceof Error && error.message === 'Invalid invitation') throw new HttpException('Invalid invitation', 400);
+      throw error;
+    }
+  }
+
+  @Get()
+  async list(@Req() request: RequestContext, @Res({ passthrough: true }) reply: ReplyContext) {
+    reply.header('Cache-Control', 'no-store');
+    const cookieName = this.runtime.config.secureCookie ? '__Host-kb_session' : 'kb_session';
+    const session = await this.runtime.sessions.authenticate(request.cookies[cookieName] ?? '');
+    if (!session) throw new HttpException('Unauthorized', 401);
+    return this.organizations.list(session.userId);
+  }
 
   @Post()
   async create(@Req() request: RequestContext, @Res({ passthrough: true }) reply: ReplyContext, @Body() raw: unknown): Promise<{ id: string }> {

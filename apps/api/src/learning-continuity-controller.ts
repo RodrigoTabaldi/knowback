@@ -63,4 +63,25 @@ export class LearningContinuityController {
     if (typeof body.subjectUserId !== 'string' || typeof body.reason !== 'string') throw new HttpException('Invalid request', 400);
     return { id: await this.translate(() => this.continuity.create(org, actor, body.subjectUserId as string, body.reason as string)) };
   }
+
+  @Post('continuity-interviews/:interviewId/status')
+  async transitionInterview(@Param('organizationId') org: string, @Param('interviewId') interviewId: string, @Req() req: RequestContext, @Res({ passthrough: true }) reply: ReplyContext, @Body() input: unknown) {
+    const actor = await this.actor(req, reply, true), body = this.body(input);
+    if (typeof body.status !== 'string') throw new HttpException('Invalid request', 400);
+    await this.translate(() => this.continuity.transition(org, actor, interviewId, body.status as string));
+    return { status: body.status };
+  }
+
+  @Get('continuity-interviews/:interviewId/answers')
+  async answers(@Param('organizationId') org: string, @Param('interviewId') interviewId: string, @Req() req: RequestContext, @Res({ passthrough: true }) reply: ReplyContext) {
+    const actor = await this.actor(req, reply);
+    return this.translate(() => this.continuity.listAnswers(org, actor, interviewId));
+  }
+
+  @Post('continuity-interviews/:interviewId/answers')
+  async addAnswer(@Param('organizationId') org: string, @Param('interviewId') interviewId: string, @Req() req: RequestContext, @Res({ passthrough: true }) reply: ReplyContext, @Body() input: unknown) {
+    const actor = await this.actor(req, reply, true), body = this.body(input);
+    if (typeof body.question !== 'string' || typeof body.answer !== 'string') throw new HttpException('Invalid request', 400);
+    return { id: await this.translate(() => this.continuity.addAnswer(org, actor, interviewId, body.question as string, body.answer as string)) };
+  }
 }

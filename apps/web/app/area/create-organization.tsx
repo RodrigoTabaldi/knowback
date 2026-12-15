@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from 'react';
 
-export function CreateOrganization() {
+export function CreateOrganization({ onCreated }: { onCreated?: () => void }) {
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [created, setCreated] = useState('');
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -17,6 +17,7 @@ export function CreateOrganization() {
       const result: unknown = await response.json();
       if (!result || typeof result !== 'object' || !('id' in result) || typeof result.id !== 'string') throw new Error('Invalid response');
       setCreated(result.id);
+      onCreated?.();
     } catch { setError('Não foi possível conectar ao serviço. Tente novamente.'); }
     finally { setBusy(false); }
   }
