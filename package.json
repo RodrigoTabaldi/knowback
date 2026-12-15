@@ -2,14 +2,24 @@
   "name": "knowback",
   "private": true,
   "packageManager": "pnpm@10.28.2",
+  "pnpm": {
+    "overrides": {
+      "next>postcss": "8.5.35",
+      "next>sharp": "0.35.6",
+      "@fastify/static>glob": "14.0.9"
+    }
+  },
   "scripts": {
     "build": "turbo run build",
     "test": "turbo run test",
     "lint": "turbo run lint"
   },
   "devDependencies": {
+    "@next/eslint-plugin-next": "15.5.29",
+    "eslint": "^10.17.0",
+    "prettier": "3.8.1",
     "turbo": "2.8.3",
     "typescript": "5.9.3",
-    "prettier": "3.8.1"
+    "typescript-eslint": "^8.76.0"
   }
 }

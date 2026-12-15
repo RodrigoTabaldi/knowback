@@ -1,5 +1,31 @@
 # Estado de implementa??o
 
+## Continuação: criação de empresa
+
+Continuação de identidade: adicionado processo opt-in `identity:delivery-worker` para consumir a outbox existente e entregar links por SMTP, exigindo TLS para servidores não locais e mantendo timeouts. Foi validada entrega real a um Mailpit local; isso não valida TLS, provedor SMTP externo ou o cadastro completo no navegador. A entrega é pelo menos uma vez, e a operação SMTP ainda ocorre dentro da transação de processamento; monitoramento, DLQ e reprocessamento operacional continuam pendentes.
+
+Após essa conexão passaram 48 testes unitários da API, 6 integrações PostgreSQL/SMTP e 26 testes Playwright (as respostas HTTP do navegador são simuladas). O build e o lint inicial passaram; a web foi reproduzida do cache no último build. Auditoria de dependências de produção não encontrou vulnerabilidades conhecidas naquele momento. O CI foi atualizado para usar Mailpit, mas ainda não foi executado no GitHub.
+
+Adicionada página `/verify-email`, que lê o token do link, o remove da URL após a carga e o envia à rota real de verificação apenas mediante clique. Resposta HTTP usa `Referrer-Policy: no-referrer` e `Cache-Control: no-store`; isso não elimina a presença inicial do token na requisição ou em logs de infraestrutura. Os testes Playwright usam API simulada; a entrega de e-mail ainda não está integrada a um worker operacional no produto. Vinte e seis testes Playwright passaram em desktop/mobile.
+
+`POST /organizations` conecta a sessão autenticada ao criador PostgreSQL já existente, verifica origem, aplica limite por usuário, valida nome/identificador e cria empresa, proprietário e departamentos padrão na mesma transação. Identificador duplicado retorna 409. A página de conta disponibiliza o formulário e utiliza o proxy para a API; a função depende de identidade habilitada e configuração do `WEB_ORIGIN` e `API_INTERNAL_ORIGIN`. Não existe ainda uma listagem de empresas ou workspace completo.
+
+Um teste HTTP com sessão e banco PostgreSQL reais validou criação, vínculo de proprietário, departamentos, origem, sessão revogada e conflito; 5 testes de integração PostgreSQL passaram no total. Os 22 testes Playwright passaram com respostas de API simuladas, portanto não comprovam integração navegador/API real. Também passaram 46 testes unitários da API, lint inicial, build e auditoria de dependências de produção. O aviso do plugin Next.js no build permanece; o lint separado o executa. As etapas e o aceite completo continuam pendentes.
+
+## Continuação operacional
+
+Continuação: o override restrito de `glob` para `@fastify/static` removeu os quatro avisos moderados de produção, e a auditoria retornou sem vulnerabilidades conhecidas. A API iniciou e serviu a página e os arquivos JS/CSS do Swagger; o workflow agora verifica esses arquivos. A compatibilidade de outras opções do adaptador estático não foi exaustivamente testada. ESLint foi configurado para verificar construtos perigosos e código inalcançável na API e no frontend; as duas tarefas passaram. É um perfil inicial, não uma revisão completa de qualidade, acessibilidade ou estilo. Quatro integrações PostgreSQL e a instalação com lockfile congelado também passaram. O workflow não foi executado no GitHub.
+
+O perfil de lint do frontend também inclui as regras recomendadas do plugin Next.js, e `turbo.json` inclui a configuração compartilhada no cálculo de cache. O lint passou sem usar cache e o build do monorepo passou; o build integrado do Next.js ainda emite aviso de que não detectou o plugin, apesar do lint separado executá-lo. As regras cobrem apenas uma parte das verificações solicitadas.
+
+Foi adicionada prontidão em `GET /health/ready`: retorna 503 quando a identidade está desabilitada ou o PostgreSQL não responde; limita o tempo de espera e compartilha sondagens simultâneas. `GET /health` permanece apenas liveness. A prontidão testa conexão com o banco, não confirma migrations nem saúde de todos os fluxos. Hooks de shutdown e cabeçalhos HTTP conservadores foram adicionados; CSP do frontend, TLS e encerramento gracioso sob carga continuam pendentes.
+
+O teste real de inicialização detectou falta de `@fastify/static` para Swagger; a dependência compatível foi adicionada. No processo local, health e Swagger retornaram 200, readiness retornou 503 com identidade desativada e 200 com identidade e PostgreSQL ativos. Passaram 46 testes unitários da API e quatro integrações PostgreSQL. Após a nova dependência, `pnpm audit --prod` indica quatro avisos moderados de `glob`/`minimatch` e nenhum alto ou crítico; as condições de exploração e alternativas compatíveis exigem revisão. O pipeline `.github/workflows/ci.yml` foi preparado com testes reais e smoke test, mas ainda não foi executado no GitHub. Não há tarefas de lint ou formatação configuradas; os testes de RAG, carga e aceite completo continuam pendentes.
+
+## Revisão de produção — parcial
+
+Em dezembro de 2026 foi executada uma revisão parcial das rotas e dependências, sem revisão independente. `pnpm audit --prod` reportou 65 alertas antes da atualização e nenhum conhecido depois das atualizações de Next.js/NestJS e overrides de PostCSS/Sharp. Não interpretar o resultado como ausência de falhas no código. Passaram 43 testes unitários de API, 33 Python, 4 integrações PostgreSQL, 20 testes Playwright e build do monorepo. O comando de lint não tem tarefas. O teste completo de aceite, carga, recuperação, mensageria e avaliação RAG real não foram executados. O produto não está pronto para produção. Consulte `docs/security/review-2026-12.md` e `docs/system-design/deployment-target.md`.
+
 ## Frontend — início da etapa 9
 
 Continuação: criada página de conta que consulta a sessão e permite logout, sem expor dados de workspace fictícios. Os testes de conta e login simulam as respostas da API; ainda não comprovam o percurso completo com credenciais reais. Foram corrigidos contrastes encontrados por axe. Passaram 20 testes Playwright desktop/mobile, incluindo verificações automáticas WCAG 2 A/AA e 2.1 A/AA nas páginas disponíveis e no tema claro; inspeção manual e acessibilidade abrangente continuam pendentes. O build Next.js passou. Restam áreas de produto, autenticação fim a fim, i18n, planos e medição real, entre os demais requisitos.

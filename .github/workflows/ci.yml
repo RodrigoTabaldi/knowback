@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      mailpit:
+        image: axllent/mailpit:v1.27
+        ports:
+          - 1025:1025
+          - 8025:8025
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_DB: knowback_test
+          POSTGRES_USER: knowback_test
+          POSTGRES_PASSWORD: local_test_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U knowback_test -d knowback_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://knowback_test:local_test_only@localhost:5432/knowback_test
+      TEST_DATABASE_URL: postgresql://knowback_test:local_test_only@localhost:5432/knowback_test
+      TEST_SMTP_URL: smtp://127.0.0.1:1025
+      TEST_MAILPIT_API: http://127.0.0.1:8025
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Node dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install worker dependencies
+        run: python -m pip install -e ./services/ingestion-worker pytest
+      - name: Unit tests and API type check
+        run: pnpm test
+      - name: Lint
+        run: pnpm lint
+      - name: Python tests
+        run: python -m pytest services/ingestion-worker/tests -q
+      - name: Apply migrations to disposable test database
+        run: pnpm --filter @knowback/api migration:up
+      - name: PostgreSQL integration tests
+        working-directory: apps/api
+        run: node --test test/integration/*.test.js
+      - name: API startup and health smoke test
+        shell: bash
+        run: |
+          PORT=3199 IDENTITY_ENABLED=false node apps/api/dist/main.js > /tmp/knowback-api.log 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl --silent --fail http://127.0.0.1:3199/health > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --silent --fail http://127.0.0.1:3199/docs > /dev/null
+          curl --silent --fail http://127.0.0.1:3199/docs/swagger-ui-bundle.js > /dev/null
+          curl --silent --fail http://127.0.0.1:3199/docs/swagger-ui.css > /dev/null
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:3199/health/ready)" = 503
+      - name: Production dependency audit
+        run: pnpm audit --prod
+      - name: Install browser
+        run: pnpm --filter @knowback/web exec playwright install --with-deps chromium
+      - name: Browser tests
+        run: pnpm --filter @knowback/web test:e2e
+      - name: Build and frontend type check
+        run: pnpm build

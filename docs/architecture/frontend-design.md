@@ -2,6 +2,10 @@
 
 A rota `/area` consulta `/api/identity/session` e permite logout; exige habilitação da identidade e não representa um workspace funcional. Os testes Playwright simulam a API para esses estados. A checagem automatizada axe cobre as páginas existentes e o tema claro nos viewports desktop e mobile, sem substituir avaliação manual nem tecnologias assistivas.
 
+A página de conta permite criar empresa por meio de `/api/organizations`, encaminhado à API NestJS; nome e identificador são validados no servidor, e a sessão é obrigatória. A listagem de empresas e o restante do onboarding não estão implementados. Os testes de navegador simulam as respostas, enquanto a rota foi testada separadamente com PostgreSQL e sessão reais.
+
+A página `/verify-email` remove o token da barra de endereço após carregamento e só envia a confirmação mediante interação; usa `no-referrer` e `no-store`. A requisição inicial ainda pode aparecer em logs de infraestrutura e precisa de política de redação. O navegador foi testado com API simulada, sem entrega real de e-mail ponta a ponta.
+
 Continuação: a landing oferece temas claro e escuro com preferência no armazenamento local; o tema também é restaurado nas demais páginas. Existe uma tela de entrada controlada por `NEXT_PUBLIC_IDENTITY_ENABLED=true` no build, com proxy Next.js de `/api/identity/*` para `API_INTERNAL_ORIGIN` (padrão local `http://127.0.0.1:3001`). Para autenticar de fato, a API precisa estar configurada e o `WEB_ORIGIN` deve coincidir com a origem do navegador. O formulário chama as rotas reais de login e logout, mas a área de trabalho ainda não existe. O teste Playwright da tela simula a API; não comprova a integração ponta a ponta com a sessão real. O conteúdo ainda não tem tradução em inglês.
 
 A página pública em `apps/web/app/page.tsx` apresenta o problema e a visão do produto, identificando explicitamente funcionalidades ainda em desenvolvimento. Seus links navegam para seções existentes; não há dados empresariais fictícios, pagamento ou telas simuladas.

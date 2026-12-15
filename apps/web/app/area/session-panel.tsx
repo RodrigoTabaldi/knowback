@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { CreateOrganization } from './create-organization';
 
 type State = 'loading' | 'authenticated' | 'unauthenticated' | 'error' | 'signing-out';
 
@@ -24,5 +25,5 @@ export function AccountPanel() {
   if (state === 'loading') return <p role="status">Verificando sessão…</p>;
   if (state === 'unauthenticated') return <><p>Sua sessão não está ativa.</p><Link href="/entrar">Entrar na conta</Link></>;
   if (state === 'error') return <><p role="alert">Não foi possível verificar sua conta. Tente novamente.</p><button className="auth-submit" type="button" onClick={() => window.location.reload()}>Tentar novamente</button></>;
-  return <><p role="status">Sessão ativa. As áreas de trabalho estão em desenvolvimento.</p><button className="auth-submit" type="button" disabled={state === 'signing-out'} onClick={logout}>{state === 'signing-out' ? 'Saindo…' : 'Sair da conta'}</button></>;
+  return <><p role="status">Sessão ativa. As áreas de trabalho estão em desenvolvimento.</p><CreateOrganization /><button className="auth-submit" type="button" disabled={state === 'signing-out'} onClick={logout}>{state === 'signing-out' ? 'Saindo…' : 'Sair da conta'}</button></>;
 }

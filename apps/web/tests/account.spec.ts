@@ -17,3 +17,20 @@ test('account reports an unavailable service without claiming a session', async 
   await page.goto('/area');
   await expect(page.getByRole('alert').filter({ hasText: 'Não foi possível verificar sua conta' })).toBeVisible();
 });
+
+test('organization creation reports conflicts and waits for API confirmation', async ({ page }) => {
+  await page.route('**/api/identity/session', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{"userId":"test"}' }));
+  let conflict = true;
+  await page.route('**/api/organizations', async route => {
+    expect(route.request().postDataJSON()).toEqual({ name: 'Empresa', slug: 'empresa' });
+    await route.fulfill({ status: conflict ? 409 : 201, contentType: 'application/json', body: conflict ? '{}' : '{"id":"test-id"}' });
+  });
+  await page.goto('/area');
+  await page.getByLabel('Nome da empresa').fill('Empresa');
+  await page.getByLabel('Identificador', { exact: true }).fill('empresa');
+  await page.getByRole('button', { name: 'Criar empresa' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'identificador já está em uso' })).toBeVisible();
+  conflict = false;
+  await page.getByRole('button', { name: 'Criar empresa' }).click();
+  await expect(page.getByText('Empresa criada. Identificador interno: test-id')).toBeVisible();
+});
