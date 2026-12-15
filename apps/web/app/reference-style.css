@@ -259,6 +259,7 @@ html[data-theme=light] .node { border-color: rgba(100, 116, 139, .3); background
 html[data-theme=light] .hero-art:hover .node { border-color: #818cf8; background: #f3f2ff; }
 html[data-theme=light] .art-label { color: #64748b; }
 html[data-theme=light] .approach { background: #f3f4f6; }
+html[data-theme=light] .approach .section-heading p, html[data-theme=light] .approach .roadmap-note { color: #475569; }
 html[data-theme=light] .principle-card { border-color: rgba(100, 116, 139, .25); background: #fff; }
 html[data-theme=light] .principle-card:hover { border-color: rgba(79, 70, 229, .5); background: #fff; }
 html[data-theme=light] .icon-box, html[data-theme=light] .trust-icon { border-color: rgba(79, 70, 229, .25); background: #f3f2ff; color: #4338ca; }
