@@ -1,5 +1,9 @@
 # Estado de implementa??o
 
+## Contexto de produto e documentação
+
+O `CONTEXTO.md` e o `README.md` foram organizados com navegação por objetivos, instruções de execução e separação explícita entre implementação e planejamento. A visão apresentada para a startup, incluindo exemplos, público inicial, preços e projeções hipotéticas, está em `docs/product/brief-startup.md`; os valores não são planos ativos. A sugestão de C#/ASP.NET na visão de negócio não substitui a decisão existente por NestJS; nenhuma migração foi feita. Visão e roadmap foram atualizados para evitar tratar etapas parciais como concluídas. Verificados links locais e `git diff --check`; nenhuma funcionalidade ou teste de aplicação foi alterado nesta atualização documental.
+
 ## Continuação: criação de empresa
 
 Continuação de identidade: adicionado processo opt-in `identity:delivery-worker` para consumir a outbox existente e entregar links por SMTP, exigindo TLS para servidores não locais e mantendo timeouts. Foi validada entrega real a um Mailpit local; isso não valida TLS, provedor SMTP externo ou o cadastro completo no navegador. A entrega é pelo menos uma vez, e a operação SMTP ainda ocorre dentro da transação de processamento; monitoramento, DLQ e reprocessamento operacional continuam pendentes.
