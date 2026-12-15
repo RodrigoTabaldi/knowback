@@ -1,0 +1,11 @@
+# Frontend e identidade visual — início
+
+A rota `/area` consulta `/api/identity/session` e permite logout; exige habilitação da identidade e não representa um workspace funcional. Os testes Playwright simulam a API para esses estados. A checagem automatizada axe cobre as páginas existentes e o tema claro nos viewports desktop e mobile, sem substituir avaliação manual nem tecnologias assistivas.
+
+Continuação: a landing oferece temas claro e escuro com preferência no armazenamento local; o tema também é restaurado nas demais páginas. Existe uma tela de entrada controlada por `NEXT_PUBLIC_IDENTITY_ENABLED=true` no build, com proxy Next.js de `/api/identity/*` para `API_INTERNAL_ORIGIN` (padrão local `http://127.0.0.1:3001`). Para autenticar de fato, a API precisa estar configurada e o `WEB_ORIGIN` deve coincidir com a origem do navegador. O formulário chama as rotas reais de login e logout, mas a área de trabalho ainda não existe. O teste Playwright da tela simula a API; não comprova a integração ponta a ponta com a sessão real. O conteúdo ainda não tem tradução em inglês.
+
+A página pública em `apps/web/app/page.tsx` apresenta o problema e a visão do produto, identificando explicitamente funcionalidades ainda em desenvolvimento. Seus links navegam para seções existentes; não há dados empresariais fictícios, pagamento ou telas simuladas.
+
+Os tokens iniciais de cor e tipografia estão em `apps/web/app/styles.css`: fundo verde escuro, superfícies, texto, bordas e destaque verde claro. A página usa layout responsivo, sem dependência de fontes remotas, ícones Lucide, foco visível, link para conteúdo principal e respeito a movimento reduzido. Não há ainda tema claro, alternância de tema ou uma biblioteca de componentes compartilhados. Os textos em português estão centralizados em `apps/web/app/text.ts`; tradução e seleção de idioma continuam pendentes.
+
+O teste `pnpm --filter @knowback/web test:e2e` usa Playwright em tamanhos desktop e mobile. Ele verifica navegação, transbordamento horizontal e acesso por teclado ao conteúdo principal; não substitui auditoria completa de acessibilidade. Tailwind, shadcn/ui, TanStack Query, formulários, áreas autenticadas, faturamento e as outras páginas solicitadas ainda não foram integrados. Não prometer funcionalidades ou planos enquanto suas APIs e políticas de autorização não estiverem prontas.

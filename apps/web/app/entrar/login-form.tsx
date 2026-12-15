@@ -1,0 +1,38 @@
+'use client';
+
+import { FormEvent, useState } from 'react';
+import Link from 'next/link';
+
+export function LoginForm() {
+  const [state, setState] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [message, setMessage] = useState('');
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const email = String(form.get('email') ?? ''), password = String(form.get('password') ?? '');
+    setState('loading'); setMessage('');
+    try {
+      const response = await fetch('/api/identity/login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
+      if (!response.ok) {
+        setMessage(response.status === 401 ? 'E-mail ou senha inválidos.' : 'Não foi possível entrar. Tente novamente mais tarde.');
+        setState('error'); return;
+      }
+      setState('success');
+    } catch { setMessage('Não foi possível conectar ao serviço. Tente novamente.'); setState('error'); }
+  }
+  async function logout() {
+    setState('loading');
+    try {
+      const response = await fetch('/api/identity/logout', { method: 'POST', credentials: 'same-origin' });
+      if (!response.ok) throw new Error('Logout failed');
+      setState('idle');
+    } catch { setMessage('Não foi possível encerrar a sessão. Tente novamente.'); setState('error'); }
+  }
+  if (state === 'success') return <div className="auth-success" role="status"><p>Sessão iniciada. O espaço de trabalho ainda está em desenvolvimento.</p><Link href="/area">Ver minha conta</Link><br /><button className="auth-submit" type="button" onClick={logout}>Sair da conta</button></div>;
+  return <form className="auth-form" onSubmit={submit}>
+    <label htmlFor="email">E-mail</label><input id="email" name="email" type="email" autoComplete="email" required maxLength={254} />
+    <label htmlFor="password">Senha</label><input id="password" name="password" type="password" autoComplete="current-password" required maxLength={512} />
+    {message && <p className="auth-error" role="alert">{message}</p>}
+    <button className="auth-submit" type="submit" disabled={state === 'loading'}>{state === 'loading' ? 'Entrando…' : 'Entrar'}</button>
+  </form>;
+}
