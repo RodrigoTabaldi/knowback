@@ -9,7 +9,7 @@ test('password reset request and confirmation strip token and submit to API', as
   await page.goto('/recuperar-senha');
   await page.getByLabel('E-mail da conta').fill('user@example.com');
   await page.getByRole('button', { name: 'Solicitar recuperação' }).click();
-  await expect(page.getByRole('status')).toContainText('Solicitação recebida');
+  await expect(page.getByRole('status')).toContainText('Se existir uma conta verificada para esse e-mail, enviaremos o link de recuperação.');
 
   const token = 'b'.repeat(43);
   await page.route('**/api/identity/password-reset/confirm', async route => {
@@ -23,8 +23,8 @@ test('password reset request and confirmation strip token and submit to API', as
 
   await page.goto(`/recuperar-senha?token=${token}`);
   await expect(page).toHaveURL(/\/recuperar-senha$/);
-  await page.getByLabel('Nova senha', { exact: true }).fill('NovaSenhaForte1234!');
+  await page.getByLabel(/Nova senha/).fill('NovaSenhaForte1234!');
   await page.getByLabel('Confirmar nova senha').fill('NovaSenhaForte1234!');
   await page.getByRole('button', { name: 'Redefinir senha' }).click();
-  await expect(page.getByRole('status')).toContainText('Senha atualizada');
+  await expect(page.getByRole('status')).toContainText('Senha redefinida com sucesso!');
 });

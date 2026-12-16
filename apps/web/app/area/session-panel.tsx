@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { KeyRound } from 'lucide-react';
 import { BrandLogo } from '../brand-logo';
 import { ThemeToggle } from '../theme-toggle';
+import { SmokeyBackground } from '../../components/ui/login-form';
 import { Organization } from './organizations-list';
 import { KnowBackDashboard } from '../../components/ui/knowback-dashboard';
 
@@ -84,28 +84,25 @@ export function AccountPanel() {
 
   if (state !== 'authenticated') {
     return (
-      <div className="kb-app kb-gate">
-        <div className="kb-ambient" aria-hidden="true" />
-        <div className="kb-gate-card">
-          <div className="kb-gate-top">
-            <Link className="kb-brand" href="/" aria-label="Início da KnowBack">
+      <div className="relative min-h-screen w-full overflow-hidden bg-[#08080d] flex items-center justify-center p-4">
+        <SmokeyBackground color="#6D28D9" backdropBlurAmount="sm" />
+        <div className="relative z-10 w-full max-w-md p-10 space-y-7 bg-[#13101b]/75 backdrop-blur-xl rounded-2xl border border-white/15 shadow-2xl">
+          <div className="absolute top-4 right-4"><ThemeToggle /></div>
+          <div className="flex flex-col items-center text-center">
+            <Link className="mb-5 inline-flex items-center" href="/" aria-label="Início da KnowBack">
               <BrandLogo />
             </Link>
-            <ThemeToggle />
+            <h1 className="text-2xl font-bold text-[#f7f5ff] tracking-tight">Sua conta</h1>
           </div>
-          <span className="kb-gate-icon" aria-hidden="true">
-            <KeyRound size={18} />
-          </span>
-          <h1>Sua conta</h1>
           {(state === 'loading' || state === 'signing-out') && (
-            <p role="status" className="kb-muted">
+            <p role="status" className="text-center text-sm text-[#bcb8ca]">
               {state === 'loading' ? 'Verificando sessão…' : 'Encerrando sessão…'}
             </p>
           )}
           {state === 'unauthenticated' && (
-            <div className="kb-gate-body">
-              <p className="kb-muted">Sua sessão não está ativa.</p>
-              <div className="kb-row">
+            <div className="space-y-5 text-center">
+              <p className="text-sm text-[#bcb8ca]">Sua sessão não está ativa.</p>
+              <div className="flex flex-wrap justify-center gap-3">
                 <Link className="kb-btn kb-btn-primary" href="/entrar">
                   Entrar na conta
                 </Link>
@@ -116,7 +113,7 @@ export function AccountPanel() {
             </div>
           )}
           {state === 'error' && (
-            <div className="kb-gate-body">
+            <div className="space-y-5 text-center">
               <p className="kb-alert" role="alert">
                 Não foi possível verificar sua conta. Tente novamente.
               </p>

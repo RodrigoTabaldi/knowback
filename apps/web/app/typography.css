@@ -1,0 +1,15 @@
+/* Shared typography across public, authentication and workspace screens. */
+body {
+  --font-geist-sans: 'Plus Jakarta Sans Variable';
+  --font-geist-mono: 'Plus Jakarta Sans Variable';
+  --kb-font-sans: 'Plus Jakarta Sans Variable', sans-serif;
+  --kb-font-mono: 'Plus Jakarta Sans Variable', sans-serif;
+  font-family: var(--kb-font-sans);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}

@@ -6,10 +6,10 @@ test('account checks the server session and logs out', async ({ page }) => {
   await page.route('**/api/identity/logout', route => { authenticated = false; return route.fulfill({ status: 204 }); });
   await page.route('**/api/organizations', route => route.fulfill({ status: 200, contentType: 'application/json', body: '[{"id":"one","name":"Empresa A","slug":"empresa-a","role":"owner"}]' }));
   await page.goto('/area');
-  await expect(page.getByRole('status')).toContainText('Sessão ativa');
-  await page.getByRole('button', { name: /Trocar empresa/ }).click();
-  await expect(page.getByText('Empresa A (empresa-a)')).toBeVisible();
-  await page.getByRole('button', { name: 'Conta' }).click();
+  await expect(page.getByLabel('Selecionar empresa')).toHaveValue('one');
+  await expect(page.getByRole('heading', { name: /Empresa A/ })).toBeVisible();
+  await page.locator('summary[aria-label="Conta"]').click();
+  await expect(page.getByText('Sessão ativa')).toBeVisible();
   await page.getByRole('button', { name: 'Sair da conta' }).click();
   await expect(page.getByRole('link', { name: 'Entrar na conta' })).toBeVisible();
   await page.reload();
@@ -26,12 +26,14 @@ test('an owner can create a code and a user can submit a code to join', async ({
   const code = 'a'.repeat(43);
   await page.route('**/api/identity/session', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{"userId":"test"}' }));
   await page.route('**/api/organizations', route => route.fulfill({ status: 200, contentType: 'application/json', body: '[{"id":"one","name":"Empresa A","slug":"a","role":"owner"}]' }));
+  await page.route('**/api/organizations/one/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: route.request().url().endsWith('/structure') ? '{"departments":[],"jobTitles":[]}' : '[]' }));
   await page.route('**/api/organizations/one/continuity-interviews', route => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
   await page.route('**/api/organizations/one/invitations', route => route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ token: code }) }));
   await page.route('**/api/organizations/invitations/accept', route => { expect(route.request().postDataJSON()).toEqual({ token: code }); return route.fulfill({ status: 201, contentType: 'application/json', body: '{"joined":true}' }); });
-  await page.goto('/area');
+  await page.goto('/area#administracao');
   await page.getByRole('button', { name: 'Criar código de convite' }).click();
   await expect(page.getByText(`Código: ${code}`)).toBeVisible();
+  await page.getByRole('link', { name: 'Empresas' }).click();
   await page.getByLabel('Código de convite').fill(code);
   await page.getByRole('button', { name: 'Aceitar convite' }).click();
   await expect(page.getByText('Convite aceito.')).toBeVisible();
@@ -42,10 +44,9 @@ test('selecting a company loads only its authorized interviews and switching cle
   await page.route('**/api/organizations', route => route.fulfill({ status: 200, contentType: 'application/json', body: '[{"id":"one","name":"Empresa A","slug":"a","role":"owner"},{"id":"two","name":"Empresa B","slug":"b","role":"member"}]' }));
   await page.route('**/api/organizations/one/continuity-interviews', route => route.fulfill({ status: 200, contentType: 'application/json', body: '[{"id":"interview","reason":"vacation","status":"in_progress","can_edit":true}]' }));
   await page.route('**/api/organizations/two/continuity-interviews', route => route.fulfill({ status: 403 }));
-  await page.goto('/area');
+  await page.goto('/area#continuidade');
   await expect(page.getByText('Férias — Em andamento')).toBeVisible();
-  await page.getByRole('button', { name: /Trocar empresa/ }).click();
-  await page.getByRole('button', { name: /Selecionar Empresa B/ }).click();
+  await page.getByLabel('Selecionar empresa').selectOption('two');
   await expect(page.getByText('Férias — Em andamento')).toHaveCount(0);
   await expect(page.getByRole('alert').filter({ hasText: 'Não foi possível carregar as entrevistas' })).toBeVisible();
 });
@@ -62,7 +63,7 @@ test('creates an interview for the authenticated user and reloads the list', asy
     }
     return route.fulfill({ status: 200, contentType: 'application/json', body: created ? '[{"id":"interview","reason":"vacation","status":"draft","can_edit":true}]' : '[]' });
   });
-  await page.goto('/area');
+  await page.goto('/area#continuidade');
   await page.getByRole('button', { name: 'Criar minha entrevista' }).click();
   await expect(page.getByText('Férias — Rascunho')).toBeVisible();
   let status = 'draft';
@@ -111,6 +112,7 @@ test('owner can list and create learning paths and revoke all sessions', async (
   await page.route('**/api/identity/logout-all', route => { revokedAll = true; return route.fulfill({ status: 204 }); });
   await page.route('**/api/organizations', route => route.fulfill({ status: 200, contentType: 'application/json', body: '[{"id":"one","name":"Empresa A","slug":"a","role":"owner"}]' }));
   await page.route('**/api/organizations/one/continuity-interviews', route => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+  await page.route('**/api/organizations/one/structure', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ departments: [{ id: deptId, name: 'Suporte' }], jobTitles: [] }) }));
   await page.route('**/api/organizations/one/knowledge**', route => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
   await page.route('**/api/organizations/one/learning-paths', route => {
     if (route.request().method() === 'POST') {
@@ -122,14 +124,14 @@ test('owner can list and create learning paths and revoke all sessions', async (
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(paths) });
   });
 
-  await page.goto('/area');
+  await page.goto('/area#aprendizado');
   await expect(page.getByText('Onboarding Técnico')).toBeVisible();
   await page.getByLabel('Título da trilha').fill('Trilha Suporte');
-  await page.getByLabel(/ID do departamento/).fill(deptId);
+  await page.locator('#learning-dept-id').selectOption(deptId);
   await page.getByRole('button', { name: 'Criar trilha' }).click();
   await expect(page.getByText('Trilha Suporte')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Conta' }).click();
+  await page.locator('summary[aria-label="Conta"]').click();
   await page.getByRole('button', { name: 'Encerrar todas as sessões' }).click();
   await expect(page.getByText('Sua sessão não está ativa.')).toBeVisible();
 });

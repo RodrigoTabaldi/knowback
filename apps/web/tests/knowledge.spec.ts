@@ -54,5 +54,5 @@ test('knowledge pagination loads the next and previous page', async ({ page }) =
   await page.getByRole('button', { name: 'Próxima página' }).click();
   await expect(page.getByText('Último conhecimento')).toBeVisible();
   await page.getByRole('button', { name: 'Página anterior' }).click();
-  await expect(page.getByText('Conhecimento 0', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Conhecimento 0', exact: true })).toBeVisible();
 });

@@ -2,6 +2,7 @@ node_modules/
 .turbo/
 .next/
 .next-playwright/
+.next-build-check/
 test-results/
 playwright-report/
 dist/

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
+import '@fontsource-variable/plus-jakarta-sans';
 import './styles.css';
 import './theme.css';
 import './auth.css';
@@ -9,6 +10,7 @@ import './reference-style.css';
 import './workspace.css';
 import './tailwind.css';
 import './floo-hero.css';
+import './typography.css';
 import { ThemeRestore } from './theme-toggle';
 
 export const metadata: Metadata = {
