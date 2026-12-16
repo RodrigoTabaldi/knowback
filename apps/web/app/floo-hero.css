@@ -302,3 +302,16 @@ html:has(.floo-home) { scroll-padding-top: 0; }
 .kb-footer-bottom a { margin-left: auto; }
 @media (max-width: 800px) { .kb-footer-inner { padding: 60px 24px 26px; } .kb-footer-grid { grid-template-columns: 1fr 1fr; gap: 40px; padding-bottom: 46px; } .kb-footer-about { grid-column: 1 / -1; } }
 @media (max-width: 480px) { .kb-footer-grid { grid-template-columns: 1fr; gap: 32px; } .kb-footer-about { grid-column: auto; } .kb-footer-bottom { flex-wrap: wrap; gap: 12px 20px; } .kb-footer-bottom a { margin-left: 0; } }
+
+/* Entrada da primeira tela em sequência. */
+.floo-home .floo-content h1, .floo-home .floo-composer { animation: none !important; }
+.floo-home .floo-header { animation: floo-rise .7s .05s ease-out both !important; }
+.floo-home .floo-title-first, .floo-home .floo-title-second { display: inline-block; animation: floo-rise .8s cubic-bezier(.22, 1, .36, 1) both !important; }
+.floo-home .floo-title-first { animation-delay: .2s !important; }
+.floo-home .floo-title-second { animation-delay: .48s !important; }
+.floo-home .floo-actions { animation: floo-rise .8s .76s cubic-bezier(.22, 1, .36, 1) both !important; }
+.floo-home .floo-composer h2 { animation: floo-rise .7s 1.02s ease-out both !important; }
+.floo-home .floo-composer > p { animation: floo-rise .7s 1.2s ease-out both !important; }
+.floo-home .floo-composer-box { animation: floo-rise .7s 1.38s ease-out both !important; }
+.floo-home .kb-crowd { animation: floo-crowd-enter .9s 1.55s ease-out both !important; }
+@keyframes floo-crowd-enter { from { opacity: 0; } to { opacity: 1; } }

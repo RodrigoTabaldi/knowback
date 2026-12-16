@@ -90,7 +90,7 @@ export function Component() {
     <main>
       <section className="floo-hero">
         <div className="floo-content">
-          <h1>O conhecimento fica.<br /><span>A empresa avança.<svg viewBox="0 0 520 22" preserveAspectRatio="none" aria-hidden="true"><path d="M6 14C120 4 300 3 514 12" /></svg></span></h1>
+          <h1><span className="floo-title-first">O conhecimento fica.</span><br /><span className="floo-title-second">A empresa avança.<svg viewBox="0 0 520 22" preserveAspectRatio="none" aria-hidden="true"><path d="M6 14C120 4 300 3 514 12" /></svg></span></h1>
           <div className="floo-actions"><a href="/entrar" className="floo-primary spinning-border">Entrar <ArrowRight size={19} /></a><a href="#como-funciona" className="floo-secondary spinning-border"><BookOpen size={19} /> Saber mais sobre</a></div>
           <div className="floo-composer"><h2>O conhecimento continua com as pessoas.</h2><p>Registre experiências e ajude sua equipe a seguir em frente.</p><div className="floo-composer-box"><span>Preserve <strong>{words[word]}</strong><i aria-hidden="true" /></span><a href="#sobre">Conheça <ArrowRight size={17} /></a></div></div>
         </div>

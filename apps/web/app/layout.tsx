@@ -12,8 +12,9 @@ import './floo-hero.css';
 import { ThemeRestore } from './theme-toggle';
 
 export const metadata: Metadata = {
-  title: 'KnowBack Ã¢â‚¬â€ O conhecimento fica',
+  title: 'KnowBack',
   description: 'Uma nova forma de preservar o conhecimento empresarial.',
+  icons: { icon: { url: '/brand/symbol-dark.png', type: 'image/png' } },
 };
 
 export default function Layout({ children }: { children: ReactNode }) {
