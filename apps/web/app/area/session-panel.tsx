@@ -1,13 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { KeyRound } from 'lucide-react';
 import { BrandLogo } from '../brand-logo';
 import { ThemeToggle } from '../theme-toggle';
-import { CreateOrganization } from './create-organization';
-import { Organization, OrganizationsList, isManagerialRole } from './organizations-list';
-import { AcceptInvitation } from './invitation-form';
+import { Organization } from './organizations-list';
 import { KnowBackDashboard } from '../../components/ui/knowback-dashboard';
 
 type State = 'loading' | 'authenticated' | 'unauthenticated' | 'error' | 'signing-out';
@@ -71,20 +69,6 @@ export function AccountPanel() {
     return () => controller.abort();
   }, [state, revision]);
 
-  const focusSearch = useCallback(() => scrollToSection('memoria', 'knowledge-search'), []);
-  const focusComposer = useCallback(() => scrollToSection('memoria', 'knowledge-entry-title'), []);
-
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        focusSearch();
-      }
-    }
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [focusSearch]);
-
   async function logout(allDevices = false) {
     setState('signing-out');
     try {
@@ -97,19 +81,6 @@ export function AccountPanel() {
       setState('error');
     }
   }
-
-  const activeOrg = organizations?.find(o => o.id === selectedId) ?? null;
-  const managerial = activeOrg ? isManagerialRole(activeOrg.role) : false;
-  const sections = useMemo<NavSection[]>(() => {
-    if (!activeOrg) return [];
-    return [
-      { id: 'visao-geral', label: 'Visão geral' },
-      { id: 'memoria', label: 'Memória' },
-      { id: 'assistente', label: 'Assistente' },
-      { id: 'continuidade', label: 'Continuidade' },
-      ...(managerial ? [{ id: 'equipe', label: 'Equipe' }] : []),
-    ];
-  }, [activeOrg, managerial]);
 
   if (state !== 'authenticated') {
     return (
@@ -167,8 +138,8 @@ export function AccountPanel() {
       selectedId={selectedId}
       onSelectOrg={setSelectedId}
       onRefreshOrgs={() => setRevision(value => value + 1)}
-      onLogout={() => void logout(false)}
-      signingOut={state === 'signing-out'}
+      onLogout={allDevices => void logout(allDevices)}
+      signingOut={false}
     />
   );
 }

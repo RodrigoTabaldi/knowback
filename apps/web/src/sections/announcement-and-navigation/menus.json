@@ -1,0 +1,497 @@
+[
+  {
+    "name": "Product",
+    "columns": [
+      {
+        "style": "This is the default text value",
+        "groups": [
+          {
+            "title": "MEETING INTELLIGENCE",
+            "links": [
+              {
+                "title": "Product overview",
+                "desc": "Fathom at a glance.",
+                "href": "https://www.fathom.ai/overview",
+                "images": []
+              },
+              {
+                "title": "Ask Fathom",
+                "desc": "Chat with your meetings.",
+                "href": "https://www.fathom.ai/features/ask-fathom",
+                "images": []
+              },
+              {
+                "title": "Trackers",
+                "desc": "Flag key moments.",
+                "href": "https://www.fathom.ai/features/trackers",
+                "images": []
+              },
+              {
+                "title": "Highlights",
+                "desc": "Spotlight topics.",
+                "href": "https://www.fathom.ai/features/highlights",
+                "images": []
+              },
+              {
+                "title": "Deal View",
+                "desc": "Every deal at a glance.",
+                "href": "https://www.fathom.ai/features/deal-view",
+                "images": []
+              },
+              {
+                "title": "Scorecards + coaching",
+                "desc": "Elevate every conversation.",
+                "href": "https://www.fathom.ai/features/scorecards-coaching",
+                "images": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "style": "This is the default text value",
+        "groups": [
+          {
+            "title": "WAYS TO CAPTURE MEETINGS",
+            "links": [
+              {
+                "title": "In-meeting experience",
+                "href": "https://www.fathom.ai/features/in-meeting-experience",
+                "images": []
+              },
+              {
+                "title": "Bot-free capture",
+                "href": "https://www.fathom.ai/features/bot-free-capture",
+                "images": []
+              },
+              {
+                "title": "Flexible capture",
+                "href": "https://www.fathom.ai/features/flexible-capture",
+                "images": []
+              },
+              {
+                "title": "Multi-language support",
+                "href": "https://www.fathom.ai/features/language-support",
+                "images": []
+              },
+              {
+                "title": "iOS app",
+                "href": "https://www.fathom.ai/ios-app",
+                "images": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "style": "This is the default text value",
+        "groups": [
+          {
+            "title": "more",
+            "links": [
+              {
+                "title": "All features",
+                "href": "https://www.fathom.ai/features",
+                "images": []
+              },
+              {
+                "title": "For developers",
+                "href": "https://developers.fathom.ai/",
+                "images": []
+              },
+              {
+                "title": "AI transcription accuracy",
+                "href": "https://www.fathom.ai/features/ai-transcription",
+                "images": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "style": "featured",
+        "groups": [
+          {
+            "title": "featured",
+            "links": [
+              {
+                "title": "Build with the Fathom API",
+                "desc": "Programmatic access to your meeting data for custom workflows and integrations.",
+                "href": "https://www.fathom.ai/features/api",
+                "images": [
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-9.svg",
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-10.svg"
+                ]
+              },
+              {
+                "title": "What you can do with MCP",
+                "desc": "The use cases and capabilities MCP unlocks for your workflow.",
+                "href": "https://www.fathom.ai/features/mcp-server",
+                "images": [
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-11.svg",
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-12.svg"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Solutions",
+    "columns": [
+      {
+        "style": "This is the default text value",
+        "groups": [
+          {
+            "title": "by team",
+            "links": [
+              {
+                "title": "Fathom for teams",
+                "href": "https://www.fathom.ai/solutions/teams",
+                "images": []
+              },
+              {
+                "title": "Sales",
+                "href": "https://www.fathom.ai/solutions/sales",
+                "images": []
+              },
+              {
+                "title": "Customer Success",
+                "href": "https://www.fathom.ai/solutions/customer-success",
+                "images": []
+              },
+              {
+                "title": "Marketing",
+                "href": "https://www.fathom.ai/solutions/marketing",
+                "images": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "style": "wide",
+        "groups": [
+          {
+            "title": "by use case",
+            "links": [
+              {
+                "title": "Sales training + coaching",
+                "href": "https://www.fathom.ai/use-case/sales-coaching",
+                "images": []
+              },
+              {
+                "title": "Customer success automation",
+                "href": "https://www.fathom.ai/use-case/customer-success-automation",
+                "images": []
+              },
+              {
+                "title": "CRM automation",
+                "href": "https://www.fathom.ai/use-case/crm-automation",
+                "images": []
+              },
+              {
+                "title": "Enablement strategy",
+                "href": "https://www.fathom.ai/use-case/ai-sales-enablement",
+                "images": []
+              },
+              {
+                "title": "Conversation intelligence",
+                "href": "https://www.fathom.ai/use-case/conversation-intelligence",
+                "images": []
+              },
+              {
+                "title": "Voice of the customer program",
+                "href": "https://www.fathom.ai/use-case/voice-of-customer-program",
+                "images": []
+              },
+              {
+                "title": "In-person meetings",
+                "href": "https://www.fathom.ai/use-case/in-person-meetings",
+                "images": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Integrations",
+    "columns": [
+      {
+        "style": "",
+        "groups": [
+          {
+            "title": "video conferencing",
+            "links": [
+              {
+                "title": "Zoom",
+                "href": "https://www.fathom.ai/integrations/zoom",
+                "images": [
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-13.svg",
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-14.svg"
+                ]
+              },
+              {
+                "title": "Google Meet",
+                "href": "https://www.fathom.ai/integrations/google-meet",
+                "images": [
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-15.svg",
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-16.svg"
+                ]
+              },
+              {
+                "title": "Microsoft Teams",
+                "href": "https://www.fathom.ai/integrations/microsoft-teams",
+                "images": [
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-17.svg",
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-18.svg"
+                ]
+              },
+              {
+                "title": "Slack Huddles",
+                "href": "https://www.fathom.ai/integrations/slack",
+                "images": [
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-19.svg",
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-20.svg"
+                ]
+              }
+            ]
+          },
+          {
+            "title": "llms",
+            "links": [
+              {
+                "title": "Claude",
+                "href": "https://www.fathom.ai/integrations/claude",
+                "images": [
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-21.svg",
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-22.svg"
+                ]
+              },
+              {
+                "title": "ChatGPT",
+                "href": "https://www.fathom.ai/integrations/chatgpt",
+                "images": [
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-23.svg",
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-24.svg"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "style": "This is the default text value",
+        "groups": [
+          {
+            "title": "crms",
+            "links": [
+              {
+                "title": "HubSpot",
+                "href": "https://www.fathom.ai/integrations/hubspot",
+                "images": [
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-25.svg",
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-26.svg"
+                ]
+              },
+              {
+                "title": "Salesforce",
+                "href": "https://www.fathom.ai/integrations/salesforce",
+                "images": [
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-27.svg",
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-28.svg"
+                ]
+              },
+              {
+                "title": "Planhat",
+                "href": "https://www.fathom.ai/integrations/planhat",
+                "images": [
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-29.svg",
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-30.svg"
+                ]
+              },
+              {
+                "title": "Zero",
+                "href": "https://www.fathom.ai/integrations/zero",
+                "images": [
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-31.svg",
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-32.svg"
+                ]
+              },
+              {
+                "title": "Pylon",
+                "href": "https://www.fathom.ai/integrations/pylon",
+                "images": [
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-33.svg",
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-34.svg"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "style": "This is the default text value",
+        "groups": [
+          {
+            "title": "collaboration",
+            "links": [
+              {
+                "title": "Superhuman Go",
+                "href": "https://www.fathom.ai/integrations/superhuman-go",
+                "images": [
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-35.svg",
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-36.svg"
+                ]
+              },
+              {
+                "title": "Slack",
+                "href": "https://www.fathom.ai/integrations/slack",
+                "images": [
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-37.svg",
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-38.svg"
+                ]
+              },
+              {
+                "title": "Asana",
+                "href": "https://www.fathom.ai/integrations/asana",
+                "images": [
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-39.svg",
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-40.svg"
+                ]
+              },
+              {
+                "title": "Notion",
+                "href": "https://www.fathom.ai/integrations/notion",
+                "images": [
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-41.svg",
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-42.svg"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "style": "This is the default text value",
+        "groups": [
+          {
+            "title": "workflow automation",
+            "links": [
+              {
+                "title": "Zapier",
+                "href": "https://www.fathom.ai/integrations/zapier",
+                "images": [
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-43.svg",
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-44.svg"
+                ]
+              },
+              {
+                "title": "Dust",
+                "href": "https://www.fathom.ai/integrations/dust",
+                "images": [
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-45.svg",
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-46.svg"
+                ]
+              },
+              {
+                "title": "Make",
+                "href": "https://www.fathom.ai/integrations/make",
+                "images": [
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-47.svg",
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-48.svg"
+                ]
+              },
+              {
+                "title": "Maton",
+                "href": "https://www.fathom.ai/integrations/maton",
+                "images": [
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-49.svg",
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-50.svg"
+                ]
+              },
+              {
+                "title": "Attive",
+                "href": "https://www.fathom.ai/integrations/attive",
+                "images": [
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-51.svg",
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-52.svg"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "footer": "see all integrations  →This is some text inside of a div block."
+  },
+  {
+    "name": "Resources",
+    "columns": [
+      {
+        "style": "This is the default text value",
+        "groups": [
+          {
+            "links": [
+              {
+                "title": "What’s new",
+                "href": "https://www.fathom.ai/whats-new",
+                "images": []
+              },
+              {
+                "title": "Resource hub",
+                "href": "https://www.fathom.ai/resource-hub",
+                "images": []
+              },
+              {
+                "title": "Partner with Fathom",
+                "href": "https://www.fathom.ai/partner-programs",
+                "images": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "style": "This is the default text value",
+        "groups": [
+          {
+            "links": [
+              {
+                "title": "🛟  Help Center",
+                "desc": "Got questions? We’ve got answers.",
+                "href": "https://help.fathom.video/",
+                "images": [
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-55.png",
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-55.png"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "style": "featured",
+        "groups": [
+          {
+            "links": [
+              {
+                "title": "🚀  Launchpad",
+                "desc": "Build with Fathom’s integrations, API, + MCP.",
+                "href": "https://www.fathom.ai/launchpad",
+                "images": [
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-56.png",
+                  "https://assets.21st.dev/42nd/studio/f175629120f450fe19bc4dba1456ca786e5ad7e238faa9d146eab8105892e1b4/assets/asset-56.png"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

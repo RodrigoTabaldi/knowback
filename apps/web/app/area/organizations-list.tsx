@@ -1,13 +1,14 @@
 'use client';
 
 import { FormEvent, PointerEvent, useEffect, useState } from 'react';
-import { ArrowUpRight, MessagesSquare, NotebookPen, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, MessagesSquare, NotebookPen, Search, Sparkles } from 'lucide-react';
 import { CreateInvitation } from './invitation-form';
 import { KnowledgePanel } from './knowledge-panel';
 import { LearningPathsPanel } from './learning-paths-panel';
 import { MembersStructurePanel } from './members-structure-panel';
 import { AssistantPanel } from './assistant-panel';
 import { ContinuityThread } from './continuity-thread';
+import { BrandSymbol } from '../brand-logo';
 import { scrollToSection } from './top-bar';
 
 export interface Organization {
@@ -211,7 +212,22 @@ function InterviewDetails({
   );
 }
 
-function Workspace({ organization, userId, onCompose }: { organization: Organization; userId: string; onCompose: () => void }) {
+function Workspace({ organization, userId, onCompose, section }: { organization: Organization; userId: string; onCompose: () => void; section: string }) {
+  const [featureIndex, setFeatureIndex] = useState(0);
+  const [recentKnowledge, setRecentKnowledge] = useState<{ id: string; title: string; body: string; status: string }[] | null>(null);
+  const [knowledgeError, setKnowledgeError] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`/api/organizations/${encodeURIComponent(organization.id)}/knowledge?q=&page=0`, { credentials: 'same-origin', cache: 'no-store', signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error('Request failed');
+        const data: unknown = await response.json();
+        if (!Array.isArray(data) || !data.every(item => item && typeof item.id === 'string' && typeof item.title === 'string' && typeof item.body === 'string' && typeof item.status === 'string')) throw new Error('Invalid response');
+        setRecentKnowledge(data.filter(item => item.status === 'published').slice(0, 3));
+      })
+      .catch(() => { if (!controller.signal.aborted) setKnowledgeError(true); });
+    return () => controller.abort();
+  }, [organization.id]);
   const [interviews, setInterviews] = useState<Interview[] | null>(null);
   const [error, setError] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -277,7 +293,7 @@ function Workspace({ organization, userId, onCompose }: { organization: Organiza
   const role = roleLabels[organization.role] ?? organization.role;
 
   const summary =
-    interviews === null
+    error ? 'Não foi possível carregar as transferências.' : interviews === null
       ? 'Carregando o estado das transferências…'
       : interviews.length === 0
         ? 'Nenhuma transferência de conhecimento em curso.'
@@ -302,22 +318,48 @@ function Workspace({ organization, userId, onCompose }: { organization: Organiza
       icon: MessagesSquare,
       run: () => scrollToSection('continuidade', 'transfer-reason'),
     },
-  ];
+  ].filter(action => organization.role !== 'viewer' || action.title !== 'Registrar um procedimento');
 
   return (
     <>
-      <section id="visao-geral" className="kb-hero" aria-labelledby="workspace-title">
+      <section hidden={section !== "inicio"} id="visao-geral" className="workspace-home" aria-labelledby="workspace-title">
+        <div className="workspace-home-intro">
         <div className="kb-hero-copy">
-          <p className="kb-hero-greeting">{greeting()}.</p>
           <h2 id="workspace-title" className="kb-hero-title">
-            <span className="sr-only">Empresa selecionada: </span>
-            {organization.name}
+            <span className="sr-only">Empresa selecionada: {organization.name}. </span>
+            O conhecimento da sua equipe, sempre por perto.
           </h2>
           <p className="kb-hero-summary">
-            Você entra como <strong>{role.toLowerCase()}</strong>. {summary}
+            Encontre respostas, registre experiências e mantenha o que importa acessível para quem vem depois.
           </p>
+          <button className="workspace-home-search" type="button" onClick={() => scrollToSection('memoria', 'knowledge-search')}><Search size={19} aria-hidden="true" /><span>Explorar conhecimento</span><ArrowRight size={19} aria-hidden="true" /></button>
+          <p className="workspace-home-context">{greeting()} · <strong>{organization.name}</strong> · {role}</p>
         </div>
-        <ContinuityThread />
+        <div className="workspace-home-feature" aria-label="Acessos ao conhecimento">
+          <button className="workspace-orbit orbit-knowledge" type="button" onClick={() => scrollToSection('memoria')}><BookOpen size={22} aria-hidden="true" /><span>Memória da equipe<small>Conhecimento compartilhado</small></span><ArrowUpRight size={16} aria-hidden="true" /></button>
+          <button className="workspace-orbit orbit-assistant" type="button" onClick={() => scrollToSection('assistente', 'assistant-question')}><Sparkles size={22} aria-hidden="true" /><span>Consultar memória</span></button>
+          <div className="workspace-orbit orbit-brand" aria-hidden="true"><BrandSymbol /></div>
+          <button className="workspace-orbit orbit-continuity" type="button" onClick={() => scrollToSection('continuidade')}><MessagesSquare size={22} aria-hidden="true" /><span>Continuidade<small>O conhecimento permanece</small></span><ArrowUpRight size={16} aria-hidden="true" /></button>
+          <div className="workspace-orbit orbit-thread" aria-hidden="true"><ContinuityThread /></div>
+        </div>
+        </div>
+        <section className="workspace-discovery" aria-label="Explore seu espaço de trabalho">
+          <div className="workspace-discovery-track">
+            {actions.map((action, index) => {
+              const Icon = action.icon;
+              return <article key={action.title} className={`workspace-discovery-item${index === featureIndex ? ' is-current' : ''}`}>
+                <h3>{action.title}</h3>
+                <button type="button" className="workspace-discovery-preview" onClick={action.run}>
+                  <span className="workspace-discovery-icon"><Icon size={42} aria-hidden="true" /></span>
+                  <span><strong>{action.title}</strong><small>{action.text}</small><span className="workspace-discovery-link">Acessar <ArrowUpRight size={16} aria-hidden="true" /></span></span>
+                </button>
+              </article>;
+            })}
+          </div>
+          <div className="workspace-discovery-controls"><button type="button" aria-label="Ação anterior" onClick={() => setFeatureIndex(index => (index + actions.length - 1) % actions.length)}>←</button>{actions.map((action, index) => <button type="button" key={action.title} aria-label={`Mostrar ${action.title}`} aria-current={index === featureIndex ? 'true' : undefined} className="workspace-discovery-dot" onClick={() => setFeatureIndex(index)} />)}<button type="button" aria-label="Próxima ação" onClick={() => setFeatureIndex(index => (index + 1) % actions.length)}>→</button></div>
+        </section>
+        <div className="workspace-marquee" aria-hidden="true"><span>O conhecimento continua com você.</span></div>
+        <div className="workspace-home-heading"><div><p>Seu espaço de trabalho</p><h3>Por onde começar?</h3></div><span>Acesse o que você precisa para seguir em frente.</span></div>
         <ul className="kb-actions" aria-label="Ações rápidas">
           {actions.map(action => {
             const Icon = action.icon;
@@ -335,17 +377,18 @@ function Workspace({ organization, userId, onCompose }: { organization: Organiza
             );
           })}
         </ul>
+        <div className="workspace-home-lower"><section className="workspace-home-recent"><div className="workspace-home-section-title"><div><p>Da sua empresa</p><h3>Conhecimentos publicados</h3></div><button type="button" onClick={() => scrollToSection('memoria')}>Ver todos <ArrowRight size={15} aria-hidden="true" /></button></div>{knowledgeError ? <p className="kb-alert" role="alert">Não foi possível carregar os conhecimentos.</p> : recentKnowledge === null ? <p className="kb-muted" role="status">Carregando conhecimentos…</p> : recentKnowledge.length === 0 ? <p className="kb-empty">Ainda não há conhecimentos publicados. Os registros aprovados aparecerão aqui.</p> : <ul className="workspace-home-records">{recentKnowledge.map(entry => <li key={entry.id}><BookOpen size={17} aria-hidden="true" /><div><strong>{entry.title}</strong><p>{entry.body}</p></div><button type="button" onClick={() => scrollToSection('memoria')} aria-label={`Ver ${entry.title} em conhecimento`}><ArrowUpRight size={17} aria-hidden="true" /></button></li>)}</ul>}</section><section className="workspace-home-continuity"><div className="workspace-home-section-title"><div><p>Conhecimento que permanece</p><h3>Continuidade</h3></div></div><p>{summary}</p><button type="button" onClick={() => scrollToSection('continuidade')}>Acessar entrevistas <ArrowRight size={16} aria-hidden="true" /></button></section></div>
       </section>
 
-      <section id="memoria" className="kb-section" aria-labelledby="knowledge-title">
+      <section hidden={section !== "conhecimento"} id="memoria" className="kb-section" aria-labelledby="knowledge-title">
         <KnowledgePanel organizationId={organization.id} role={organization.role} />
       </section>
 
-      <section id="assistente" className="kb-section" aria-labelledby="assistant-title">
+      <section hidden={section !== "assistente"} id="assistente" className="kb-section" aria-labelledby="assistant-title">
         <AssistantPanel organizationId={organization.id} organizationName={organization.name} />
       </section>
 
-      <section id="continuidade" className="kb-section" aria-labelledby="interviews-title">
+      <section hidden={section !== "continuidade"} id="continuidade" className="kb-section" aria-labelledby="interviews-title">
         <header className="kb-section-head">
           <h2 id="interviews-title">Continuidade</h2>
           <p>Quando alguém sai de férias, muda de função ou deixa a empresa, uma entrevista guiada registra o que não pode se perder.</p>
@@ -419,12 +462,12 @@ function Workspace({ organization, userId, onCompose }: { organization: Organiza
             <p className="kb-hint">Não informe senhas nem dados pessoais desnecessários. Quem cria a entrevista também pode ler as respostas.</p>
           </div>
 
-          {managerial && <LearningPathsPanel organizationId={organization.id} />}
+
         </div>
       </section>
-
+      {managerial && <section hidden={section !== "aprendizado"} className="kb-section"><LearningPathsPanel organizationId={organization.id} /></section>}
       {managerial && (
-        <section id="equipe" className="kb-section" aria-labelledby="team-title">
+        <section hidden={section !== "administracao"} id="equipe" className="kb-section" aria-labelledby="team-title">
           <MembersStructurePanel organizationId={organization.id} aside={<CreateInvitation organizationId={organization.id} />} />
         </section>
       )}
@@ -438,12 +481,14 @@ export function OrganizationsList({
   activeOrg,
   userId,
   onCompose,
+  section,
 }: {
   organizations: Organization[] | null;
   error: boolean;
   activeOrg: Organization | null;
   userId: string;
   onCompose: () => void;
+  section: string;
 }) {
   if (error) {
     return (
@@ -474,5 +519,5 @@ export function OrganizationsList({
       </div>
     );
   }
-  return <Workspace key={activeOrg.id} organization={activeOrg} userId={userId} onCompose={onCompose} />;
+  return <Workspace key={activeOrg.id} organization={activeOrg} userId={userId} onCompose={onCompose} section={section} />;
 }

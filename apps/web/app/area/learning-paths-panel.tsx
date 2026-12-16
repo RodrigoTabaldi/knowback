@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useEffect, useState } from 'react';
+import { useStructure } from './use-structure';
 
 interface LearningPath {
   id: string;
@@ -15,6 +16,7 @@ const pathStatuses: Record<string, string> = {
 };
 
 export function LearningPathsPanel({ organizationId }: { organizationId: string }) {
+  const { structure, error: structureError } = useStructure(organizationId);
   const [paths, setPaths] = useState<LearningPath[] | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -54,7 +56,7 @@ export function LearningPathsPanel({ organizationId }: { organizationId: string 
     const jobTitleId = String(data.get('jobTitleId') ?? '').trim() || null;
 
     if (!departmentId && !jobTitleId) {
-      setError('Informe o identificador de um departamento ou cargo da empresa.');
+      setError('Selecione um departamento ou cargo da empresa.');
       return;
     }
 
@@ -70,7 +72,7 @@ export function LearningPathsPanel({ organizationId }: { organizationId: string 
       if (!response.ok) {
         setError(
           response.status === 400
-            ? 'Verifique o título e o UUID de departamento ou cargo.'
+            ? 'Verifique o título e o departamento ou cargo selecionado.'
             : 'Não foi possível criar a trilha. Verifique seu acesso.',
         );
         return;
@@ -117,16 +119,17 @@ export function LearningPathsPanel({ organizationId }: { organizationId: string 
         </div>
 
         <div className="kb-field">
-          <label htmlFor="learning-dept-id">ID do departamento (opcional se informar cargo)</label>
-          <input id="learning-dept-id" name="departmentId" type="text" maxLength={36} placeholder="UUID do departamento" />
+          <label htmlFor="learning-dept-id">Departamento</label>
+          <select id="learning-dept-id" name="departmentId" disabled={!structure} defaultValue=""><option value="">Nenhum departamento</option>{structure?.departments.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
         </div>
 
         <div className="kb-field">
-          <label htmlFor="learning-job-id">ID do cargo (opcional se informar departamento)</label>
-          <input id="learning-job-id" name="jobTitleId" type="text" maxLength={36} placeholder="UUID do cargo" />
+          <label htmlFor="learning-job-id">Cargo</label>
+          <select id="learning-job-id" name="jobTitleId" disabled={!structure} defaultValue=""><option value="">Nenhum cargo</option>{structure?.jobTitles.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
         </div>
-
-        <button className="kb-btn kb-btn-primary kb-btn-block" type="submit" disabled={busy}>
+        <p className="kb-hint">Selecione pelo menos um departamento ou cargo.</p>
+        {structureError && <p className="kb-alert" role="alert">Não foi possível carregar departamentos e cargos. Recarregue a página para tentar novamente.</p>}
+        <button className="kb-btn kb-btn-primary kb-btn-block" type="submit" disabled={busy || !structure}>
           {busy ? 'Criando trilha…' : 'Criar trilha'}
         </button>
       </form>

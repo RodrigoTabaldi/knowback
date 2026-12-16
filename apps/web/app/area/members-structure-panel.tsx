@@ -41,14 +41,14 @@ export function MembersStructurePanel({ organizationId, aside }: { organizationI
         fetch(`/api/organizations/${encodeURIComponent(organizationId)}/members`, { credentials: 'same-origin', cache: 'no-store', signal }),
       ]);
       if (structRes.ok) {
-        const s = (await structRes.json()) as Structure;
-        setStructure(s);
-      }
+        const s: unknown = await structRes.json();
+        if (!s || typeof s !== 'object' || !('departments' in s) || !('jobTitles' in s) || !Array.isArray(s.departments) || !Array.isArray(s.jobTitles) || ![...s.departments, ...s.jobTitles].every(item => item && typeof item.id === 'string' && typeof item.name === 'string')) throw new Error('Invalid structure');
+        setStructure(s as Structure);
+      } else throw new Error('Structure unavailable');
       if (membersRes.ok) {
         const m = (await membersRes.json()) as Member[];
         setMembers(m);
       } else {
-        setMembers([]);
         setError('Não foi possível carregar as pessoas da empresa.');
       }
     } catch {
@@ -115,8 +115,8 @@ export function MembersStructurePanel({ organizationId, aside }: { organizationI
   async function assignContext(event: FormEvent<HTMLFormElement>, userId: string) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const departmentId = String(form.get('departmentId') ?? '').trim();
-    const jobTitleId = String(form.get('jobTitleId') ?? '').trim();
+    const departmentIds = form.getAll('departmentId').map(String);
+    const jobTitleIds = form.getAll('jobTitleId').map(String);
     setBusy(true);
     setError('');
     try {
@@ -125,8 +125,8 @@ export function MembersStructurePanel({ organizationId, aside }: { organizationI
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          departmentIds: departmentId ? [departmentId] : [],
-          jobTitleIds: jobTitleId ? [jobTitleId] : [],
+          departmentIds,
+          jobTitleIds,
         }),
       });
       if (!res.ok) {
@@ -156,7 +156,7 @@ export function MembersStructurePanel({ organizationId, aside }: { organizationI
             <h3>Pessoas</h3>
             <span className="kb-count">{members?.length ?? 0}</span>
           </div>
-          {members === null ? (
+          {members === null && error ? null : members === null ? (
             <p className="kb-muted kb-pad">Carregando pessoas…</p>
           ) : members.length === 0 ? (
             <p className="kb-empty kb-pad">Nenhuma pessoa encontrada. Gere um código de convite para trazer a equipe.</p>
@@ -200,18 +200,8 @@ export function MembersStructurePanel({ organizationId, aside }: { organizationI
                   </div>
                   {structure && (
                     <form className="kb-person-context" onSubmit={e => void assignContext(e, member.userId)}>
-                      <select aria-label={`Departamento de ${member.fullName}`} name="departmentId" defaultValue={member.departmentIds[0] ?? ''}>
-                        <option value="">Sem departamento</option>
-                        {structure.departments.map(d => (
-                          <option key={d.id} value={d.id}>{d.name}</option>
-                        ))}
-                      </select>
-                      <select aria-label={`Cargo de ${member.fullName}`} name="jobTitleId" defaultValue={member.jobTitleIds[0] ?? ''}>
-                        <option value="">Sem cargo</option>
-                        {structure.jobTitles.map(jt => (
-                          <option key={jt.id} value={jt.id}>{jt.name}</option>
-                        ))}
-                      </select>
+                      <fieldset className="workspace-context-options"><legend>Departamentos</legend>{structure.departments.map(d => <label key={d.id}><input type="checkbox" name="departmentId" value={d.id} defaultChecked={member.departmentIds.includes(d.id)} /> {d.name}</label>)}</fieldset>
+                      <fieldset className="workspace-context-options"><legend>Cargos</legend>{structure.jobTitles.length === 0 ? <span className="kb-muted">Nenhum cargo cadastrado.</span> : structure.jobTitles.map(jt => <label key={jt.id}><input type="checkbox" name="jobTitleId" value={jt.id} defaultChecked={member.jobTitleIds.includes(jt.id)} /> {jt.name}</label>)}</fieldset>
                       <button className="kb-btn kb-btn-soft kb-btn-sm" type="submit" disabled={busy}>
                         Vincular contexto
                       </button>

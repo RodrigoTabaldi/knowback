@@ -18,10 +18,9 @@ const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function scrollToSection(id: string, focusId?: string) {
-  const target = document.getElementById(id);
-  if (!target) return;
-  target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
-  if (focusId) window.setTimeout(() => document.getElementById(focusId)?.focus({ preventScroll: true }), prefersReducedMotion() ? 0 : 420);
+  const routes: Record<string, string> = { memoria: 'conhecimento', assistente: 'assistente', continuidade: 'continuidade', equipe: 'administracao' };
+  window.location.hash = routes[id] ?? id;
+  if (focusId) window.setTimeout(() => document.getElementById(focusId)?.focus(), 100);
 }
 
 /** Tracks which section crosses the upper third of the viewport. Robust to sections that mount after data loads. */

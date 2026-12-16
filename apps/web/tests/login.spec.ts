@@ -20,15 +20,15 @@ test('login displays errors and redirects to the workspace after the API respond
 
   await page.goto('/entrar');
   await page.getByLabel('E-mail').fill('user@example.com');
-  await page.getByLabel('Senha').fill('wrong-password');
+  await page.getByLabel('Senha', { exact: true }).fill('wrong-password');
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'E-mail ou senha inválidos' })).toBeVisible();
 
   succeed = true;
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page).toHaveURL(/\/area$/);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Sua conta');
-  await page.getByRole('button', { name: 'Conta' }).click();
+  await expect(page.getByRole('heading', { name: 'O que sua equipe sabe começa aqui.' })).toBeVisible();
+  await page.locator('summary[aria-label="Conta"]').click();
   await page.getByRole('button', { name: 'Sair da conta' }).click();
   await expect(page.getByRole('link', { name: 'Entrar na conta' })).toBeVisible();
 });

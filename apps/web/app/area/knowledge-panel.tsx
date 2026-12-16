@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
+import { useStructure } from './use-structure';
 
 interface Entry {
   id: string;
@@ -10,6 +11,8 @@ interface Entry {
   status: string;
   version?: number;
   visibility?: string;
+  department_id?: string | null;
+  job_title_id?: string | null;
   created_at?: string;
   can_submit: boolean;
   can_review: boolean;
@@ -32,6 +35,8 @@ const visibilityLabels: Record<string, string> = {
 };
 
 export function KnowledgePanel({ organizationId, role }: { organizationId: string; role: string }) {
+  const { structure, error: structureError } = useStructure(organizationId);
+  const [visibility, setVisibility] = useState('organization');
   const [entries, setEntries] = useState<Entry[]>([]);
   const [query, setQuery] = useState('');
   const [activeQuery, setActiveQuery] = useState('');
@@ -120,6 +125,7 @@ export function KnowledgePanel({ organizationId, role }: { organizationId: strin
       });
       if (!response.ok) throw new Error('Request failed');
       form.reset();
+      setVisibility('organization');
       setQuery('');
       setCursorStack([undefined]);
       await load('', 0);
@@ -144,6 +150,8 @@ export function KnowledgePanel({ organizationId, role }: { organizationId: strin
           title: data.get('title'),
           body: data.get('body'),
           visibility: data.get('visibility') ?? 'organization',
+          departmentId: data.get('departmentId') || null,
+          jobTitleId: data.get('jobTitleId') || null,
         }),
       });
       if (!response.ok) throw new Error('Request failed');
@@ -288,6 +296,8 @@ export function KnowledgePanel({ organizationId, role }: { organizationId: strin
                     <textarea id={`edit-body-${entry.id}`} name="body" defaultValue={entry.body} required maxLength={20000} />
                   </div>
                   <input type="hidden" name="visibility" value={entry.visibility ?? 'organization'} />
+                  {entry.department_id && <input type="hidden" name="departmentId" value={entry.department_id} />}
+                  {entry.job_title_id && <input type="hidden" name="jobTitleId" value={entry.job_title_id} />}
                   <div className="kb-row">
                     <button className="kb-btn kb-btn-primary" type="submit" disabled={busy}>
                       Salvar edição
@@ -331,14 +341,17 @@ export function KnowledgePanel({ organizationId, role }: { organizationId: strin
           </div>
           <div className="kb-field">
             <label htmlFor="knowledge-visibility">Visibilidade</label>
-            <select id="knowledge-visibility" name="visibility" defaultValue="organization">
+            <select id="knowledge-visibility" name="visibility" value={visibility} onChange={event => setVisibility(event.target.value)}>
               <option value="organization">Empresa inteira</option>
               <option value="private">Privado (apenas autor)</option>
               <option value="department">Departamento específico</option>
               <option value="job_title">Cargo específico</option>
             </select>
           </div>
-          <button className="kb-btn kb-btn-primary kb-btn-block" disabled={busy}>
+          {structureError && <p className="kb-alert" role="alert">Não foi possível carregar departamentos e cargos. Tente novamente ao recarregar a página.</p>}
+          {visibility === 'department' && <div className="kb-field"><label htmlFor="knowledge-department">Departamento</label><select id="knowledge-department" name="departmentId" required defaultValue="" disabled={!structure}><option value="">Selecione um departamento</option>{structure?.departments.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>}
+          {visibility === 'job_title' && <div className="kb-field"><label htmlFor="knowledge-job-title">Cargo</label><select id="knowledge-job-title" name="jobTitleId" required defaultValue="" disabled={!structure}><option value="">Selecione um cargo</option>{structure?.jobTitles.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>}
+          <button className="kb-btn kb-btn-primary kb-btn-block" disabled={busy || (visibility !== 'organization' && visibility !== 'private' && !structure)}>
             Salvar rascunho
           </button>
           <p className="kb-hint">Não inclua senhas nem dados pessoais desnecessários.</p>

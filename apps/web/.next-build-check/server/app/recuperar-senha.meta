@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/recuperar-senha/layout,_N_T_/recuperar-senha/page,_N_T_/recuperar-senha"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/0ab7023b41bc12799755753d20db875330a46b0f7aba72b686f37dbfc92c7bcc/$/recuperar-senha",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/recuperar-senha/page"
+    },
+    "isFallback": false
+  }
+}

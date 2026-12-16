@@ -198,3 +198,15 @@ Aplicada a paleta do manual KnowBack v1.0 (Deep Obsidian, Electric Indigo, Alaba
 
 Validação: build da aplicação web concluído com sucesso em Node.js 26.13.0 (a CI está configurada para Node.js 22). Revisão manual via Playwright em desktop e mobile confirmou a troca de tema/logo, abertura e navegação do menu e ausência de overflow horizontal a 390 px. A suíte E2E do projeto não foi executada nesta alteração.
 Aviso do build: o Next.js informou que o plugin ESLint do Next nao foi detectado na configuracao ESLint atual; o build concluiu mesmo assim.
+
+## Área autenticada — navegação por módulos
+
+A área autenticada passou a usar navegação horizontal com fragmentos de URL para início, empresas, conhecimento, consulta à memória, aprendizado, continuidade e administração. A troca de empresa remonta os painéis empresariais, evitando manter os dados da empresa anterior. A tela usa as APIs já existentes e não apresenta os indicadores demonstrativos do dashboard anterior. Trilhas e administração permanecem visíveis apenas para proprietário e administrador, conforme a interface anterior.
+
+A consulta disponível é busca por palavras em registros publicados; não é um chat de IA. Favoritos, notificações, indicadores de risco, captura multimodal e demais recursos sem integração operacional não foram simulados. Os testes de navegação usam respostas simuladas e não comprovam isolamento ou persistência no backend. A validação dos fluxos completos depende de serviços e dados reais configurados.
+
+## Área autenticada — integração dos escopos
+
+A criação de conhecimento com visibilidade por departamento ou cargo utiliza a estrutura da empresa retornada pela API; a edição preserva os identificadores do escopo. Trilhas usam seletores da mesma estrutura, sem solicitar UUIDs ao usuário. Na administração, todos os departamentos e cargos de cada membro são representados e enviados, evitando a perda silenciosa de vínculos adicionais. Erros de carregamento de estrutura são apresentados sem inventar dados.
+
+O levantamento dos controladores registrados identificou interface para empresas, convites, conhecimento, membros e estrutura, trilhas administrativas e entrevistas manuais. O assistente permanece uma busca lexical de registros publicados. Chat com IA, busca semântica, notificações, favoritos, captura multimodal, progresso de trilhas e indicadores de risco não têm fluxo operacional completo na API e não foram apresentados como funcionais. Os testes de navegador desses ajustes usam respostas simuladas; a validação ponta a ponta requer PostgreSQL e Mailpit descartáveis configurados.

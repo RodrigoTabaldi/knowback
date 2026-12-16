@@ -1,0 +1,2 @@
+﻿.reference-section { isolation: isolate; }
+:where(.reference-section) :where(ol, ul) { list-style: revert; margin: revert; padding: revert; }
