@@ -59,6 +59,7 @@ export function KnowBackDashboard({ userId, organizations, orgError, selectedId,
 
   return (
     <div className="kb-app workspace-redesign" data-section={current}>
+      {current === 'inicio' && <div className="workspace-home-motion" aria-hidden="true"><video autoPlay muted loop playsInline preload="auto"><source src="/brand/fundo-animado.webm" type="video/webm" /></video></div>}
       <header className="workspace-header">
         <div className="workspace-header-main">
           <a className="workspace-brand" href="#inicio" aria-label="KnowBack, início"><BrandLogo /></a>

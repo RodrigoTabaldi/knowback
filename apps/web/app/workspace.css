@@ -2051,8 +2051,6 @@ html:not([data-theme='light']) .workspace-redesign { --kb-bg:#050508; --kb-surfa
 html:not([data-theme='light']) .workspace-header { background:#050508; }
 .workspace-content:has(.workspace-home:not([hidden])) { max-width:1552px; padding:0 56px 100px; }
 .workspace-home { position:relative; isolation:isolate; gap:32px; }
-.workspace-home::before { content:''; position:absolute; z-index:-1; inset:0 -56px auto; height:720px; pointer-events:none; opacity:.6; background-image:radial-gradient(circle,rgba(213,213,255,.7) 0 1px,transparent 1.5px),radial-gradient(circle,rgba(150,154,255,.45) 0 1px,transparent 1.5px); background-size:173px 137px,251px 197px; background-position:37px 19px,114px 83px; }
-html[data-theme='light'] .workspace-home::before { opacity:.15; }
 .workspace-home-intro { min-height:630px; grid-template-columns:minmax(0,1.2fr) minmax(390px,.8fr); align-items:center; gap:24px; padding:50px 0 90px; }
 .workspace-home-intro .kb-hero-copy { max-width:860px; }
 .workspace-home-intro .kb-hero-title { max-width:810px; margin:0 0 28px; font-size:clamp(52px,5.35vw,78px); line-height:1.1; letter-spacing:-.045em; font-weight:400; color:var(--kb-signal-text); }
@@ -2084,7 +2082,7 @@ button.workspace-orbit:hover { border-color:var(--kb-signal-text); transform:tra
 @media(max-width:767px) { .workspace-home-feature > button.workspace-orbit { padding:12px; font-size:12px; } }
 
 /* Descoberta e movimento, a partir das seções da referência. */
-.workspace-discovery { position:relative; margin:0 -56px; min-height:480px; padding:30px 56px 45px; overflow:hidden; background:linear-gradient(180deg,transparent,#171b53 72%); }
+.workspace-discovery { position:relative; margin:0 -56px; min-height:480px; padding:30px 56px 45px; overflow:hidden; background:transparent; }
 .workspace-discovery-track { display:flex; justify-content:center; gap:28px; }
 .workspace-discovery-item { display:none; width:min(720px,100%); text-align:center; }
 .workspace-discovery-item.is-current { display:block; }
@@ -2103,7 +2101,6 @@ button.workspace-orbit:hover { border-color:var(--kb-signal-text); transform:tra
 .workspace-marquee span { display:block; font-size:clamp(55px,8vw,116px); font-weight:300; line-height:1; letter-spacing:-.05em; color:var(--kb-text); }
 @media(max-width:1100px) { .workspace-discovery,.workspace-marquee { margin-left:-32px; margin-right:-32px; } }
 @media(max-width:767px) { .workspace-discovery { margin-left:-24px; margin-right:-24px; padding:24px 24px 40px; min-height:0; } .workspace-discovery-preview { min-height:230px; padding:24px; gap:18px; } .workspace-discovery-icon { width:72px; height:72px; } .workspace-discovery-preview strong { font-size:19px; } .workspace-discovery-preview small { font-size:13px; } .workspace-marquee { margin-left:-24px; margin-right:-24px; padding:35px 24px; } .workspace-marquee span { font-size:54px; } }
-html[data-theme='light'] .workspace-discovery { background:linear-gradient(180deg,transparent,#e8e8ff 72%); }
 
 /* Fora do in?cio, a p?gina fica fixa e o conte?do do m?dulo rola em seu painel. */
 @media (min-width: 768px) {
@@ -2170,3 +2167,10 @@ html[data-theme='light'] .workspace-header { background:rgba(250,250,250,.96); }
 @media(max-width:1250px) { .workspace-header-main { flex-wrap:wrap; } .workspace-nav { order:3; flex-basis:100%; } }
 @media(max-width:560px) { .workspace-header-main { padding:10px 16px; } .workspace-redesign .workspace-header-actions .kb-btn-primary { min-height:38px; width:38px; padding:0; border-radius:9px; } .workspace-home .kb-action { border-radius:14px; } }
 @media(prefers-reduced-motion:reduce) { .workspace-redesign .kb-btn,.workspace-nav a,.workspace-home .kb-action,.workspace-home-feature > button.workspace-orbit,.workspace-discovery-preview { transition:none; } .workspace-redesign .kb-btn:hover:not(:disabled),.workspace-home .kb-action:hover,.workspace-home-feature > button.workspace-orbit:hover { transform:none; } }
+
+/* Fundo da Home usa o mesmo efeito da autenticação, com menor intensidade. */
+.workspace-redesign { isolation:isolate; }
+.workspace-content { position:relative; z-index:1; }
+.workspace-home-motion { position:fixed; inset:0; z-index:0; opacity:.7; pointer-events:none; overflow:hidden; background:#08080d; }
+.workspace-home-motion video { display:block; width:100%; height:100%; object-fit:cover; }
+html[data-theme='light'] .workspace-home-motion { opacity:.14; }
