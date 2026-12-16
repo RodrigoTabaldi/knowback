@@ -1,8 +1,9 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Menu, X } from 'lucide-react';
 import { BrandLogo } from '../../app/brand-logo';
+import FluidFieldBackground from './fluid-field';
 
 const PEEPS = Array.from({ length: 15 }, (_, index) => `/people/original-${index + 1}.svg`);
 
@@ -69,7 +70,7 @@ export function Component() {
   }, []);
   const words = ['experiências', 'soluções', 'processos', 'conhecimento'];
   return <div className="floo-home">
-    <div className="floo-glow" aria-hidden="true" />
+    <FluidFieldBackground />
     <header className="floo-header">
       <a className="floo-brand" href="/" aria-label="KnowBack - início"><BrandLogo /></a>
       <nav className={`floo-nav${menuOpen ? ' is-open' : ''}`} aria-label="Navegação principal">

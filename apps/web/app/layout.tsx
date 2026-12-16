@@ -1,4 +1,4 @@
-﻿import type { Metadata } from 'next';
+import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
@@ -12,7 +12,7 @@ import './floo-hero.css';
 import { ThemeRestore } from './theme-toggle';
 
 export const metadata: Metadata = {
-  title: 'KnowBack â€” O conhecimento fica',
+  title: 'KnowBack Ã¢â‚¬â€ O conhecimento fica',
   description: 'Uma nova forma de preservar o conhecimento empresarial.',
 };
 
