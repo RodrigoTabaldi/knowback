@@ -1,7 +1,7 @@
 ﻿'use client';
 
 import { useState } from 'react';
-import { ArrowDown, ArrowRight, BookOpen, Building2, CheckCircle2, FileText, HeartHandshake, MessageSquare, Play, Search, ShieldCheck, UserRound, Users } from 'lucide-react';
+import { ArrowDown, ArrowRight, Building2, CheckCircle2, FileText, HeartHandshake, MessageSquare, Play, Search, ShieldCheck, UserRound, Users } from 'lucide-react';
 import { BrandSymbol } from '../brand-logo';
 import { scrollToSection } from './top-bar';
 import type { Organization } from './organizations-list';
@@ -49,7 +49,7 @@ export function PlatformPresentation({ organization, onCompose }: { organization
           </div>
           <p className="platform-hero-note"><ShieldCheck size={16} aria-hidden="true" /> Conhecimento da sua equipe, com acesso autorizado.</p>
         </div>
-        <div className="platform-hero-art" aria-hidden="true"><div className="platform-orbit platform-orbit-outer" /><div className="platform-orbit platform-orbit-inner" /><div className="platform-symbol"><BrandSymbol /></div><span className="platform-art-label platform-art-one"><FileText size={16} /> Experiências</span><span className="platform-art-label platform-art-two"><BookOpen size={16} /> Procedimentos</span><span className="platform-art-label platform-art-three"><Users size={16} /> Pessoas</span></div>
+        <div className="platform-hero-art" aria-hidden="true"><div className="platform-orbit platform-orbit-outer" /><div className="platform-orbit platform-orbit-inner" /><div className="platform-symbol"><BrandSymbol /></div></div>
       </section>
 
       <section className="platform-problem" id="conheca-knowback" aria-labelledby="problem-title">
