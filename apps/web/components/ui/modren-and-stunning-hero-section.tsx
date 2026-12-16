@@ -1,9 +1,10 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUp, BookOpen, Building2, CheckCircle2, FileText, Search, ShieldCheck, Users, Menu, X } from 'lucide-react';
 import { BrandLogo } from '../../app/brand-logo';
-import FluidFieldBackground from './fluid-field';
+import { SmokeyBackground } from './login-form';
 
 const PEEPS = Array.from({ length: 15 }, (_, index) => `/people/original-${index + 1}.svg`);
 
@@ -76,7 +77,7 @@ export function Component() {
     { title: 'Treinamento e continuidade', text: 'O conhecimento organizado poderá apoiar a integração de novos colaboradores e a transferência de experiências entre equipes.', icon: Users },
   ];
   return <div className="floo-home">
-    <FluidFieldBackground />
+    <SmokeyBackground color="#6D28D9" backdropBlurAmount="none" className="!fixed inset-0 z-0 pointer-events-none" />
     <a className="skip-link" href="#conteudo">Ir para o conteúdo</a>
     <header className="floo-header" id="inicio">
       <a className="floo-brand" href="/" aria-label="KnowBack - início"><BrandLogo /></a>
@@ -85,14 +86,14 @@ export function Component() {
         <a href="#como-funciona" onClick={() => setMenuOpen(false)}>Como funciona</a>
         <a href="#modelo-de-negocio" onClick={() => setMenuOpen(false)}>Modelo de negócio</a>
       </nav>
-      <div className="floo-header-actions"><a className="floo-header-login spinning-border" href="/entrar">Entrar</a><a className="floo-header-cta spinning-border" href="#sobre">Tenho interesse</a>
+      <div className="floo-header-actions"><Link className="floo-header-login spinning-border" href="/entrar">Entrar</Link><a className="floo-header-cta spinning-border" href="#sobre">Tenho interesse</a>
         <button className="floo-menu" aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={22} /> : <Menu size={22} />}</button></div>
     </header>
     <main id="conteudo">
       <section className="floo-hero">
         <div className="floo-content">
           <h1><span className="floo-title-first">O conhecimento fica.</span><br /><span className="floo-title-second">A empresa avança.<svg viewBox="0 0 520 22" preserveAspectRatio="none" aria-hidden="true"><path d="M6 14C120 4 300 3 514 12" /></svg></span></h1>
-          <div className="floo-actions"><a href="/entrar" className="floo-primary spinning-border">Entrar <ArrowRight size={19} /></a><a href="#como-funciona" className="floo-secondary spinning-border"><BookOpen size={19} /> Saber mais sobre</a></div>
+          <div className="floo-actions"><Link href="/entrar" className="floo-primary spinning-border">Entrar <ArrowRight size={19} /></Link><a href="#como-funciona" className="floo-secondary spinning-border"><BookOpen size={19} /> Saber mais sobre</a></div>
           <div className="floo-composer"><h2>O conhecimento continua com as pessoas.</h2><p>Registre experiências e ajude sua equipe a seguir em frente.</p><div className="floo-composer-box"><span>Preserve <strong>{words[word]}</strong><i aria-hidden="true" /></span><a href="#sobre">Conheça <ArrowRight size={17} /></a></div></div>
         </div>
         <Crowd playing />

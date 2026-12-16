@@ -78,8 +78,8 @@ export function SmokeyBackground({
   className = "",
 }: SmokeyBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [isHovering, setIsHovering] = useState(false);
+  const mousePositionRef = useRef({ x: 0, y: 0 });
+  const isHoveringRef = useRef(false);
 
   const hexToRgb = (hex: string): [number, number, number] => {
     const r = parseInt(hex.substring(1, 3), 16) / 255;
@@ -148,11 +148,13 @@ export function SmokeyBackground({
 
     let animationFrameId = 0;
     const render = () => {
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
-      canvas.width = width;
-      canvas.height = height;
-      gl.viewport(0, 0, width, height);
+      const width = Math.max(1, Math.floor(canvas.clientWidth * 0.5));
+      const height = Math.max(1, Math.floor(canvas.clientHeight * 0.5));
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+        gl.viewport(0, 0, width, height);
+      }
 
       const currentTime = (Date.now() - startTime) / 1000;
 
@@ -160,8 +162,8 @@ export function SmokeyBackground({
       gl.uniform1f(iTimeLocation, currentTime);
       gl.uniform2f(
         iMouseLocation,
-        isHovering ? mousePosition.x : width / 2,
-        isHovering ? height - mousePosition.y : height / 2
+        isHoveringRef.current ? mousePositionRef.current.x * 0.5 : width / 2,
+        isHoveringRef.current ? height - mousePositionRef.current.y * 0.5 : height / 2
       );
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
@@ -170,10 +172,14 @@ export function SmokeyBackground({
 
     const handleMouseMove = (event: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
-      setMousePosition({ x: event.clientX - rect.left, y: event.clientY - rect.top });
+      mousePositionRef.current = { x: event.clientX - rect.left, y: event.clientY - rect.top };
     };
-    const handleMouseEnter = () => setIsHovering(true);
-    const handleMouseLeave = () => setIsHovering(false);
+    const handleMouseEnter = () => {
+      isHoveringRef.current = true;
+    };
+    const handleMouseLeave = () => {
+      isHoveringRef.current = false;
+    };
 
     canvas.addEventListener("mousemove", handleMouseMove);
     canvas.addEventListener("mouseenter", handleMouseEnter);
@@ -187,12 +193,18 @@ export function SmokeyBackground({
       canvas.removeEventListener("mouseenter", handleMouseEnter);
       canvas.removeEventListener("mouseleave", handleMouseLeave);
     };
-  }, [isHovering, mousePosition, color]);
+  }, [color]);
 
   const finalBlurClass = blurClassMap[backdropBlurAmount as BlurSize] || blurClassMap["sm"];
 
   return (
-    <div className={`absolute inset-0 w-full h-full overflow-hidden ${className}`}>
+    <div
+      className={`absolute inset-0 w-full h-full overflow-hidden ${className}`}
+      style={{
+        background:
+          "radial-gradient(circle at 50% 35%, rgba(109, 40, 217, 0.24), #08080d 70%)",
+      }}
+    >
       <canvas ref={canvasRef} className="w-full h-full" />
       <div className={`absolute inset-0 ${finalBlurClass}`} />
     </div>
