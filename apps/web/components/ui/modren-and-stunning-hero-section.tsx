@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, Menu, X } from 'lucide-react';
+import { ArrowRight, ArrowUp, BookOpen, Building2, CheckCircle2, FileText, Search, ShieldCheck, Users, Menu, X } from 'lucide-react';
 import { BrandLogo } from '../../app/brand-logo';
 import FluidFieldBackground from './fluid-field';
 
@@ -60,7 +60,6 @@ function Crowd({ playing }: { playing: boolean }) {
 
 export function Component() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [playing, setPlaying] = useState(true);
   const [word, setWord] = useState(0);
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -69,29 +68,54 @@ export function Component() {
     return () => window.clearInterval(timer);
   }, []);
   const words = ['experiências', 'soluções', 'processos', 'conhecimento'];
+  const steps = [
+    { title: 'Experiências e soluções', text: 'Registre procedimentos, problemas enfrentados e soluções para que a experiência de cada função possa ser compartilhada.', icon: FileText },
+    { title: 'Demandas do cargo', text: 'A proposta é deixar claras as demandas e atividades recorrentes de cada função, ajudando a equipe a saber por onde começar.', icon: BookOpen },
+    { title: 'Consulta com IA', text: 'A visão é permitir perguntas à IA considerando o contexto do cargo, os problemas e as soluções registrados, sempre respeitando o acesso autorizado.', icon: Search },
+    { title: 'Informações confiáveis', text: 'O conhecimento registrado pode ser conferido por pessoas. A proposta é que a IA apresente respostas fundamentadas nas informações disponíveis e em suas fontes.', icon: CheckCircle2 },
+    { title: 'Treinamento e continuidade', text: 'O conhecimento organizado poderá apoiar a integração de novos colaboradores e a transferência de experiências entre equipes.', icon: Users },
+  ];
   return <div className="floo-home">
     <FluidFieldBackground />
-    <header className="floo-header">
+    <header className="floo-header" id="inicio">
       <a className="floo-brand" href="/" aria-label="KnowBack - início"><BrandLogo /></a>
       <nav className={`floo-nav${menuOpen ? ' is-open' : ''}`} aria-label="Navegação principal">
         <a href="#sobre" onClick={() => setMenuOpen(false)}>A KnowBack</a>
         <a href="#como-funciona" onClick={() => setMenuOpen(false)}>Como funciona</a>
-        <a href="#principios" onClick={() => setMenuOpen(false)}>Princípios</a>
+        <a href="#modelo-de-negocio" onClick={() => setMenuOpen(false)}>Modelo de negócio</a>
       </nav>
-      <div className="floo-header-actions"><a className="floo-header-login" href="/entrar">Entrar</a><a className="floo-header-cta" href="#sobre">Conheça a KnowBack</a>
+      <div className="floo-header-actions"><a className="floo-header-login spinning-border" href="/entrar">Entrar</a><a className="floo-header-cta spinning-border" href="#sobre">Tenho interesse</a>
         <button className="floo-menu" aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={22} /> : <Menu size={22} />}</button></div>
     </header>
     <main>
-      <section className="floo-hero" id="sobre">
+      <section className="floo-hero">
         <div className="floo-content">
           <h1>O conhecimento fica.<br /><span>A empresa avança.<svg viewBox="0 0 520 22" preserveAspectRatio="none" aria-hidden="true"><path d="M6 14C120 4 300 3 514 12" /></svg></span></h1>
-          <div className="floo-actions"><a href="/entrar" className="floo-primary">Entrar <ArrowRight size={19} /></a><a href="#como-funciona" className="floo-secondary"><BookOpen size={19} /> Saber mais sobre</a></div>
-          <div className="floo-composer" id="como-funciona"><h2>O conhecimento continua com as pessoas.</h2><p>Registre experiências e ajude sua equipe a seguir em frente.</p><div className="floo-composer-box"><span>Preserve <strong>{words[word]}</strong><i aria-hidden="true" /></span><a href="#principios">Conheça <ArrowRight size={17} /></a></div></div>
+          <div className="floo-actions"><a href="/entrar" className="floo-primary spinning-border">Entrar <ArrowRight size={19} /></a><a href="#como-funciona" className="floo-secondary spinning-border"><BookOpen size={19} /> Saber mais sobre</a></div>
+          <div className="floo-composer"><h2>O conhecimento continua com as pessoas.</h2><p>Registre experiências e ajude sua equipe a seguir em frente.</p><div className="floo-composer-box"><span>Preserve <strong>{words[word]}</strong><i aria-hidden="true" /></span><a href="#sobre">Conheça <ArrowRight size={17} /></a></div></div>
         </div>
-        <Crowd playing={playing} />
-        <button className="floo-motion-toggle" type="button" onClick={() => setPlaying(value => !value)}>{playing ? 'Pausar animação' : 'Animar pessoas'}</button>
+        <Crowd playing />
       </section>
-      <section className="floo-principles" id="principios"><p>CONHECIMENTO QUE PERMANECE</p><h2>Feito para continuar.</h2><div><article><h3>Registre o que importa</h3><p>Reúna experiências e soluções que fazem parte do dia a dia.</p></article><article><h3>Preserve o contexto</h3><p>Mantenha o conhecimento próximo das pessoas e dos processos.</p></article><article><h3>Pessoas no controle</h3><p>Revisão humana e acesso responsável orientam nossa abordagem.</p></article></div><small>Plataforma em desenvolvimento. Algumas funcionalidades ainda não estão disponíveis.</small></section>
+      <section className="kb-story" id="sobre" aria-labelledby="sobre-titulo">
+        <h2 className="kb-main-title" id="sobre-titulo">A KnowBack<span>.</span></h2>
+        <div className="kb-story-heading"><h3>A experiência de uma pessoa pode ajudar toda a equipe.</h3><p>A KnowBack é uma startup que desenvolve uma memória empresarial: um sistema web para reunir procedimentos, decisões, problemas resolvidos e aprendizados que muitas vezes ficam apenas com quem executa o trabalho.</p><p>Quando alguém muda de função, sai de férias ou deixa a empresa, a equipe não precisa começar do zero. O objetivo é preservar esse contexto e ajudar quem chega a entender como o trabalho acontece.</p></div>
+        <div className="kb-story-panel"><div className="kb-story-brand"><BrandLogo /></div><h3>Conhecimento com contexto.</h3><p>O diferencial proposto é reunir a experiência prática das pessoas ao contexto de cargos e equipes, com revisão humana e uma futura consulta por IA fundamentada em fontes autorizadas.</p><p>Para a empresa, isso pode reduzir retrabalho e tempo de treinamento. Para as pessoas, significa valorizar quem compartilha e dar mais autonomia a quem aprende. Esses resultados ainda precisam ser medidos em pilotos.</p><a href="#como-funciona">Conheça a proposta <ArrowRight size={17} /></a></div>
+      </section>
+      <section className="kb-workflow" id="como-funciona" aria-labelledby="fluxo-titulo">
+        <div className="kb-section-inner"><h2 className="kb-main-title" id="fluxo-titulo">Como funciona<span>.</span></h2><div className="kb-two-column"><div className="kb-story-heading"><h3>Da experiência de cada cargo para o conhecimento da empresa.</h3><p>A KnowBack é um sistema web para guardar o conhecimento que as pessoas usam no trabalho: demandas de um cargo, procedimentos, problemas enfrentados e soluções encontradas. A ideia é que essas informações possam ser consultadas por quem precisa delas.</p><p>O objetivo é evitar que a empresa perca experiência quando alguém sai, muda de função ou se afasta. Com o conhecimento organizado, quem assume o trabalho pode entender melhor as atividades e encontrar orientações sem depender tanto de uma única pessoa.</p><p>Para a empresa, a proposta é diminuir o tempo de busca, o retrabalho e o esforço de treinamento. Para os colaboradores, é uma forma de valorizar o que sabem e dar mais segurança e autonomia a quem está aprendendo. Esses ganhos ainda precisam ser medidos.</p><p>O diferencial planejado é combinar a experiência real da empresa com o contexto de cada cargo e uma consulta por IA. Assim, uma pessoa poderá buscar orientações relacionadas às suas demandas e aos problemas já registrados. A IA contextual e as demandas por cargo ainda estão em desenvolvimento.</p></div>
+          <div className="kb-story-panel kb-feature-panel"><div className="kb-feature-eyebrow">O QUE A KNOWBACK PROPÕE</div><div className="kb-feature-list">{steps.map(item => <article key={item.title} className="kb-feature-item"><div className="kb-feature-icon"><item.icon size={21} strokeWidth={1.5} /></div><div><h3>{item.title}</h3><p>{item.text}</p></div></article>)}</div></div></div></div>
+      </section>
+      <section className="kb-audience" id="modelo-de-negocio" aria-labelledby="publico-titulo"><div className="kb-section-inner"><h2 className="kb-main-title" id="publico-titulo">Modelo de negócio<span>.</span></h2><div className="kb-two-column"><div className="kb-story-heading"><h3>Uma parceria que acompanha a sua equipe.</h3><p>A KnowBack está sendo pensada como uma plataforma web para empresas, com contratação por assinatura. A proposta inicial considera organizações com equipes, cargos e processos que precisam continuar funcionando mesmo quando as pessoas mudam.</p><p>O valor que buscamos entregar está em reduzir o tempo gasto procurando respostas, repetindo soluções e treinando quem chega — e em preservar a experiência de quem conhece o trabalho. Esses benefícios são objetivos a validar, não economias garantidas.</p></div><div className="kb-story-panel kb-business-panel"><div className="kb-business-icon"><Building2 size={26} /><Users size={26} /><ShieldCheck size={26} /></div><h3>Uma conversa antes de uma proposta.</h3><p>Cada empresa tem seu tamanho, seus times e suas necessidades. Por isso, os formatos de contratação e valores serão discutidos conforme a realidade de cada organização.</p><p>Planos, limites e preços ainda estão em estudo. Queremos construir uma solução útil para as equipes e sustentável para as empresas.</p><p className="kb-status">A plataforma e o modelo comercial estão em desenvolvimento.</p></div></div></div></section>
     </main>
+    <footer className="kb-footer">
+      <div className="kb-footer-inner">
+        <div className="kb-footer-grid">
+          <div className="kb-footer-about"><a href="#inicio" aria-label="KnowBack - voltar ao início"><BrandLogo /></a><p>O conhecimento permanece, mesmo quando as pessoas vão embora.</p><span>Uma memória para as pessoas e para o futuro das empresas.</span></div>
+          <nav className="kb-footer-links" aria-label="Links rápidos"><h2>Links rápidos</h2><a href="#inicio">Início</a><a href="#sobre">A KnowBack</a><a href="#como-funciona">Como funciona</a><a href="#modelo-de-negocio">Modelo de negócio</a></nav>
+          <div className="kb-footer-contact"><h2>Vamos conversar</h2><p>Quer conhecer a proposta da KnowBack? Em breve, compartilharemos nossos canais de contato.</p><a href="#sobre">Conheça a KnowBack <ArrowRight size={16} /></a></div>
+        </div>
+        <div className="kb-footer-bottom"><span>© {new Date().getFullYear()} KnowBack</span><span>Conhecimento que continua.</span><a href="#inicio">Voltar ao topo <ArrowUp size={15} /></a></div>
+      </div>
+    </footer>
   </div>;
 }
