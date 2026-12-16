@@ -9,7 +9,7 @@ const webRoot = fileURLToPath(new URL('./apps/web/', import.meta.url));
 export default [
   { ignores: ['**/dist/**', '**/.next/**', '**/node_modules/**', '**/test-results/**'] },
   {
-    files: ['apps/api/src/**/*.ts', 'apps/web/app/**/*.{ts,tsx}'],
+    files: ['apps/api/src/**/*.ts', 'apps/web/app/**/*.{ts,tsx}', 'apps/web/components/**/*.{ts,tsx}'],
     languageOptions: { parser: tseslint.parser, parserOptions: { ecmaFeatures: { jsx: true } } },
     rules: {
       'no-debugger': 'error',

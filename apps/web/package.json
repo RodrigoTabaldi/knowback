@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint app --max-warnings 0",
+    "lint": "eslint app components --max-warnings 0",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -19,8 +19,12 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.0",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "24.10.13",
     "@types/react": "19.2.14",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.3.5",
+    "tw-animate-css": "^1.5.0",
     "typescript": "5.9.3"
   }
 }
