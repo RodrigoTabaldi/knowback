@@ -8,7 +8,7 @@ import { ThemeToggle } from '../theme-toggle';
 import { CreateOrganization } from './create-organization';
 import { Organization, OrganizationsList, isManagerialRole } from './organizations-list';
 import { AcceptInvitation } from './invitation-form';
-import { NavSection, TopBar, scrollToSection } from './top-bar';
+import { KnowBackDashboard } from '../../components/ui/knowback-dashboard';
 
 type State = 'loading' | 'authenticated' | 'unauthenticated' | 'error' | 'signing-out';
 
@@ -160,44 +160,15 @@ export function AccountPanel() {
   }
 
   return (
-    <div className="kb-app">
-      <div className="kb-ambient" aria-hidden="true" />
-      <TopBar
-        organizations={organizations}
-        activeOrg={activeOrg}
-        sections={sections}
-        busy={false}
-        onSelectOrg={setSelectedId}
-        onAddCompany={() => scrollToSection('empresas', 'invitation-token')}
-        onSearch={focusSearch}
-        onCreate={focusComposer}
-        onLogout={allDevices => void logout(allDevices)}
-      />
-      <h1 className="sr-only">Sua conta</h1>
-      <span role="status" className="sr-only">
-        Sessão ativa
-      </span>
-
-      <div className="kb-main">
-        <OrganizationsList
-          organizations={organizations}
-          error={orgError}
-          activeOrg={activeOrg}
-          userId={userId}
-          onCompose={focusComposer}
-        />
-
-        <section id="empresas" className="kb-section kb-companies" aria-labelledby="companies-title">
-          <header className="kb-section-head">
-            <h2 id="companies-title">{organizations && organizations.length === 0 ? 'Comece por uma empresa' : 'Outras empresas'}</h2>
-            <p>Entre com um código recebido de um administrador ou crie um espaço novo para a sua equipe.</p>
-          </header>
-          <div className="kb-companies-grid">
-            <AcceptInvitation onJoined={() => setRevision(value => value + 1)} />
-            <CreateOrganization onCreated={() => setRevision(value => value + 1)} />
-          </div>
-        </section>
-      </div>
-    </div>
+    <KnowBackDashboard
+      userId={userId}
+      organizations={organizations}
+      orgError={orgError}
+      selectedId={selectedId}
+      onSelectOrg={setSelectedId}
+      onRefreshOrgs={() => setRevision(value => value + 1)}
+      onLogout={() => void logout(false)}
+      signingOut={state === 'signing-out'}
+    />
   );
 }

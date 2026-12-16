@@ -1,0 +1,12 @@
+
+/* Remove o fundo sólido azulado do autocomplete em inputs escuros */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-text-fill-color: #ffffff !important;
+  -webkit-box-shadow: 0 0 0 1000px #13101b inset !important;
+  box-shadow: 0 0 0 1000px #13101b inset !important;
+  caret-color: #ffffff;
+  transition: background-color 9999s ease-in-out 0s;
+}

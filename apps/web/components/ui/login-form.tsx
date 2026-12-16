@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { User, Lock, ArrowRight, LoaderCircle } from "lucide-react";
+import { User, Lock, ArrowRight, LoaderCircle, Eye, EyeOff } from "lucide-react";
 import { BrandLogo } from "../../app/brand-logo";
 
 // Vertex shader source code
@@ -218,11 +218,15 @@ export function LoginForm() {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [state, setState] = useState<"idle" | "loading" | "error" | "submitted">("idle");
   const [message, setMessage] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   function switchMode(nextMode: "login" | "register") {
     setMode(nextMode);
     setState("idle");
     setMessage("");
+    setShowPassword(false);
+    setShowConfirmPassword(false);
   }
 
   async function submitLogin(event: FormEvent<HTMLFormElement>) {
@@ -381,22 +385,30 @@ export function LoginForm() {
 
           <div className="relative z-0">
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               id="floating_password"
               name="password"
               autoComplete="current-password"
               maxLength={512}
-              className="block py-2.5 px-0 w-full text-sm text-white bg-transparent border-0 border-b-2 border-white/25 appearance-none focus:outline-none focus:ring-0 focus:border-[#a982ff] peer"
+              className="block py-2.5 pr-8 pl-0 w-full text-sm text-white bg-transparent border-0 border-b-2 border-white/25 appearance-none focus:outline-none focus:ring-0 focus:border-[#a982ff] peer"
               placeholder=" "
               required
             />
             <label
               htmlFor="floating_password"
-              className="absolute text-sm text-[#bcb8ca] duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:left-0 peer-focus:text-[#c8b3ff] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6"
+              className="absolute text-sm text-[#bcb8ca] duration-300 transform -translate-y-6 scale-75 top-3 z-10 pointer-events-none origin-[0] peer-focus:left-0 peer-focus:text-[#c8b3ff] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6"
             >
               <Lock className="inline-block mr-2 -mt-1 text-[#b69aff]" size={15} />
               Senha
             </label>
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+              className="absolute right-0 top-2.5 text-[#bcb8ca] hover:text-white transition cursor-pointer"
+            >
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
           </div>
 
           <div className="flex items-center justify-between">
@@ -474,43 +486,59 @@ export function LoginForm() {
 
           <div className="relative z-0">
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               id="register_password"
               name="password"
               autoComplete="new-password"
               minLength={12}
               maxLength={512}
-              className="block py-2.5 px-0 w-full text-sm text-white bg-transparent border-0 border-b-2 border-white/25 appearance-none focus:outline-none focus:ring-0 focus:border-[#a982ff] peer"
+              className="block py-2.5 pr-8 pl-0 w-full text-sm text-white bg-transparent border-0 border-b-2 border-white/25 appearance-none focus:outline-none focus:ring-0 focus:border-[#a982ff] peer"
               placeholder=" "
               required
             />
             <label
               htmlFor="register_password"
-              className="absolute text-sm text-[#bcb8ca] duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:left-0 peer-focus:text-[#c8b3ff] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6"
+              className="absolute text-sm text-[#bcb8ca] duration-300 transform -translate-y-6 scale-75 top-3 z-10 pointer-events-none origin-[0] peer-focus:left-0 peer-focus:text-[#c8b3ff] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6"
             >
               <Lock className="inline-block mr-2 -mt-1 text-[#b69aff]" size={15} />
               Senha (mín. 12 caracteres)
             </label>
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+              className="absolute right-0 top-2.5 text-[#bcb8ca] hover:text-white transition cursor-pointer"
+            >
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
           </div>
 
           <div className="relative z-0">
             <input
-              type="password"
+              type={showConfirmPassword ? "text" : "password"}
               id="register_confirmPassword"
               name="confirmPassword"
               autoComplete="new-password"
               minLength={12}
               maxLength={512}
-              className="block py-2.5 px-0 w-full text-sm text-white bg-transparent border-0 border-b-2 border-white/25 appearance-none focus:outline-none focus:ring-0 focus:border-[#a982ff] peer"
+              className="block py-2.5 pr-8 pl-0 w-full text-sm text-white bg-transparent border-0 border-b-2 border-white/25 appearance-none focus:outline-none focus:ring-0 focus:border-[#a982ff] peer"
               placeholder=" "
               required
             />
             <label
               htmlFor="register_confirmPassword"
-              className="absolute text-sm text-[#bcb8ca] duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:left-0 peer-focus:text-[#c8b3ff] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6"
+              className="absolute text-sm text-[#bcb8ca] duration-300 transform -translate-y-6 scale-75 top-3 z-10 pointer-events-none origin-[0] peer-focus:left-0 peer-focus:text-[#c8b3ff] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6"
             >
               Confirmar senha
             </label>
+            <button
+              type="button"
+              onClick={() => setShowConfirmPassword((prev) => !prev)}
+              aria-label={showConfirmPassword ? "Ocultar confirmação de senha" : "Mostrar confirmação de senha"}
+              className="absolute right-0 top-2.5 text-[#bcb8ca] hover:text-white transition cursor-pointer"
+            >
+              {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
           </div>
 
           <div className="space-y-2 text-xs text-[#bcb8ca]">
