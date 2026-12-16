@@ -16,7 +16,7 @@ test('HTTP paths enforce membership, role, interview privacy, origin and revocat
   const org = randomUUID(), otherOrg = randomUUID(), department = randomUUID();
   const owner = randomUUID(), member = randomUUID(), other = randomUUID();
   const sessions = { owner, member, other };
-  const runtime = { orm, config: { webOrigin: 'http://localhost:3000', secureCookie: false }, sessions: { async authenticate(token) { return sessions[token] ? { userId: sessions[token] } : null; } } };
+  const runtime = { orm, config: { webOrigin: 'http://localhost:3000', secureCookie: false }, limiter: { async allow() { return true; } }, sessions: { async authenticate(token) { return sessions[token] ? { userId: sessions[token] } : null; } } };
   const app = await NestFactory.create(FeatureModule.register(runtime), new FastifyAdapter(), { logger: false });
   try {
     await app.register(cookie);

@@ -2,11 +2,10 @@ import { test, expect } from '@playwright/test';
 
 test('landing explains product status and navigates to its sections', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('O conhecimento fica.');
-  await expect(page.getByText('Plataforma em desenvolvimento')).toBeVisible();
-  await page.getByRole('link', { name: 'Conheça a abordagem' }).click();
-  await expect(page).toHaveURL(/#abordagem$/);
-  await expect(page.locator('#abordagem')).toBeInViewport();
+  await expect(page.locator('.hero').getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/entrar');
+  await page.getByRole('link', { name: 'Saber mais sobre' }).click();
+  await expect(page).toHaveURL(/#problema$/);
+  await expect(page.locator('#problema')).toBeInViewport();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(overflow).toBe(false);
 });

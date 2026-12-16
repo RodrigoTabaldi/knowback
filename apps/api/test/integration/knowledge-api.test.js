@@ -13,7 +13,7 @@ test('knowledge is private before review, published only after approval, searcha
   const orm = await MikroORM.init({ clientUrl: url, entities: [], discovery: { warnWhenNoEntities: false } });
   const conn = orm.em.getConnection(), org = randomUUID(), otherOrg = randomUUID(), author = randomUUID(), reviewer = randomUUID(), member = randomUUID(), viewer = randomUUID(), outsider = randomUUID();
   const sessions = { author, reviewer, member, viewer, outsider };
-  const runtime = { orm, config: { webOrigin: 'http://localhost:3000', secureCookie: false }, sessions: { async authenticate(token) { return sessions[token] ? { userId: sessions[token] } : null; } } };
+  const runtime = { orm, config: { webOrigin: 'http://localhost:3000', secureCookie: false }, limiter: { async allow() { return true; } }, sessions: { async authenticate(token) { return sessions[token] ? { userId: sessions[token] } : null; } } };
   const app = await NestFactory.create(FeatureModule.register(runtime), new FastifyAdapter(), { logger: false });
   try {
     await app.register(cookie); await app.init(); const server = app.getHttpAdapter().getInstance(); await server.ready();
