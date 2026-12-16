@@ -1,9 +1,0 @@
-{
-  "/_not-found/page": "app/_not-found/page.js",
-  "/cadastrar/page": "app/cadastrar/page.js",
-  "/area/page": "app/area/page.js",
-  "/recuperar-senha/page": "app/recuperar-senha/page.js",
-  "/entrar/page": "app/entrar/page.js",
-  "/verify-email/page": "app/verify-email/page.js",
-  "/page": "app/page.js"
-}
