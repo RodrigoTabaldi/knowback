@@ -1,82 +1,31 @@
 ﻿'use client';
 
-import { useState } from 'react';
-import { ArrowDown, ArrowRight, Building2, CheckCircle2, FileText, HeartHandshake, MessageSquare, Play, Search, ShieldCheck, UserRound, Users } from 'lucide-react';
-import { BrandSymbol } from '../brand-logo';
+import { ArrowRight } from 'lucide-react';
+import { BrandLogo, BrandSymbol } from '../brand-logo';
 import { scrollToSection } from './top-bar';
+import { PresentationVideo } from './presentation-video';
 import type { Organization } from './organizations-list';
 import './presentation.css';
 
-const perspectives = {
-  pessoa: {
-    title: 'Mais segurança para fazer seu trabalho.',
-    text: 'Você não precisa começar do zero toda vez que surge uma dúvida. Encontre orientações da equipe e compartilhe o que aprendeu na prática.',
-    points: ['Consulte experiências e procedimentos publicados.', 'Registre uma solução para ajudar outras pessoas.', 'Passe seu conhecimento adiante antes de uma ausência.'],
-  },
-  empresa: {
-    title: 'O conhecimento continua com a equipe.',
-    text: 'Ao organizar o que as pessoas sabem, a empresa reduz a dependência de informações que vivem apenas em conversas ou com poucos especialistas.',
-    points: ['Preserve contexto quando pessoas ou funções mudam.', 'Apoie a integração e a continuidade do trabalho.', 'Mantenha revisão humana antes da publicação.'],
-  },
-} as const;
+export function PlatformPresentation({ organization }: { organization: Organization | null; onCompose?: () => void }) {
+  const documentationUrl = process.env.NEXT_PUBLIC_KNOWBACK_DOCUMENTATION_URL;
+  const documentationPath = documentationUrl && /^\/(?!\/)[^?#]*\.pdf$/i.test(documentationUrl) ? documentationUrl : null;
+  return <div className="platform-presentation platform-guide">
+    <div className="platform-first-screen">
+    <section className="platform-hero platform-intro-hero" aria-labelledby="workspace-title">
+      <div className="platform-hero-copy"><span className="platform-title-brand" aria-hidden="true"><BrandSymbol /></span><p className="platform-eyebrow">{organization ? `Seu espaço em ${organization.name}` : 'Bem-vindo à KnowBack'}</p><div className="platform-title-group"><h1 id="workspace-title">{organization && <span className="sr-only">Empresa selecionada: {organization.name}. </span>}O conhecimento fica.<br />A empresa avança.</h1></div><p className="platform-lead">O que sua equipe já aprendeu pode ajudar você a resolver o próximo desafio.</p></div>
+      <div className="platform-hero-art" aria-hidden="true"><video className="platform-hero-video" autoPlay muted loop playsInline preload="metadata"><source src="/brand/apresentacao-equipe.mp4" type="video/mp4" /></video></div>
+    </section>
 
-function youtubeEmbed(raw: string | undefined): string | null {
-  if (!raw) return null;
-  try {
-    const url = new URL(raw);
-    if (url.protocol !== 'https:') return null;
-    const host = url.hostname.toLowerCase();
-    const id = host === 'youtu.be' ? url.pathname.slice(1) : ['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(host) ? (url.pathname === '/watch' ? url.searchParams.get('v') : url.pathname.match(/^\/(?:embed|shorts)\/([^/]+)$/)?.[1]) : null;
-    return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
-  } catch { return null; }
-}
+    <section className="platform-story platform-guide-section" aria-labelledby="story-title"><div className="platform-story-intro"><p className="platform-kicker">O que é a KnowBack?</p><h2 id="story-title">Como a KnowBack ajuda você</h2><p>A KnowBack organiza o conhecimento da empresa em um espaço compartilhado. Você pode consultar soluções, registrar experiências e ajudar a equipe a manter esse conhecimento disponível.</p><div className="platform-highlights" aria-label="Principais funcionalidades"><details><summary>Informações sobre seu cargo</summary><p>Orientações e experiências relacionadas à função estão em desenvolvimento. Administradores já podem organizar cargos e departamentos.</p></details><details><summary>Soluções para problemas</summary><p>Pesquise por palavras-chave nos registros publicados e encontre experiências e procedimentos compartilhados.</p>{organization && <button type="button" onClick={() => scrollToSection('memoria', 'knowledge-search')}>Explorar conhecimentos <ArrowRight size={14} aria-hidden="true" /></button>}</details><details><summary>Assistente de IA contextualizado</summary><p>Em desenvolvimento: o objetivo é ajudar com orientações contextualizadas à empresa. Hoje, a consulta encontra registros publicados por palavras-chave.</p></details><details><summary>Memória da equipe</summary><p>Compartilhe experiências por texto e preserve conhecimento em entrevistas de continuidade.</p>{organization && <button type="button" onClick={() => scrollToSection('continuidade')}>Conhecer continuidade <ArrowRight size={14} aria-hidden="true" /></button>}</details></div><button type="button" className="platform-button platform-button-primary platform-guide-link" onClick={() => (() => { const guide = document.getElementById('guia-knowback'); if (!guide) return; const header = document.querySelector('.workspace-header'); const top = guide.getBoundingClientRect().top + window.scrollY - (header?.getBoundingClientRect().height ?? 0); window.scrollTo({ top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); })()}>Ver guia <ArrowRight size={17} aria-hidden="true" /></button></div></section>
 
-export function PlatformPresentation({ organization, onCompose }: { organization: Organization | null; onCompose?: () => void }) {
-  const [perspective, setPerspective] = useState<'pessoa' | 'empresa'>('pessoa');
-  const [showVideo, setShowVideo] = useState(false);
-  const videoUrl = youtubeEmbed(process.env.NEXT_PUBLIC_KNOWBACK_YOUTUBE_URL);
-  const view = perspectives[perspective];
-  return (
-    <div className="platform-presentation">
-      <section className="platform-hero" aria-labelledby="workspace-title">
-        <div className="platform-hero-copy">
-          <p className="platform-eyebrow"><span aria-hidden="true" /> {organization ? `Seu espaço em ${organization.name}` : 'Conheça a KnowBack'}</p>
-          <h1 id="workspace-title">{organization && <span className="sr-only">Empresa selecionada: {organization.name}. </span>}O conhecimento fica.<br /><span>A equipe segue em frente.</span></h1>
-          <p className="platform-lead">O que uma pessoa aprende no trabalho pode ajudar muitas outras. A KnowBack reúne experiências, procedimentos e soluções para que esse conhecimento não se perca.</p>
-          <div className="platform-hero-actions">
-            <a className="platform-button platform-button-primary" href="#conheca-knowback">Conheça a plataforma <ArrowDown size={17} aria-hidden="true" /></a>
-            {organization ? <button className="platform-button platform-button-outline" type="button" onClick={() => scrollToSection('memoria', 'knowledge-search')}>Explorar conhecimento <ArrowRight size={17} aria-hidden="true" /></button> : <a className="platform-button platform-button-outline" href="#empresas">Criar ou entrar em uma empresa <ArrowRight size={17} aria-hidden="true" /></a>}
-          </div>
-          <p className="platform-hero-note"><ShieldCheck size={16} aria-hidden="true" /> Conhecimento da sua equipe, com acesso autorizado.</p>
-        </div>
-        <div className="platform-hero-art" aria-hidden="true"><div className="platform-orbit platform-orbit-outer" /><div className="platform-orbit platform-orbit-inner" /><div className="platform-symbol"><BrandSymbol /></div></div>
-      </section>
-
-      <section className="platform-problem" id="conheca-knowback" aria-labelledby="problem-title">
-        <div><p className="platform-kicker">Por que isso importa?</p><h2 id="problem-title">Quando alguém sai, o que ela sabe não precisa ir junto.</h2></div>
-        <div className="platform-problem-copy"><p>Sabe aquela solução que só uma pessoa conhece? Ou o procedimento que fica perdido em mensagens? Quando essa pessoa muda de função, tira férias ou deixa a empresa, encontrar respostas pode ficar mais difícil.</p><p>A KnowBack ajuda a guardar esse contexto em um lugar organizado, para que a experiência de hoje continue ajudando amanhã.</p></div>
-      </section>
-
-      <section className="platform-how" aria-labelledby="how-title">
-        <div className="platform-section-heading"><div><p className="platform-kicker">Na prática</p><h2 id="how-title">Do que você sabe ao que todos podem aprender.</h2></div><p>Um caminho simples, com pessoas no centro de cada etapa.</p></div>
-        <div className="platform-steps">
-          <article><span className="platform-step-icon"><FileText size={22} /></span><h3>1. Registre</h3><p>Descreva um procedimento, uma experiência ou como você resolveu um problema.</p></article>
-          <article><span className="platform-step-icon"><CheckCircle2 size={22} /></span><h3>2. Revise</h3><p>O registro começa como rascunho e passa por revisão antes de ser publicado.</p></article>
-          <article><span className="platform-step-icon"><Search size={22} /></span><h3>3. Encontre e compartilhe</h3><p>Quem tem acesso pode pesquisar registros publicados e levar o aprendizado adiante.</p></article>
-        </div>
-      </section>
-
-      <section className="platform-benefits" aria-labelledby="benefits-title">
-        <div className="platform-benefits-intro"><p className="platform-kicker">Bom para as pessoas. Melhor para a equipe.</p><h2 id="benefits-title">O mesmo conhecimento, mais possibilidades.</h2><p>Escolha uma perspectiva para entender como a KnowBack pode ajudar no dia a dia.</p><div className="platform-switch" aria-label="Escolher perspectiva"><button type="button" aria-pressed={perspective === 'pessoa'} onClick={() => setPerspective('pessoa')}><UserRound size={16} /> Para você</button><button type="button" aria-pressed={perspective === 'empresa'} onClick={() => setPerspective('empresa')}><Building2 size={16} /> Para a empresa</button></div></div>
-        <div className="platform-benefits-detail" aria-live="polite"><div className="platform-benefit-icon">{perspective === 'pessoa' ? <HeartHandshake size={28} /> : <Users size={28} />}</div><h3>{view.title}</h3><p>{view.text}</p><ul>{view.points.map(point => <li key={point}><CheckCircle2 size={17} aria-hidden="true" />{point}</li>)}</ul></div>
-      </section>
-
-      <section className="platform-difference" aria-labelledby="difference-title"><div><p className="platform-kicker">O diferencial</p><h2 id="difference-title">Feita para preservar o contexto, não só arquivos.</h2></div><div><p>Conhecimento é mais do que um documento: é entender o que aconteceu, o que funcionou e por quê. A KnowBack conecta esse aprendizado às pessoas e à empresa, com revisão humana e permissões de acesso.</p><p>O assistente com respostas geradas por IA ainda está em desenvolvimento. Hoje, a consulta encontra registros publicados por palavras-chave.</p></div></section>
-
-      <section className="platform-video" aria-labelledby="video-title"><div><p className="platform-kicker">Conheça em poucos minutos</p><h2 id="video-title">Veja a KnowBack em ação.</h2><p>Uma apresentação para entender a proposta e compartilhar com sua equipe.</p></div><div className="platform-video-frame">{videoUrl && showVideo ? <iframe src={videoUrl} title="Vídeo de apresentação da KnowBack" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /> : videoUrl ? <button type="button" className="platform-video-play" onClick={() => setShowVideo(true)} aria-label="Reproduzir vídeo de apresentação"><Play size={24} fill="currentColor" /><span>Assistir apresentação</span></button> : <div className="platform-video-placeholder"><span><Play size={24} aria-hidden="true" /></span><strong>Vídeo de apresentação</strong><p>Em breve, você poderá assistir aqui.</p></div>}</div></section>
-
-      <section className="platform-next" aria-labelledby="next-title"><div><p className="platform-kicker">O conhecimento permanece</p><h2 id="next-title">Comece com o que você já sabe.</h2><p>Uma experiência compartilhada hoje pode ajudar alguém amanhã.</p></div>{organization ? <div className="platform-hero-actions">{organization.role !== 'viewer' && onCompose && <button type="button" className="platform-button platform-button-primary" onClick={onCompose}>Registrar conhecimento <ArrowRight size={17} /></button>}<button type="button" className="platform-button platform-button-outline" onClick={() => scrollToSection('memoria')}>Consultar registros</button></div> : <a href="#empresas" className="platform-button platform-button-primary">Conhecer minhas empresas <ArrowRight size={17} /></a>}</section>
-      <p className="platform-footer"><MessageSquare size={16} aria-hidden="true" /> O conhecimento permanece, mesmo quando as pessoas vão embora.</p>
     </div>
-  );
+    <section id="guia-knowback" className="platform-summary" aria-labelledby="summary-title">
+      <div className="platform-summary-layout"><div className="platform-summary-heading"><p className="platform-kicker">Guia rápido</p><h2 id="summary-title">Seu conhecimento.<br />O próximo passo.</h2><p>Um espaço para encontrar respostas, compartilhar experiências e aprender com sua equipe.</p><div className="platform-documentation">{documentationPath ? <a className="platform-button platform-button-outline" href={documentationPath} download>Baixar documentação <ArrowRight size={16} aria-hidden="true" /></a> : <><button type="button" className="platform-button platform-button-outline" disabled>Baixar documentação</button><span>PDF disponível em breve</span></>}</div><div className="platform-summary-animation-frame" aria-hidden="true"><video className="platform-summary-animation" autoPlay muted loop playsInline preload="metadata"><source src="/brand/cubo-conhecimento.mp4" type="video/mp4" /></video></div></div>
+      <div className="platform-summary-content"><div><h3>Precisa resolver algo?</h3><p>Confira a empresa selecionada no topo e acesse <strong>Conhecimento</strong>. Pesquise por palavras-chave para encontrar soluções e procedimentos publicados pela equipe.</p></div><div><h3>Aprendeu algo que pode ajudar?</h3><p>Em <strong>Novo registro</strong>, conte o que aconteceu e como resolveu. Depois da revisão e publicação, sua experiência poderá orientar outras pessoas.</p></div><div><h3>Uma IA que entende seu contexto</h3><p>Um assistente pensado para conectar suas dúvidas ao conhecimento da empresa, do departamento e do cargo, ajudando você a encontrar orientações relevantes para o seu trabalho.</p></div></div></div>
+    </section>
+    <div className="platform-final-screen"><section className="platform-video platform-guide-video" aria-labelledby="video-title"><div><p className="platform-kicker">Conheça a KnowBack na prática</p><h2 id="video-title">Uma apresentação para toda a equipe.</h2><p>Em breve, um vídeo para mostrar como a plataforma funciona.</p></div><PresentationVideo url={process.env.NEXT_PUBLIC_KNOWBACK_YOUTUBE_URL} /></section>
+    <footer className="platform-final-footer"><div className="platform-footer-columns"><div className="platform-footer-brand"><BrandLogo /><p>O conhecimento fica.<br />A empresa avança.</p></div><nav aria-label="Links rápidos"><h3>Links rápidos</h3><a href="#inicio">Início</a><a href="#empresas">Empresas</a>{organization && <><a href="#conhecimento">Conhecimento</a><a href="#assistente">Assistente</a></>}</nav><div className="platform-footer-about"><h3>KnowBack</h3><p>Experiências compartilhadas, conhecimento que permanece.</p></div></div><div className="platform-footer-bottom"><span>KnowBack · Memória da sua equipe</span><button type="button" onClick={() => window.scrollTo({ top:0, behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}>Voltar ao topo <span aria-hidden="true">↑</span></button></div></footer>
+    </div>
+  </div>;
 }

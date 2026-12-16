@@ -214,3 +214,7 @@ O levantamento dos controladores registrados identificou interface para empresas
 ## Apresentação na área autenticada
 
 A página `#inicio` apresenta o problema, a proposta, o fluxo de registro e revisão, os benefícios para pessoas e empresas e as limitações atuais do assistente. Os acessos aos módulos existentes continuam disponíveis. O espaço de vídeo não simula reprodução: para ativá-lo, configure `NEXT_PUBLIC_KNOWBACK_YOUTUBE_URL` no ambiente da aplicação web com uma URL HTTPS de vídeo do YouTube e reinicie o servidor. O player é carregado somente após a ação da pessoa e usa o domínio `youtube-nocookie.com`. Sem URL válida, a tela informa que o vídeo está em preparação.
+
+A apresentação de `#inicio` mostra oito funcionalidades diretamente, com distinção entre recursos disponíveis, parciais e em desenvolvimento. O player institucional é um componente reutilizável; sem URL configurada, mostra apenas o estado de vídeo em preparação. A apresentação não cria dados nem afirma que o assistente com IA, o registro multimodal ou os indicadores já estejam operacionais.
+
+Na apresentação autenticada, o botão de documentação permanece desabilitado até existir um PDF. Para habilitá-lo, coloque o arquivo em `apps/web/public` e configure `NEXT_PUBLIC_KNOWBACK_DOCUMENTATION_URL` com o caminho público local terminado em `.pdf` (por exemplo, `/documentacao-knowback.pdf`); reinicie/recompile o frontend. O vídeo institucional continua opcional via `NEXT_PUBLIC_KNOWBACK_YOUTUBE_URL`.
