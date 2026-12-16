@@ -283,6 +283,19 @@ html:has(.floo-home) { scroll-padding-top: 0; }
 .kb-feature-item p { color: #bcb8ca; font-size: 14px; line-height: 1.55; margin: 0; }
 .kb-feature-item .kb-feature-icon { line-height: 0; }
 #como-funciona .kb-story-heading h3 { font-size: clamp(23px, 2.5vw, 32px); }
+#como-funciona .kb-two-column { align-items: start; }
+@media (min-width: 801px) and (max-width: 1440px), (min-width: 801px) and (max-height: 860px) {
+  .kb-workflow .kb-section-inner { padding-top: 40px; padding-bottom: 40px; }
+  .kb-workflow .kb-main-title { margin-bottom: 24px !important; font-size: clamp(32px, 3.8vw, 48px) !important; }
+  #como-funciona .kb-two-column { gap: clamp(28px, 4vw, 56px); }
+  #como-funciona .kb-story-panel { padding-left: 32px; }
+  #como-funciona .kb-story-heading h3 { font-size: clamp(20px, 2vw, 26px); margin-bottom: 12px; }
+  #como-funciona .kb-story-heading > p { font-size: 15px; line-height: 1.55; }
+  #como-funciona .kb-story-heading > p + p { margin-top: 10px; }
+  #como-funciona .kb-feature-list { gap: 12px; margin-top: 14px; }
+  #como-funciona .kb-feature-item h3 { font-size: 15px; margin-bottom: 3px; }
+  #como-funciona .kb-feature-item p { font-size: 13.5px; line-height: 1.45; }
+}
 @media (max-width: 800px) { .kb-feature-list { gap: 20px; } }
 
 .kb-footer { position: relative; background: #08080d; border-top: 1px solid #ffffff17; }
