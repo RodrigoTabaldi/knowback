@@ -1,6 +1,5 @@
 import Link from 'next/link';
-import { KeyRound } from 'lucide-react';
-import { BrandLogo } from '../brand-logo';
+import { SmokeyBackground } from '../../components/ui/login-form';
 import { PasswordResetForm } from './reset-form';
 
 export default function PasswordResetPage() {
@@ -17,25 +16,10 @@ export default function PasswordResetPage() {
   }
 
   return (
-    <main className="auth-layout">
-      <div className="auth-card">
-        <Link className="auth-brand" href="/" aria-label="Início da KnowBack">
-          <BrandLogo />
-        </Link>
-        <div className="auth-context-icon" aria-hidden="true">
-          <KeyRound size={19} />
-        </div>
-        <h1>Recuperar senha</h1>
-        <p>Informe seu e-mail verificado para receber um link de redefinição.</p>
+    <main className="relative min-h-screen w-full overflow-hidden bg-[#08080d] flex items-center justify-center p-4">
+      <SmokeyBackground color="#6D28D9" backdropBlurAmount="sm" />
+      <div className="relative z-10 w-full flex items-center justify-center">
         <PasswordResetForm />
-        <div className="auth-links-row">
-          <Link className="auth-back" href="/entrar">
-            Voltar ao login
-          </Link>
-          <Link className="auth-back" href="/">
-            Voltar ao início
-          </Link>
-        </div>
       </div>
     </main>
   );
