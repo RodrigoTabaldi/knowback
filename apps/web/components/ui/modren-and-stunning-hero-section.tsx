@@ -77,6 +77,7 @@ export function Component() {
   ];
   return <div className="floo-home">
     <FluidFieldBackground />
+    <a className="skip-link" href="#conteudo">Ir para o conteúdo</a>
     <header className="floo-header" id="inicio">
       <a className="floo-brand" href="/" aria-label="KnowBack - início"><BrandLogo /></a>
       <nav className={`floo-nav${menuOpen ? ' is-open' : ''}`} aria-label="Navegação principal">
@@ -87,7 +88,7 @@ export function Component() {
       <div className="floo-header-actions"><a className="floo-header-login spinning-border" href="/entrar">Entrar</a><a className="floo-header-cta spinning-border" href="#sobre">Tenho interesse</a>
         <button className="floo-menu" aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={22} /> : <Menu size={22} />}</button></div>
     </header>
-    <main>
+    <main id="conteudo">
       <section className="floo-hero">
         <div className="floo-content">
           <h1><span className="floo-title-first">O conhecimento fica.</span><br /><span className="floo-title-second">A empresa avança.<svg viewBox="0 0 520 22" preserveAspectRatio="none" aria-hidden="true"><path d="M6 14C120 4 300 3 514 12" /></svg></span></h1>

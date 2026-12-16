@@ -1,5 +1,6 @@
 ﻿.floo-home { background: #050407; color: #ededf2; min-height: 100vh; overflow: hidden; font-family: var(--font-geist-sans), sans-serif; }
 .floo-home a { text-decoration: none; }
+.floo-home .skip-link:focus { z-index: 100; }
 .floo-glow { position: absolute; pointer-events: none; top: -290px; left: 50%; margin-left: -450px; width: 900px; height: 760px; border-radius: 50%; background: conic-gradient(#aa83ff,#6738d9,#4d2ff9,#aa83ff); opacity: .25; filter: blur(150px); animation: floo-orb-spin 24s linear infinite; }
 .floo-header { position: relative; z-index: 20; max-width: 1220px; height: 80px; margin: auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .floo-brand { flex-shrink: 0; }

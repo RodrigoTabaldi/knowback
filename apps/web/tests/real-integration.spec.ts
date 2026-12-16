@@ -32,8 +32,8 @@ test('real registration, email verification, organization, invitation and publis
     await expect(page.getByText('E-mail confirmado. Agora você pode entrar.')).toBeVisible();
     await page.goto('/entrar'); await page.getByLabel('E-mail').fill(email); await page.getByLabel('Senha').fill(password);
     await page.getByRole('button', { name: 'Entrar', exact: true }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Sessão iniciada' })).toBeVisible();
-    await page.getByRole('link', { name: 'Ver minha conta' }).click();
+    await expect(page).toHaveURL(/\/area$/);
+    await expect(page.getByRole('status').filter({ hasText: 'Sessão ativa' })).toBeVisible();
   };
   try {
     await register(owner);
