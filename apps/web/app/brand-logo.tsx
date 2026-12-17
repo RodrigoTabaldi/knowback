@@ -2,8 +2,8 @@ import Image from 'next/image';
 
 export function BrandLogo() {
   return <span className="brand-logo" aria-hidden="true">
-    <Image className="brand-logo-dark" src="/brand/knowback-dark.png?v=5" alt="" width={1025} height={240} priority unoptimized />
-    <Image className="brand-logo-light" src="/brand/knowback-light.png?v=5" alt="" width={1025} height={240} priority unoptimized />
+    <Image className="brand-logo-dark" src="/brand/knowback-dark.png?v=6" alt="" width={1025} height={240} priority unoptimized />
+    <Image className="brand-logo-light" src="/brand/knowback-light.png?v=6" alt="" width={1025} height={240} priority unoptimized />
   </span>;
 }
 
