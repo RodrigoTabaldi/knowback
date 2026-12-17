@@ -11,6 +11,7 @@ import { Migration20261214000006 } from './migrations/Migration20261214000006';
 import { Migration20261214000007 } from './migrations/Migration20261214000007';
 import { Migration20261215000008 } from './migrations/Migration20261215000008';
 import { Migration20261215000009 } from './migrations/Migration20261215000009';
+import { Migration20261217000010 } from './migrations/Migration20261217000010';
 
 async function migrate(): Promise<void> {
   const clientUrl = process.env.DATABASE_URL;
@@ -20,7 +21,7 @@ async function migrate(): Promise<void> {
     entities: [],
     discovery: { warnWhenNoEntities: false },
     extensions: [Migrator],
-    migrations: { migrationsList: [{ name: 'Migration20261214000000', class: Migration20261214000000 }, { name: 'Migration20261214000001', class: Migration20261214000001 }, { name: 'Migration20261214000002', class: Migration20261214000002 }, { name: 'Migration20261214000003', class: Migration20261214000003 }, { name: 'Migration20261214000004', class: Migration20261214000004 }, { name: 'Migration20261214000005', class: Migration20261214000005 }, { name: 'Migration20261214000006', class: Migration20261214000006 }, { name: 'Migration20261214000007', class: Migration20261214000007 }, { name: 'Migration20261215000008', class: Migration20261215000008 }, { name: 'Migration20261215000009', class: Migration20261215000009 }] },
+    migrations: { migrationsList: [{ name: 'Migration20261214000000', class: Migration20261214000000 }, { name: 'Migration20261214000001', class: Migration20261214000001 }, { name: 'Migration20261214000002', class: Migration20261214000002 }, { name: 'Migration20261214000003', class: Migration20261214000003 }, { name: 'Migration20261214000004', class: Migration20261214000004 }, { name: 'Migration20261214000005', class: Migration20261214000005 }, { name: 'Migration20261214000006', class: Migration20261214000006 }, { name: 'Migration20261214000007', class: Migration20261214000007 }, { name: 'Migration20261215000008', class: Migration20261215000008 }, { name: 'Migration20261215000009', class: Migration20261215000009 }, { name: 'Migration20261217000010', class: Migration20261217000010 }] },
   });
   try { await orm.migrator.up(); } finally { await orm.close(); }
 }

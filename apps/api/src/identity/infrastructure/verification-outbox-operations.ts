@@ -26,7 +26,7 @@ export class VerificationOutboxOperations {
     if (!uuid.test(id)) throw new Error('Invalid outbox ID');
     // Challenges expire after 24 hours; reserve a conservative margin for processing.
     const rows = await this.orm.em.getConnection().execute<{ id: string }[]>(
-      "update identity_delivery_outbox set attempts = 0, next_attempt_at = now() where id = ? and sent_at is null and attempts >= 10 and created_at > now() - interval '23 hours' returning id",
+      "update identity_delivery_outbox set attempts = 0, next_attempt_at = now(), locked_until = null where id = ? and sent_at is null and attempts >= 10 and created_at > now() - interval '23 hours' returning id",
       [id],
     );
     return rows.length === 1;

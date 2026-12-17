@@ -9,7 +9,17 @@ async function main(): Promise<void> {
   if (!databaseUrl || !origin || !encoded || !smtpUrl || !from || !/^[A-Za-z0-9+/]{43}=$/.test(encoded)) throw new Error('Delivery configuration is incomplete');
   const cipher = new DeliveryCipher(Buffer.from(encoded, 'base64'));
   const mailer = new SmtpVerificationMailer(smtpUrl, from);
-  const orm = new MikroORM({ clientUrl: databaseUrl, entities: [], discovery: { warnWhenNoEntities: false } });
+  const orm = new MikroORM({
+    clientUrl: databaseUrl,
+    entities: [],
+    discovery: { warnWhenNoEntities: false },
+    pool: { min: 0, max: 2, idleTimeoutMillis: 30000 },
+    driverOptions: {
+      connectionTimeoutMillis: 5000,
+      statement_timeout: 15000,
+      idle_in_transaction_session_timeout: 10000,
+    },
+  });
   let stopping = false;
   const stop = () => { stopping = true; };
   process.once('SIGTERM', stop); process.once('SIGINT', stop);

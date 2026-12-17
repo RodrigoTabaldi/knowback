@@ -15,9 +15,9 @@ export class PostgresContinuity {
     if (!uuid.test(organizationId) || !uuid.test(actorId)) throw new Error('Invalid request');
     const conn = this.orm.em.getConnection();
     return withTenantTransaction(this.orm, organizationId, async tx => {
-      const membership = await conn.execute<{ user_id: string }[]>("select user_id from organization_memberships where organization_id = ? and user_id = ? and status = 'active' for share", [organizationId, actorId], 'all', tx);
+      const membership = await conn.execute<{ user_id: string }[]>("select user_id from organization_memberships where organization_id = ? and user_id = ? and status = 'active'", [organizationId, actorId], 'all', tx);
       if (!membership.length) throw new Error('Forbidden');
-      return conn.execute<{ id: string; reason: string; status: string; can_edit: boolean }[]>('select id, reason, status, subject_user_id = ? as can_edit from continuity_interviews where organization_id = ? and (subject_user_id = ? or created_by = ?) order by created_at desc, id', [actorId, organizationId, actorId, actorId], 'all', tx);
+      return conn.execute<{ id: string; reason: string; status: string; can_edit: boolean }[]>('select id, reason, status, subject_user_id = ? as can_edit from continuity_interviews where organization_id = ? and (subject_user_id = ? or created_by = ?) order by created_at desc, id limit 200', [actorId, organizationId, actorId, actorId], 'all', tx);
     });
   }
 
@@ -39,9 +39,11 @@ export class PostgresContinuity {
     if (!uuid.test(organizationId) || !uuid.test(actorId) || !uuid.test(interviewId)) throw new Error('Invalid request');
     const conn = this.orm.em.getConnection();
     await withTenantTransaction(this.orm, organizationId, async tx => {
-      const members = await conn.execute<{ user_id: string }[]>("select user_id from organization_memberships where organization_id = ? and user_id = ? and status = 'active' for share", [organizationId, actorId], 'all', tx);
+      const memberLock = write ? ' for share' : '';
+      const members = await conn.execute<{ user_id: string }[]>(`select user_id from organization_memberships where organization_id = ? and user_id = ? and status = 'active'${memberLock}`, [organizationId, actorId], 'all', tx);
       if (!members.length) throw new Error('Forbidden');
-      const rows = await conn.execute<{ subject_user_id: string; status: InterviewStatus }[]>(`select subject_user_id, status from continuity_interviews where organization_id = ? and id = ? and (subject_user_id = ? or created_by = ?) ${write ? 'for update' : 'for share'}`, [organizationId, interviewId, actorId, actorId], 'all', tx);
+      const rowLock = write ? ' for update' : '';
+      const rows = await conn.execute<{ subject_user_id: string; status: InterviewStatus }[]>(`select subject_user_id, status from continuity_interviews where organization_id = ? and id = ? and (subject_user_id = ? or created_by = ?)${rowLock}`, [organizationId, interviewId, actorId, actorId], 'all', tx);
       if (!rows.length || (write && rows[0].subject_user_id !== actorId)) throw new Error('Forbidden');
       await operation(tx, rows[0]);
     });
@@ -69,7 +71,7 @@ export class PostgresContinuity {
   async listAnswers(organizationId: string, actorId: string, interviewId: string): Promise<readonly { id: string; question: string; answer: string }[]> {
     let answers: { id: string; question: string; answer: string }[] = [];
     await this.interview(organizationId, actorId, interviewId, false, async tx => {
-      answers = await this.orm.em.getConnection().execute<{ id: string; question: string; answer: string }[]>('select id, question, answer from continuity_interview_answers where organization_id = ? and interview_id = ? order by created_at, id', [organizationId, interviewId], 'all', tx);
+      answers = await this.orm.em.getConnection().execute<{ id: string; question: string; answer: string }[]>('select id, question, answer from continuity_interview_answers where organization_id = ? and interview_id = ? order by created_at, id limit 500', [organizationId, interviewId], 'all', tx);
     });
     return answers;
   }

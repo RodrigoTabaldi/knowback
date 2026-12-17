@@ -1,12 +1,22 @@
 import { Controller, Get, Inject, ServiceUnavailableException } from '@nestjs/common';
 
+export interface PoolSnapshot {
+  readonly total: number;
+  readonly idle: number;
+  readonly waiting: number;
+  readonly max: number;
+}
+
 /** Bounded in-memory latency & request counter for lightweight observability. */
 export class RequestMetrics {
   private total = 0;
   private errors5xx = 0;
   private readonly samples: number[] = [];
 
-  constructor(private readonly maxSamples = 512) {}
+  constructor(
+    private readonly maxSamples = 512,
+    private readonly poolStats: (() => PoolSnapshot | null) | null = null,
+  ) {}
 
   record(durationMs: number, statusCode: number): void {
     this.total += 1;
@@ -27,6 +37,7 @@ export class RequestMetrics {
       p50Ms: pct(0.5),
       p95Ms: pct(0.95),
       p99Ms: pct(0.99),
+      ...(this.poolStats ? { dbPool: this.poolStats() } : {}),
     };
   }
 }

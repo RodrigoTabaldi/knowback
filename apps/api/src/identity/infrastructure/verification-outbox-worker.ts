@@ -16,26 +16,52 @@ export class VerificationOutboxWorker {
 
   async processOne(): Promise<'empty' | 'sent' | 'retry'> {
     const connection = this.orm.em.getConnection();
-    return connection.transactional(async tx => {
+    // Claim in a short transaction so SMTP network I/O never holds a DB connection or row lock.
+    const row = await connection.transactional(async tx => {
       const rows = await connection.execute<{ id: string; kind: string; encrypted_payload: string }[]>(
-        "select id, kind, encrypted_payload from identity_delivery_outbox where sent_at is null and next_attempt_at <= now() and attempts < 10 order by created_at for update skip locked limit 1", [], 'all', tx,
+        `select id, kind, encrypted_payload
+         from identity_delivery_outbox
+         where sent_at is null
+           and next_attempt_at <= now()
+           and (locked_until is null or locked_until <= now())
+           and attempts < 10
+         order by created_at
+         for update skip locked
+         limit 1`,
+        [],
+        'all',
+        tx,
       );
-      const row = rows[0];
-      if (!row) return 'empty';
-      try {
-        const payload: unknown = JSON.parse(this.cipher.decrypt(row.encrypted_payload));
-        if (!payload || typeof payload !== 'object' || !('email' in payload) || !('token' in payload) ||
-            typeof payload.email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email) ||
-            typeof payload.token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(payload.token)) throw new Error('Invalid delivery payload');
-        const link = new URL(row.kind === 'reset_password' ? '/recuperar-senha' : '/verify-email', this.baseUrl);
-        link.searchParams.set('token', payload.token);
-        await this.mailer.sendVerification(payload.email, link.href);
-        await connection.execute("update identity_delivery_outbox set sent_at = now(), encrypted_payload = '' where id = ?", [row.id], 'run', tx);
-        return 'sent';
-      } catch {
-        await connection.execute("update identity_delivery_outbox set attempts = attempts + 1, next_attempt_at = now() + (least(3600, power(2, least(attempts, 10)) + random() * 5) * interval '1 second') where id = ?", [row.id], 'run', tx);
-        return 'retry';
-      }
+      const claimed = rows[0];
+      if (!claimed) return null;
+      await connection.execute(
+        "update identity_delivery_outbox set locked_until = now() + interval '5 minutes' where id = ?",
+        [claimed.id],
+        'run',
+        tx,
+      );
+      return claimed;
     });
+    if (!row) return 'empty';
+    try {
+      const payload: unknown = JSON.parse(this.cipher.decrypt(row.encrypted_payload));
+      if (!payload || typeof payload !== 'object' || !('email' in payload) || !('token' in payload) ||
+          typeof payload.email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email) ||
+          typeof payload.token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(payload.token)) throw new Error('Invalid delivery payload');
+      const link = new URL(row.kind === 'reset_password' ? '/recuperar-senha' : '/verify-email', this.baseUrl);
+      link.searchParams.set('token', payload.token);
+      await this.mailer.sendVerification(payload.email, link.href);
+      await connection.execute(
+        "update identity_delivery_outbox set sent_at = now(), encrypted_payload = '', locked_until = null where id = ?",
+        [row.id],
+      );
+      return 'sent';
+    } catch {
+      await connection.execute(
+        "update identity_delivery_outbox set attempts = attempts + 1, locked_until = null, next_attempt_at = now() + (least(3600, power(2, least(attempts, 10)) + random() * 5) * interval '1 second') where id = ?",
+        [row.id],
+      );
+      return 'retry';
+    }
   }
 }

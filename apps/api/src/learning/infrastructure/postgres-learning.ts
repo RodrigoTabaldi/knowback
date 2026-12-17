@@ -12,11 +12,11 @@ export class PostgresLearning {
     if (!uuid.test(organizationId) || !uuid.test(actorId)) throw new Error('Invalid request');
     const conn = this.orm.em.getConnection();
     return withTenantTransaction(this.orm, organizationId, async tx => {
-      const members = await conn.execute<{ role: string }[]>("select role from organization_memberships where organization_id = ? and user_id = ? and status = 'active' for share", [organizationId, actorId], 'all', tx);
+      const members = await conn.execute<{ role: string }[]>("select role from organization_memberships where organization_id = ? and user_id = ? and status = 'active'", [organizationId, actorId], 'all', tx);
       if (!members.length) throw new Error('Forbidden');
       // Department membership is not modeled yet. Do not disclose scoped paths to ordinary users.
       if (!['owner', 'admin'].includes(members[0].role)) throw new Error('Forbidden');
-      return conn.execute<{ id: string; title: string; status: string }[]>('select id, title, status from learning_paths where organization_id = ? order by created_at desc, id', [organizationId], 'all', tx);
+      return conn.execute<{ id: string; title: string; status: string }[]>('select id, title, status from learning_paths where organization_id = ? order by created_at desc, id limit 200', [organizationId], 'all', tx);
     });
   }
 

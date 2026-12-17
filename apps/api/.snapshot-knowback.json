@@ -116,6 +116,19 @@
           "columnNames": [
             "organization_id",
             "interview_id",
+            "created_at",
+            "id"
+          ],
+          "composite": true,
+          "constraint": false,
+          "keyName": "continuity_interview_answers_org_interview_created_idx",
+          "primary": false,
+          "unique": false
+        },
+        {
+          "columnNames": [
+            "organization_id",
+            "interview_id",
             "id"
           ],
           "composite": true,
@@ -149,8 +162,8 @@
           "name": "tenant_isolation",
           "command": "all",
           "type": "permissive",
-          "using": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)",
-          "check": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)"
+          "using": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))",
+          "check": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))"
         }
       ],
       "rlsEnabled": true,
@@ -310,8 +323,8 @@
           "name": "tenant_isolation",
           "command": "all",
           "type": "permissive",
-          "using": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)",
-          "check": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)"
+          "using": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))",
+          "check": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))"
         }
       ],
       "rlsEnabled": true,
@@ -482,6 +495,62 @@
         {
           "columnNames": [
             "organization_id",
+            "created_by",
+            "created_at",
+            "id"
+          ],
+          "composite": true,
+          "constraint": false,
+          "keyName": "continuity_interviews_org_creator_idx",
+          "primary": false,
+          "unique": false,
+          "columns": [
+            {
+              "name": "organization_id"
+            },
+            {
+              "name": "created_by"
+            },
+            {
+              "name": "created_at",
+              "sort": "DESC"
+            },
+            {
+              "name": "id"
+            }
+          ]
+        },
+        {
+          "columnNames": [
+            "organization_id",
+            "subject_user_id",
+            "created_at",
+            "id"
+          ],
+          "composite": true,
+          "constraint": false,
+          "keyName": "continuity_interviews_org_subject_idx",
+          "primary": false,
+          "unique": false,
+          "columns": [
+            {
+              "name": "organization_id"
+            },
+            {
+              "name": "subject_user_id"
+            },
+            {
+              "name": "created_at",
+              "sort": "DESC"
+            },
+            {
+              "name": "id"
+            }
+          ]
+        },
+        {
+          "columnNames": [
+            "organization_id",
             "id"
           ],
           "composite": true,
@@ -540,8 +609,8 @@
           "name": "tenant_isolation",
           "command": "all",
           "type": "permissive",
-          "using": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)",
-          "check": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)"
+          "using": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))",
+          "check": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))"
         }
       ],
       "rlsEnabled": true,
@@ -829,6 +898,23 @@
           ],
           "mappedType": "enum"
         },
+        "locked_until": {
+          "name": "locked_until",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
         "next_attempt_at": {
           "name": "next_attempt_at",
           "type": "timestamptz(6)",
@@ -867,14 +953,15 @@
       "indexes": [
         {
           "columnNames": [
-            "next_attempt_at"
+            "next_attempt_at",
+            "created_at"
           ],
-          "composite": false,
+          "composite": true,
           "constraint": false,
           "keyName": "identity_delivery_outbox_pending_idx",
           "primary": false,
           "unique": false,
-          "where": "sent_at IS NULL"
+          "where": "(sent_at IS NULL) AND (attempts < 10)"
         },
         {
           "columnNames": [
@@ -1532,6 +1619,23 @@
           "enumItems": [],
           "mappedType": "uuid"
         },
+        "search_vector": {
+          "name": "search_vector",
+          "type": "tsvector",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "generated": "to_tsvector('portuguese'::regconfig, ((title || ' '::text) || body)) stored"
+        },
         "status": {
           "name": "status",
           "type": "text",
@@ -1637,7 +1741,7 @@
           ],
           "composite": true,
           "constraint": false,
-          "keyName": "knowledge_entries_org_created_idx",
+          "keyName": "knowledge_entries_org_created_desc_idx",
           "primary": false,
           "unique": false,
           "columns": [
@@ -1649,9 +1753,23 @@
               "sort": "DESC"
             },
             {
-              "name": "id"
+              "name": "id",
+              "sort": "DESC"
             }
           ]
+        },
+        {
+          "columnNames": [
+            "organization_id",
+            "search_vector"
+          ],
+          "composite": true,
+          "constraint": false,
+          "keyName": "knowledge_entries_org_search_idx",
+          "primary": false,
+          "unique": false,
+          "where": "status = 'published'::text",
+          "type": "gin"
         },
         {
           "columnNames": [
@@ -1663,18 +1781,6 @@
           "keyName": "knowledge_entries_pkey",
           "primary": true,
           "unique": true
-        },
-        {
-          "columnNames": [
-            "to_tsvector(portuguese::regconfig, (title ||  ::text) || body)"
-          ],
-          "composite": false,
-          "constraint": false,
-          "keyName": "knowledge_entries_search_idx",
-          "primary": false,
-          "unique": false,
-          "expression": "CREATE INDEX knowledge_entries_search_idx ON public.knowledge_entries USING gin (to_tsvector('portuguese'::regconfig, ((title || ' '::text) || body))) WHERE (status = 'published'::text)",
-          "type": "gin"
         }
       ],
       "checks": [
@@ -1772,8 +1878,8 @@
           "name": "tenant_isolation",
           "command": "all",
           "type": "permissive",
-          "using": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)",
-          "check": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)"
+          "using": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))",
+          "check": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))"
         }
       ],
       "rlsEnabled": true,
@@ -2030,8 +2136,8 @@
           "name": "tenant_isolation",
           "command": "all",
           "type": "permissive",
-          "using": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)",
-          "check": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)"
+          "using": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))",
+          "check": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))"
         }
       ],
       "rlsEnabled": true,
@@ -2182,8 +2288,8 @@
           "name": "tenant_isolation",
           "command": "all",
           "type": "permissive",
-          "using": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)",
-          "check": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)"
+          "using": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))",
+          "check": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))"
         }
       ],
       "rlsEnabled": true,
@@ -2377,8 +2483,8 @@
           "name": "tenant_isolation",
           "command": "all",
           "type": "permissive",
-          "using": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)",
-          "check": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)"
+          "using": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))",
+          "check": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))"
         }
       ],
       "rlsEnabled": true,
@@ -2493,8 +2599,8 @@
           "name": "tenant_isolation",
           "command": "all",
           "type": "permissive",
-          "using": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)",
-          "check": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)"
+          "using": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))",
+          "check": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))"
         }
       ],
       "rlsEnabled": true,
@@ -2693,14 +2799,14 @@
           "name": "invitation_lookup",
           "command": "select",
           "type": "permissive",
-          "using": "((token_digest)::text = NULLIF(current_setting('app.invitation_digest'::text, true), ''::text))"
+          "using": "((token_digest)::text = ( SELECT NULLIF(current_setting('app.invitation_digest'::text, true), ''::text) AS \"nullif\"))"
         },
         {
           "name": "tenant_isolation",
           "command": "all",
           "type": "permissive",
-          "using": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)",
-          "check": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)"
+          "using": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))",
+          "check": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))"
         }
       ],
       "rlsEnabled": true,
@@ -2832,8 +2938,8 @@
           "name": "tenant_isolation",
           "command": "all",
           "type": "permissive",
-          "using": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)",
-          "check": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)"
+          "using": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))",
+          "check": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))"
         }
       ],
       "rlsEnabled": true,
@@ -2947,8 +3053,8 @@
           "name": "tenant_isolation",
           "command": "all",
           "type": "permissive",
-          "using": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)",
-          "check": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)"
+          "using": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))",
+          "check": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))"
         }
       ],
       "rlsEnabled": true,
@@ -3062,8 +3168,8 @@
           "name": "tenant_isolation",
           "command": "all",
           "type": "permissive",
-          "using": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)",
-          "check": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)"
+          "using": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))",
+          "check": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))"
         }
       ],
       "rlsEnabled": true,
@@ -3164,6 +3270,17 @@
           "keyName": "organization_memberships_pkey",
           "primary": true,
           "unique": true
+        },
+        {
+          "columnNames": [
+            "user_id"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "organization_memberships_user_active_idx",
+          "primary": false,
+          "unique": false,
+          "where": "status = 'active'::text"
         }
       ],
       "checks": [
@@ -3213,14 +3330,14 @@
           "name": "membership_self_discovery",
           "command": "select",
           "type": "permissive",
-          "using": "((user_id = (NULLIF(current_setting('app.user_id'::text, true), ''::text))::uuid) AND (status = 'active'::text))"
+          "using": "((user_id = ( SELECT (NULLIF(current_setting('app.user_id'::text, true), ''::text))::uuid AS \"nullif\")) AND (status = 'active'::text))"
         },
         {
           "name": "tenant_isolation",
           "command": "all",
           "type": "permissive",
-          "using": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)",
-          "check": "(organization_id = (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid)"
+          "using": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))",
+          "check": "(organization_id = ( SELECT (NULLIF(current_setting('app.organization_id'::text, true), ''::text))::uuid AS \"nullif\"))"
         }
       ],
       "rlsEnabled": true,

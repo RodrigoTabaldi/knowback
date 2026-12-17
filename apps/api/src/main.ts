@@ -29,7 +29,21 @@ async function bootstrap() {
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid PORT');
   const configIdentity = identityConfig(process.env);
   const runtime = configIdentity ? await IdentityRuntime.create(configIdentity) : null;
-  const metrics = new RequestMetrics();
+  let pgPool: { totalCount: number; idleCount: number; waitingCount: number } | null = null;
+  if (runtime) {
+    try {
+      const conn = runtime.orm.em.getConnection() as unknown as { getNativeClient?: () => Promise<{ totalCount: number; idleCount: number; waitingCount: number }> };
+      pgPool = (await conn.getNativeClient?.()) ?? null;
+    } catch {
+      pgPool = null;
+    }
+  }
+  const metrics = new RequestMetrics(512, runtime && pgPool ? () => ({
+    total: pgPool.totalCount,
+    idle: pgPool.idleCount,
+    waiting: pgPool.waitingCount,
+    max: runtime.config.poolMax,
+  }) : null);
 
   @Module({
     imports: runtime ? [FeatureModule.register(runtime)] : [],

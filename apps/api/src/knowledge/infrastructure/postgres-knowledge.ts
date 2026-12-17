@@ -12,12 +12,13 @@ const validVisibilities = ['organization', 'department', 'job_title', 'private']
 export class PostgresKnowledge implements KnowledgeRepository {
   constructor(private readonly orm: MikroORM) {}
 
-  private async authorized<T>(org: string, actor: string, operation: (tx: Transaction, role: string) => Promise<T>): Promise<T> {
+  private async authorized<T>(org: string, actor: string, mode: 'read' | 'write', operation: (tx: Transaction, role: string) => Promise<T>): Promise<T> {
     if (!uuid.test(org) || !uuid.test(actor)) throw new Error('Invalid request');
     const conn = this.orm.em.getConnection();
     return withTenantTransaction(this.orm, org, async tx => {
+      const lock = mode === 'write' ? ' for share' : '';
       const members = await conn.execute<{ role: string }[]>(
-        "select role from organization_memberships where organization_id = ? and user_id = ? and status = 'active' for share",
+        `select role from organization_memberships where organization_id = ? and user_id = ? and status = 'active'${lock}`,
         [org, actor],
         'all',
         tx,
@@ -55,7 +56,7 @@ export class PostgresKnowledge implements KnowledgeRepository {
   async create(org: string, actor: string, title: string, body: string, options?: KnowledgeCreateOptions): Promise<string> {
     const cleanTitle = title.trim(), cleanBody = body.trim();
     if (!cleanTitle || cleanTitle.length > 200 || !cleanBody || cleanBody.length > 20000) throw new Error('Invalid request');
-    return this.authorized(org, actor, async (tx, role) => {
+    return this.authorized(org, actor, 'write', async (tx, role) => {
       if (!['owner', 'admin', 'manager', 'reviewer', 'contributor', 'member'].includes(role)) throw new Error('Forbidden');
       const scope = await this.validateScope(tx, org, options);
       const id = randomUUID();
@@ -72,7 +73,7 @@ export class PostgresKnowledge implements KnowledgeRepository {
   async update(org: string, actor: string, id: string, title: string, body: string, options?: KnowledgeCreateOptions): Promise<void> {
     const cleanTitle = title.trim(), cleanBody = body.trim();
     if (!uuid.test(id) || !cleanTitle || cleanTitle.length > 200 || !cleanBody || cleanBody.length > 20000) throw new Error('Invalid request');
-    await this.authorized(org, actor, async (tx, role) => {
+    await this.authorized(org, actor, 'write', async (tx, role) => {
       const conn = this.orm.em.getConnection();
       const rows = await conn.execute<{ status: KnowledgeStatus; author_id: string }[]>(
         'select status, author_id from knowledge_entries where organization_id = ? and id = ? for update',
@@ -115,9 +116,49 @@ export class PostgresKnowledge implements KnowledgeRepository {
       cursorTime = new Date(parts[0]).toISOString();
       cursorId = parts[1];
     }
-    return this.authorized(org, actor, async (tx, role) => {
+    return this.authorized(org, actor, 'read', async (tx, role) => {
       const reviewer = reviewers.includes(role);
       const isAdmin = ['owner', 'admin'].includes(role);
+      const params: unknown[] = [actor, reviewer, reviewer, actor, isAdmin, org];
+
+      const publishedVisibilityClause = isAdmin
+        ? 'true'
+        : `(
+            k.visibility = 'organization'
+            or k.author_id = ?
+            or (k.visibility = 'department' and exists (
+              select 1 from organization_member_departments d
+              where d.organization_id = k.organization_id and d.user_id = ? and d.department_id = k.department_id
+            ))
+            or (k.visibility = 'job_title' and exists (
+              select 1 from organization_member_titles t
+              where t.organization_id = k.organization_id and t.user_id = ? and t.job_title_id = k.job_title_id
+            ))
+          )`;
+
+      let filterClause: string;
+      if (clean !== '') {
+        if (!isAdmin) params.push(actor, actor, actor);
+        params.push(clean);
+        filterClause = `k.status = 'published' and ${publishedVisibilityClause} and k.search_vector @@ plainto_tsquery('portuguese', ?)`;
+      } else if (isAdmin) {
+        params.push(actor);
+        filterClause = `(k.status in ('published', 'pending_review', 'approved') or k.author_id = ?)`;
+      } else if (reviewer) {
+        params.push(actor, actor, actor, actor);
+        filterClause = `(
+          k.author_id = ?
+          or k.status in ('pending_review', 'approved')
+          or (k.status = 'published' and ${publishedVisibilityClause})
+        )`;
+      } else {
+        params.push(actor, actor, actor, actor);
+        filterClause = `(
+          k.author_id = ?
+          or (k.status = 'published' and ${publishedVisibilityClause})
+        )`;
+      }
+
       const baseSelect = `select k.id, k.title, k.body, k.status, k.version, k.visibility, k.department_id, k.job_title_id, k.created_at,
         (k.author_id = ? and k.status = 'draft') as can_submit,
         (? and k.status = 'pending_review') as can_review,
@@ -125,37 +166,21 @@ export class PostgresKnowledge implements KnowledgeRepository {
         (k.author_id = ? or ?) as can_edit
         from knowledge_entries k
         where k.organization_id = ?
-        and (
-          k.author_id = ?
-          or (? and k.status in ('pending_review', 'approved'))
-          or (
-            k.status = 'published' and (
-              k.visibility = 'organization'
-              or ?
-              or (k.visibility = 'department' and exists (
-                select 1 from organization_member_departments d
-                where d.organization_id = k.organization_id and d.user_id = ? and d.department_id = k.department_id
-              ))
-              or (k.visibility = 'job_title' and exists (
-                select 1 from organization_member_titles t
-                where t.organization_id = k.organization_id and t.user_id = ? and t.job_title_id = k.job_title_id
-              ))
-            )
-          )
-        )
-        and (? = '' or (k.status = 'published' and to_tsvector('portuguese', k.title || ' ' || k.body) @@ plainto_tsquery('portuguese', ?)))`;
+        and ${filterClause}`;
 
       if (cursorTime !== null && cursorId !== null) {
+        params.push(cursorTime, cursorId);
         return this.orm.em.getConnection().execute(
           `${baseSelect} and (k.created_at, k.id) < (?::timestamptz, ?::uuid) order by k.created_at desc, k.id desc limit 50`,
-          [actor, reviewer, reviewer, actor, isAdmin, org, actor, reviewer, isAdmin, actor, actor, clean, clean, cursorTime, cursorId],
+          params,
           'all',
           tx,
         );
       }
+      params.push(page * 50);
       return this.orm.em.getConnection().execute(
         `${baseSelect} order by k.created_at desc, k.id desc limit 50 offset ?`,
-        [actor, reviewer, reviewer, actor, isAdmin, org, actor, reviewer, isAdmin, actor, actor, clean, clean, page * 50],
+        params,
         'all',
         tx,
       );
@@ -164,7 +189,7 @@ export class PostgresKnowledge implements KnowledgeRepository {
 
   async transition(org: string, actor: string, id: string, target: string): Promise<void> {
     if (!uuid.test(id) || !['pending_review', 'approved', 'published'].includes(target)) throw new Error('Invalid request');
-    await this.authorized(org, actor, async (tx, role) => {
+    await this.authorized(org, actor, 'write', async (tx, role) => {
       const conn = this.orm.em.getConnection();
       const rows = await conn.execute<{ status: KnowledgeStatus; author_id: string }[]>(
         'select status, author_id from knowledge_entries where organization_id = ? and id = ? for update',

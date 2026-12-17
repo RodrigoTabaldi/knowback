@@ -36,7 +36,17 @@ export class IdentityRuntime {
     if (!config.secureCookie && origin.protocol !== 'http:') throw new Error('Secure cookies are required for HTTPS');
     const cipher = new DeliveryCipher(config.deliveryKey);
     if (config.rateLimitKey.length < 32) throw new Error('Invalid rate limit key');
-    const orm = new MikroORM({ clientUrl: config.databaseUrl, entities: [], discovery: { warnWhenNoEntities: false }, pool: { min: 0, max: config.poolMax, idleTimeoutMillis: 30000 } });
+    const orm = new MikroORM({
+      clientUrl: config.databaseUrl,
+      entities: [],
+      discovery: { warnWhenNoEntities: false },
+      pool: { min: 0, max: config.poolMax, idleTimeoutMillis: 30000 },
+      driverOptions: {
+        connectionTimeoutMillis: 5000,
+        statement_timeout: 15000,
+        idle_in_transaction_session_timeout: 10000,
+      },
+    });
     await orm.connect();
     try {
       const repository = new PostgresIdentityRepository(orm);
