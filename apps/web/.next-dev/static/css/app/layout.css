@@ -4308,6 +4308,15 @@ html[data-theme='light'] .workspace-redesign:not([data-section='inicio']) .works
   .disabled\:opacity-60:disabled {
     opacity: 60%;
   }
+  .\[\&_\.brand-logo\]\:h-12 .brand-logo {
+    height: calc(var(--spacing) * 12);
+  }
+  .\[\&_\.brand-logo_img\]\:h-12 .brand-logo img {
+    height: calc(var(--spacing) * 12);
+  }
+  .\[\&_\.brand-logo_img\]\:w-auto .brand-logo img {
+    width: auto;
+  }
 }
 @property --tw-animation-delay {
   syntax: "*";
