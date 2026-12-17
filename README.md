@@ -50,19 +50,66 @@ Os diagramas abaixo foram criados para este repositório. O primeiro mostra as p
 
 **Leitura do diagrama:** eventos persistidos na outbox seriam publicados na fila; workers processariam arquivos e tarefas demoradas; API e workers poderiam escalar separadamente. PostgreSQL primário atende gravações e leituras sensíveis a permissão; réplicas são opcionais para leituras tolerantes a atraso. Essa topologia é uma proposta. Terraform, serviços AWS, réplicas, CDN/WAF e filas de domínio ainda não estão implantados.
 
-### Balanceamento local e crescimento
+### Balanceamento local, Read Replica e arquitetura visual
 
-Foi adicionado um laboratório separado com Nginx e duas instâncias da API, ambas conectadas ao mesmo PostgreSQL. É executável localmente; não é uma medição de capacidade nem um ambiente de produção.
+O laboratório de escala local ([compose.scale.yml](infrastructure/docker/compose.scale.yml) + [nginx-local.conf](infrastructure/docker/nginx-local.conf)) executa **Nginx Load Balancer (`least_conn`)**, **3 réplicas stateless da API (NestJS + Fastify)**, **2 instâncias de PgBouncer em Transaction Pooling**, **PostgreSQL 17 Primário** e **Streaming Read Replica** (replicação real via `pg_basebackup`). É executável localmente para validação arquitetural; não substitui TLS, alta disponibilidade gerenciada ou testes de carga em produção.
 
-![Topologia local com cliente, Nginx, duas APIs NestJS e um PostgreSQL primário compartilhado](docs/diagrams/local-scale.svg)
+```mermaid
+flowchart TB
+    User["Usuário / Navegador"]
+    CDN["CDN / WAF (Alvo Produção: Cloudflare / Fastly / CloudFront)\nCache apenas estático · API protegida com Cache-Control: no-store"]
+    Web["Frontend Next.js 15\ncompress · sem X-Powered-By · proxy same-origin"]
+    LB["Load Balancer — Nginx (least_conn)\nworker_connections 2048 · keepalive 64 (60s) · gzip · /api/* direto"]
 
-O desenho abaixo mostra como leituras, filas e cache poderiam crescer. As caixas tracejadas são **planejamento**, não serviços já conectados à aplicação.
+    subgraph APICluster["Cluster Stateless — 3x APIs NestJS + Fastify"]
+        API1["api-a (Fastify)\nkeepAlive 65s · TRUST_PROXY=1\nRate Limiter distribuído"]
+        API2["api-b (Fastify)\nkeepAlive 65s · TRUST_PROXY=1\nRate Limiter distribuído"]
+        API3["api-c (Fastify)\nkeepAlive 65s · TRUST_PROXY=1\nRate Limiter distribuído"]
+    end
+
+    subgraph Poolers["Connection Pooling — PgBouncer (Transaction Mode)"]
+        PGBW["pgbouncer (Escrita / Auth)\nMAX_CLIENT_CONN 500 · POOL_SIZE 25"]
+        PGBR["pgbouncer-read (Leituras Pesadas)\nMAX_CLIENT_CONN 500 · POOL_SIZE 25"]
+    end
+
+    subgraph DB["PostgreSQL 17 + pgvector + RLS (InitPlan)"]
+        PGP["PostgreSQL Primário\nEscritas · Sessões · Permissões · Outbox\nwal_level=replica · GIN FTS · Cursor DESC"]
+        PGR["PostgreSQL Read Replica\nStreaming hot_standby=on\nBuscas e listagens pesadas (após auth no primário)"]
+    end
+
+    Worker["Outbox Delivery Worker\npool max 2 · lease locked_until\nSMTP fora da transação"]
+
+    User --> CDN
+    CDN --> Web
+    CDN --> LB
+    Web -. "/api/* (dev local)" .-> LB
+    LB --> API1
+    LB --> API2
+    LB --> API3
+
+    API1 --> PGBW
+    API2 --> PGBW
+    API3 --> PGBW
+
+    API1 -. "DATABASE_READ_URL" .-> PGBR
+    API2 -. "DATABASE_READ_URL" .-> PGBR
+    API3 -. "DATABASE_READ_URL" .-> PGBR
+
+    PGBW --> PGP
+    PGBR --> PGR
+    PGP == "WAL Streaming Replication" ==> PGR
+    Worker --> PGP
+```
+
+![Topologia local de escala](docs/diagrams/local-scale.svg)
+
+O desenho abaixo mostra como filas de domínio, armazenamento e cache opcional podem crescer em nuvem. As caixas tracejadas são **planejamento**, não serviços já conectados à aplicação.
 
 ![Arquitetura alvo com balanceador, réplicas de API, PostgreSQL primário, réplica de leitura, cache, outbox, SQS, DLQ e workers](docs/diagrams/scaling-target.svg)
 
-O perfil opcional de mensageria inicia ElasticMQ, compatível com SQS, com fila e DLQ de teste; a API e os workers ainda não estão ligados a elas. Réplica de leitura, sharding de escrita, Redis e AWS também não foram implantados. O [guia de crescimento](docs/system-design/scaling.md) explica limites de consistência, conexões, segurança e testes necessários.
+O perfil opcional de mensageria inicia ElasticMQ, compatível com SQS, com fila e DLQ de teste; a API e os workers ainda não estão ligados a elas. Sharding de escrita, Redis e infraestrutura AWS não foram implantados. O [guia de crescimento](docs/system-design/scaling.md) explica limites de consistência, conexões, segurança e testes necessários.
 
-Para experimentar sem afetar o Compose padrão:
+Para experimentar o laboratório de escala sem afetar o Compose padrão:
 
 ```bash
 docker compose -f infrastructure/docker/compose.scale.yml up -d --build
@@ -70,7 +117,30 @@ curl http://127.0.0.1:8080/health
 docker compose -f infrastructure/docker/compose.scale.yml --profile messaging up -d elasticmq
 ```
 
-A identidade fica desligada por padrão. Para testar rotas autenticadas, configure `IDENTITY_ENABLED=true`, `WEB_ORIGIN` e duas chaves distintas conforme as instruções de identidade abaixo; compartilhe as mesmas chaves entre as réplicas e aplique as migrations uma única vez no banco de laboratório. O limite do pool por API é configurável com `DATABASE_POOL_MAX`. O laboratório não fornece TLS, alta disponibilidade do banco ou produção segura.
+A identidade fica desligada por padrão. Para testar rotas autenticadas, configure `IDENTITY_ENABLED=true`, `WEB_ORIGIN` e duas chaves distintas conforme as instruções abaixo; compartilhe as mesmas chaves entre as réplicas e aplique as migrations uma única vez no banco de laboratório.
+
+### Especificações técnicas e otimizações aplicadas
+
+| Camada | Especificação implementada no código | Benefício de performance / segurança |
+| --- | --- | --- |
+| **Load Balancer (Nginx)** | `least_conn`, `worker_connections 2048`, `keepalive 64` (`60s`), `gzip` (JSON/texto), `proxy_buffering off`, roteamento direto `/api/(identity\|organizations)`. | Distribuição justa entre rotas leves e pesadas, pronto para SSE, evita salto extra no Next.js e reduz latência TCP. |
+| **API (NestJS + Fastify)** | `keepAliveTimeout: 65s`, `headersTimeout: 66s`, `connectionTimeout: 10s`, `requestTimeout: 60s`, `bodyLimit: 1 MiB`, `TRUST_PROXY` por hop (`1`), Swagger desligado em produção, `PostgresRateLimiter` distribuído (`429`). | Elimina race condition de `502 Bad Gateway` com o Nginx, impede IP spoofing e protege rotas de auth entre todas as réplicas. |
+| **Headers CDN / Edge** | `Cache-Control: no-store`, `Vary: Cookie, Origin`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`. | Impede que qualquer CDN (Fastly/Cloudflare/CloudFront) cacheie respostas privadas multi-tenant. |
+| **Connection Pooling** | `pg-pool` com `DATABASE_POOL_MAX` (padrão `10`, 1–50), `DATABASE_READ_POOL_MAX`, `statement_timeout: 15s`, `idle_in_transaction_session_timeout: 10s`, `connectionTimeoutMillis: 5s`, PgBouncer em `POOL_MODE=transaction` e telemetria real (`dbPool` / `dbReadPool`) em `/health/metrics`. | Protege contra queries travadas, multiplica capacidade de conexões e expõe uso do pool em tempo real. |
+| **Banco, Filtros & RLS** | `Migration20261217000010`: `btree_gin` + coluna gerada `search_vector` (`STORED`) + GIN parcial composto `(organization_id, search_vector)`, índice cursor `(organization_id, created_at desc, id desc)`, índice parcial `organization_memberships(user_id) WHERE status='active'`, RLS com `(select nullif(current_setting(...)))` (InitPlan), remoção de `FOR SHARE` em leituras, eliminação de N+1 (`ANY`/`unnest`). | `Index Only Scan` sem `Sort` na paginação por cursor, FTS isolado por tenant, zero Seq Scan em descoberta de empresas e menor contenção de locks. |
+| **Read Replica Segura** | `DATABASE_READ_URL` opt-in: `PostgresKnowledge.list()` valida membership e papel **sempre no primário** antes de executar a query pesada na réplica com RLS ativo. | Escala leituras pesadas sem abrir brecha de segurança para usuários suspensos/revogados por atraso de replicação. |
+| **Outbox Worker** | Pool limitado (`max: 2`), reserva de job com lease (`locked_until`) em transação curta e envio SMTP **fora** da transação PostgreSQL. | Evita conexões presas em `idle in transaction` durante chamadas de rede SMTP. |
+| **Frontend (Next.js 15)** | Proxy same-origin (`API_INTERNAL_ORIGIN`) para cookies `HttpOnly`/`SameSite=Strict`, `compress: true`, `poweredByHeader: false`, WebGL/animações limitadas com `ResizeObserver` + `IntersectionObserver`, transições GPU (`80ms–120ms`). | Resposta rápida nos botões sem layout thrashing e segurança contra CSRF sem CORS cross-site. |
+
+#### Estimativa de capacidade (referência de engenharia — ainda sem benchmark em produção)
+
+| Topologia | Vazão estimada (uso B2B) | Usuários ativos simultâneos (estimativa) | Principal limite |
+| --- | --- | --- | --- |
+| **1 API + 1 PostgreSQL** (dev / início) | ~300 – 600 req/s | **~1.000 usuários** | Pool único (`10`) e CPU de login (Argon2id ~300ms) |
+| **Nginx + 2 APIs + 1 PostgreSQL** | ~600 – 1.200 req/s | **~3.000 usuários** | Conexões diretas no PostgreSQL |
+| **CDN + LB + 3 APIs + PgBouncer + Primário + Read Replica** | ~800 – 1.500+ req/s | **~10.000 a 15.000 usuários** | CPU de tempestade de login (Argon2id) e, quando entrar IA, rate limit/custo do provedor de LLM |
+
+> **Nota de honestidade operacional:** os números acima são estimativas de engenharia para servidores de produção e uso típico B2B (~1 req a cada 15–20s por usuário ativo). **Ainda não foi executado teste de carga real (k6/Autocannon) em ambiente de produção**; valide com benchmark na infraestrutura real antes de definir SLAs.
 
 > **Regra de segurança:** todas as consultas empresariais precisam verificar usuário, associação ativa, tenant e permissão no servidor. RLS é uma camada adicional. Documentos recuperados e resultados externos são dados não confiáveis; conteúdo gerado por IA não é publicado sem revisão humana.
 
@@ -146,8 +216,13 @@ Por padrão, a API mínima fica em `http://localhost:3001`; a documentação Swa
 
 | Variável | Para que serve |
 | --- | --- |
-| `DATABASE_URL` | Conectar ao PostgreSQL. |
+| `DATABASE_URL` | Conectar ao PostgreSQL primário (escritas, auth, sessões, permissões). |
+| `DATABASE_READ_URL` | Opcional. Conectar à Read Replica PostgreSQL para leituras pesadas de conhecimento (após validar permissão no primário). |
+| `DATABASE_POOL_MAX` | Máximo de conexões do pool primário por réplica (`1`–`50`, padrão `10`). |
+| `DATABASE_READ_POOL_MAX` | Opcional. Máximo de conexões do pool da Read Replica (`1`–`50`, padrão igual a `DATABASE_POOL_MAX`). |
 | `PORT` | Porta da API (padrão `3001`). |
+| `TRUST_PROXY` | Confiança de proxy reverso no Fastify (`false` padrão, `1` para 1 hop de LB como Nginx/ALB, ou lista CIDR). |
+| `SWAGGER_ENABLED` | Em `NODE_ENV=production`, `/docs` fica desligado por padrão; defina `true` para habilitar. |
 | `IDENTITY_ENABLED` | Opt-in para registrar os módulos iniciais de identidade. |
 | `WEB_ORIGIN` | Origem exata do navegador, por exemplo `http://localhost:3000`. |
 | `IDENTITY_DELIVERY_KEY_BASE64` | Chave aleatória de 32 bytes para cifrar itens da outbox de e-mail. O worker usa a mesma chave. |
