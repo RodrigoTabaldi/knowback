@@ -60,7 +60,7 @@ export function KnowBackDashboard({ userId, organizations, orgError, selectedId,
 
   return (
     <div className="kb-app workspace-redesign" data-section={current}>
-      {current === 'inicio' && <div className="workspace-home-motion" aria-hidden="true"><video autoPlay muted loop playsInline preload="auto"><source src="/brand/fundo-animado.webm" type="video/webm" /></video></div>}
+      <div className="workspace-home-motion" aria-hidden="true"><video autoPlay muted loop playsInline preload="auto"><source src="/brand/fundo-animado.webm" type="video/webm" /></video></div>
       <header className="workspace-header">
         <Link href="/" className="workspace-back-landing" aria-label="Voltar para a landing page" title="Voltar para a landing page"><ArrowLeft size={16} aria-hidden="true" /></Link>
         <div className="workspace-header-main">
