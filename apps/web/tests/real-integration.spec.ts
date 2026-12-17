@@ -38,13 +38,14 @@ test('real registration, email verification, organization, invitation and publis
   try {
     await register(owner);
     const slug = `empresa-${randomUUID()}`;
-    await owner.getByRole('link', { name: 'Empresas' }).click();
+    const ownerNav = owner.getByRole('navigation', { name: 'Navegação do espaço de trabalho' });
+    await ownerNav.getByRole('link', { name: 'Empresas' }).click();
     await owner.getByLabel('Nome da empresa').fill('Empresa de teste'); await owner.getByLabel('Identificador', { exact: true }).fill(slug);
     await owner.getByRole('button', { name: 'Criar empresa' }).click();
-    await owner.getByRole('link', { name: 'Administração' }).click();
+    await ownerNav.getByRole('link', { name: 'Administração' }).click();
     await owner.getByRole('button', { name: 'Criar código de convite' }).click();
     const token = await owner.locator('code').innerText(); expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
-    await owner.getByRole('link', { name: 'Conhecimento' }).click();
+    await ownerNav.getByRole('link', { name: 'Conhecimento' }).click();
     await owner.getByLabel('Título', { exact: true }).fill('Reparo de impressora'); await owner.getByLabel('Conteúdo', { exact: true }).fill('Reinicie a impressora.');
     await owner.getByRole('button', { name: 'Salvar rascunho' }).click(); await owner.getByRole('button', { name: 'Enviar para revisão' }).click();
     await owner.getByRole('button', { name: 'Aprovar' }).click(); await owner.getByRole('button', { name: 'Publicar' }).click();
@@ -52,9 +53,10 @@ test('real registration, email verification, organization, invitation and publis
     await owner.getByLabel('Título', { exact: true }).fill('Rascunho privado'); await owner.getByLabel('Conteúdo', { exact: true }).fill('Não publicado.');
     await owner.getByRole('button', { name: 'Salvar rascunho' }).click();
     await register(member);
-    await member.getByRole('link', { name: 'Empresas' }).click();
+    const memberNav = member.getByRole('navigation', { name: 'Navegação do espaço de trabalho' });
+    await memberNav.getByRole('link', { name: 'Empresas' }).click();
     await member.getByLabel('Código de convite').fill(token); await member.getByRole('button', { name: 'Aceitar convite' }).click();
-    await member.getByRole('link', { name: 'Conhecimento' }).click();
+    await memberNav.getByRole('link', { name: 'Conhecimento' }).click();
     await expect(member.getByText('Rascunho privado')).toHaveCount(0);
     await member.getByLabel('Pesquisar conteúdo publicado').fill('impressora'); await member.getByRole('button', { name: 'Pesquisar' }).click();
     await expect(member.getByText('Reinicie a impressora.')).toBeVisible();
@@ -62,7 +64,7 @@ test('real registration, email verification, organization, invitation and publis
     await member.getByRole('button', { name: 'Salvar rascunho' }).click(); await member.getByRole('button', { name: 'Enviar para revisão' }).click();
     await expect(member.getByText('Em revisão', { exact: true })).toBeVisible();
     await expect(member.getByRole('button', { name: 'Aprovar' })).toHaveCount(0);
-    await member.getByRole('link', { name: 'Continuidade' }).click();
+    await memberNav.getByRole('link', { name: 'Continuidade' }).click();
     await member.getByRole('button', { name: 'Criar minha entrevista' }).click();
     await member.getByRole('button', { name: 'Abrir entrevista' }).click();
     await member.getByRole('button', { name: 'Iniciar entrevista' }).click();
@@ -72,7 +74,7 @@ test('real registration, email verification, organization, invitation and publis
     await expect(member.getByText('Reinicie o processo.')).toBeVisible();
     await member.getByRole('button', { name: 'Concluir entrevista' }).click();
     await expect(member.getByText('Férias — Concluída')).toBeVisible();
-    await member.getByRole('link', { name: 'Empresas' }).click();
+    await memberNav.getByRole('link', { name: 'Empresas' }).click();
     await member.getByLabel('Nome da empresa').fill('Empresa isolada');
     await member.getByLabel('Identificador', { exact: true }).fill(`isolada-${randomUUID()}`);
     await member.getByRole('button', { name: 'Criar empresa' }).click();
