@@ -93,7 +93,7 @@ test('organization creation reports conflicts and waits for API confirmation', a
     expect(route.request().postDataJSON()).toEqual({ name: 'Empresa', slug: 'empresa' });
     await route.fulfill({ status: conflict ? 409 : 201, contentType: 'application/json', body: conflict ? '{}' : '{"id":"test-id"}' });
   });
-  await page.goto('/area');
+  await page.goto('/area#empresas');
   await page.getByLabel('Nome da empresa').fill('Empresa');
   await page.getByLabel('Identificador', { exact: true }).fill('empresa');
   await page.getByRole('button', { name: 'Criar empresa' }).click();

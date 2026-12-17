@@ -82,7 +82,6 @@ export function KnowBackDashboard({ userId, organizations, orgError, selectedId,
       </header>
       <main className="workspace-content">
         {current === 'empresas' ? <section className="workspace-companies"><header className="kb-section-head"><h1>Empresas</h1><p>Crie uma empresa ou participe de uma equipe usando um código de convite.</p></header><div className="workspace-company-grid"><div className="kb-panel"><CreateOrganization onCreated={onRefreshOrgs} /></div><div className="kb-panel"><AcceptInvitation onJoined={onRefreshOrgs} /></div></div></section> : <OrganizationsList organizations={organizations} error={orgError} activeOrg={activeOrg} userId={userId} section={current} onCompose={() => navigate('conhecimento', 'knowledge-entry-title')} />}
-        {!activeOrg && current === 'inicio' && organizations?.length === 0 && <div className="workspace-company-grid"><div className="kb-panel"><CreateOrganization onCreated={onRefreshOrgs} /></div><div className="kb-panel"><AcceptInvitation onJoined={onRefreshOrgs} /></div></div>}
       </main>
     </div>
   );

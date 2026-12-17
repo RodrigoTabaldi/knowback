@@ -30,7 +30,7 @@ test('real registration, email verification, organization, invitation and publis
     await page.goto(link!);
     await page.getByRole('button', { name: 'Confirmar e-mail' }).click();
     await expect(page.getByText('E-mail confirmado. Agora você pode entrar.')).toBeVisible();
-    await page.goto('/entrar'); await page.getByLabel('E-mail').fill(email); await page.getByLabel('Senha').fill(password);
+    await page.goto('/entrar'); await page.getByLabel('E-mail').fill(email); await page.getByLabel('Senha', { exact: true }).fill(password);
     await page.getByRole('button', { name: 'Entrar', exact: true }).click();
     await expect(page).toHaveURL(/\/area$/);
     await expect(page.locator('summary[aria-label="Conta"]')).toBeVisible();
@@ -38,6 +38,7 @@ test('real registration, email verification, organization, invitation and publis
   try {
     await register(owner);
     const slug = `empresa-${randomUUID()}`;
+    await owner.getByRole('link', { name: 'Empresas' }).click();
     await owner.getByLabel('Nome da empresa').fill('Empresa de teste'); await owner.getByLabel('Identificador', { exact: true }).fill(slug);
     await owner.getByRole('button', { name: 'Criar empresa' }).click();
     await owner.getByRole('link', { name: 'Administração' }).click();
@@ -51,6 +52,7 @@ test('real registration, email verification, organization, invitation and publis
     await owner.getByLabel('Título', { exact: true }).fill('Rascunho privado'); await owner.getByLabel('Conteúdo', { exact: true }).fill('Não publicado.');
     await owner.getByRole('button', { name: 'Salvar rascunho' }).click();
     await register(member);
+    await member.getByRole('link', { name: 'Empresas' }).click();
     await member.getByLabel('Código de convite').fill(token); await member.getByRole('button', { name: 'Aceitar convite' }).click();
     await member.getByRole('link', { name: 'Conhecimento' }).click();
     await expect(member.getByText('Rascunho privado')).toHaveCount(0);

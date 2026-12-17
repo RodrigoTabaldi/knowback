@@ -7,7 +7,6 @@ import { KnowledgePanel } from './knowledge-panel';
 import { LearningPathsPanel } from './learning-paths-panel';
 import { MembersStructurePanel } from './members-structure-panel';
 import { AssistantPanel } from './assistant-panel';
-import { ContinuityThread } from './continuity-thread';
 import { PlatformPresentation } from './platform-presentation';
 
 export interface Organization {
@@ -66,14 +65,6 @@ export function initials(name: string): string {
       .map(w => w[0]?.toUpperCase() ?? '')
       .join('') || 'KB'
   );
-}
-
-function greeting() {
-  const hour = new Date().getHours();
-  if (hour < 5) return 'Boa noite';
-  if (hour < 12) return 'Bom dia';
-  if (hour < 18) return 'Boa tarde';
-  return 'Boa noite';
 }
 
 function InterviewDetails({
@@ -398,15 +389,9 @@ export function OrganizationsList({
   }
   if (organizations.length === 0 || !activeOrg) {
     return (
-      <>
-      <PlatformPresentation organization={null} />
-      <div className="kb-hero kb-hero-state">
-        <p className="kb-hero-greeting">{greeting()}.</p>
-        <h2 className="kb-hero-title">O que sua equipe sabe começa aqui.</h2>
-        <p className="kb-empty">Você ainda não participa de uma empresa. Crie uma empresa abaixo para começar.</p>
-        <ContinuityThread />
-      </div>
-      </>
+      <section id="visao-geral" className="workspace-home" aria-labelledby="workspace-title">
+        <PlatformPresentation organization={null} />
+      </section>
     );
   }
   return <Workspace key={activeOrg.id} organization={activeOrg} userId={userId} onCompose={onCompose} section={section} />;

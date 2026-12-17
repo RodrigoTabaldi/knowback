@@ -28,9 +28,6 @@ export class IdentityController {
   }
   private get cookieName(): string { return this.runtime.config.secureCookie ? '__Host-kb_session' : 'kb_session'; }
   private cookieOptions(): object { return { path: '/', httpOnly: true, secure: this.runtime.config.secureCookie, sameSite: 'strict' }; }
-  private async limit(scope: string, id: string, maximum: number): Promise<void> {
-    if (!await this.runtime.limiter.allow(scope, id, maximum, 900)) throw new HttpException('Too many requests', 429);
-  }
   private async current(request: RequestContext): Promise<{ userId: string }> {
     const session = await this.runtime.sessions.authenticate(request.cookies[this.cookieName] ?? '');
     if (!session) throw new HttpException('Unauthorized', 401);
@@ -42,8 +39,6 @@ export class IdentityController {
     this.origin(request);
     const body = objectBody(raw);
     const email = textField(body, 'email', 254);
-    await this.limit('register-ip', request.ip, 20);
-    await this.limit('register-email', email.trim().toLowerCase(), 5);
     try {
       await this.runtime.registration.register({ fullName: textField(body, 'fullName', 200), email,
         password: textField(body, 'password', 512), confirmPassword: textField(body, 'confirmPassword', 512),
@@ -60,8 +55,6 @@ export class IdentityController {
     this.origin(request);
     const body = objectBody(raw), email = textField(body, 'email', 254).trim().toLowerCase();
     const password = textField(body, 'password', 512);
-    await this.limit('login-ip', request.ip, 30);
-    await this.limit('login-email', email, 10);
     const session = await this.runtime.sessions.login(email, password);
     if (!session) throw new HttpException('Invalid credentials', 401);
     reply.header('Cache-Control', 'no-store').setCookie(this.cookieName, session.token, { ...this.cookieOptions(), expires: session.expiresAt });
@@ -70,7 +63,7 @@ export class IdentityController {
 
   @Post('verify-email') @HttpCode(200)
   async verify(@Req() request: RequestContext, @Body() raw: unknown): Promise<{ verified: boolean }> {
-    this.origin(request); await this.limit('verify-ip', request.ip, 30);
+    this.origin(request);
     return { verified: await this.runtime.verification.verify(textField(objectBody(raw), 'token', 43)) };
   }
 
@@ -100,8 +93,6 @@ export class IdentityController {
     this.origin(request);
     const body = objectBody(raw);
     const email = textField(body, 'email', 254).trim().toLowerCase();
-    await this.limit('reset-request-ip', request.ip, 20);
-    await this.limit('reset-request-email', email, 5);
     await this.runtime.passwordReset.requestReset(email);
     return { message: 'If eligible, password reset instructions will be sent.' };
   }
@@ -109,7 +100,6 @@ export class IdentityController {
   @Post('password-reset/confirm') @HttpCode(200)
   async confirmPasswordReset(@Req() request: RequestContext, @Body() raw: unknown): Promise<{ reset: boolean }> {
     this.origin(request);
-    await this.limit('reset-confirm-ip', request.ip, 20);
     const body = objectBody(raw);
     try {
       const reset = await this.runtime.passwordReset.confirmReset(

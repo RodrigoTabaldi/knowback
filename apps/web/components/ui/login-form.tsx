@@ -376,7 +376,7 @@ export function LoginForm() {
             />
             <label
               htmlFor="floating_email"
-              className="absolute text-sm text-[#bcb8ca] duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:left-0 peer-focus:text-[#c8b3ff] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6"
+              className="absolute text-sm text-[#bcb8ca] duration-300 transform -translate-y-7 scale-75 top-3 z-10 pointer-events-none origin-[0] peer-focus:left-0 peer-focus:text-[#c8b3ff] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-7"
             >
               <User className="inline-block mr-2 -mt-1 text-[#b69aff]" size={15} />
               E-mail
@@ -396,7 +396,7 @@ export function LoginForm() {
             />
             <label
               htmlFor="floating_password"
-              className="absolute text-sm text-[#bcb8ca] duration-300 transform -translate-y-6 scale-75 top-3 z-10 pointer-events-none origin-[0] peer-focus:left-0 peer-focus:text-[#c8b3ff] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6"
+              className="absolute text-sm text-[#bcb8ca] duration-300 transform -translate-y-7 scale-75 top-3 z-10 pointer-events-none origin-[0] peer-focus:left-0 peer-focus:text-[#c8b3ff] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-7"
             >
               <Lock className="inline-block mr-2 -mt-1 text-[#b69aff]" size={15} />
               Senha
@@ -457,7 +457,7 @@ export function LoginForm() {
             />
             <label
               htmlFor="register_fullName"
-              className="absolute text-sm text-[#bcb8ca] duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:left-0 peer-focus:text-[#c8b3ff] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6"
+              className="absolute text-sm text-[#bcb8ca] duration-300 transform -translate-y-7 scale-75 top-3 z-10 pointer-events-none origin-[0] peer-focus:left-0 peer-focus:text-[#c8b3ff] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-7"
             >
               <User className="inline-block mr-2 -mt-1 text-[#b69aff]" size={15} />
               Nome completo
@@ -478,7 +478,7 @@ export function LoginForm() {
             />
             <label
               htmlFor="register_email"
-              className="absolute text-sm text-[#bcb8ca] duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:left-0 peer-focus:text-[#c8b3ff] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6"
+              className="absolute text-sm text-[#bcb8ca] duration-300 transform -translate-y-7 scale-75 top-3 z-10 pointer-events-none origin-[0] peer-focus:left-0 peer-focus:text-[#c8b3ff] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-7"
             >
               E-mail
             </label>
@@ -498,7 +498,7 @@ export function LoginForm() {
             />
             <label
               htmlFor="register_password"
-              className="absolute text-sm text-[#bcb8ca] duration-300 transform -translate-y-6 scale-75 top-3 z-10 pointer-events-none origin-[0] peer-focus:left-0 peer-focus:text-[#c8b3ff] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6"
+              className="absolute text-sm text-[#bcb8ca] duration-300 transform -translate-y-7 scale-75 top-3 z-10 pointer-events-none origin-[0] peer-focus:left-0 peer-focus:text-[#c8b3ff] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-7"
             >
               <Lock className="inline-block mr-2 -mt-1 text-[#b69aff]" size={15} />
               Senha (mín. 12 caracteres)
@@ -527,7 +527,7 @@ export function LoginForm() {
             />
             <label
               htmlFor="register_confirmPassword"
-              className="absolute text-sm text-[#bcb8ca] duration-300 transform -translate-y-6 scale-75 top-3 z-10 pointer-events-none origin-[0] peer-focus:left-0 peer-focus:text-[#c8b3ff] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6"
+              className="absolute text-sm text-[#bcb8ca] duration-300 transform -translate-y-7 scale-75 top-3 z-10 pointer-events-none origin-[0] peer-focus:left-0 peer-focus:text-[#c8b3ff] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-7"
             >
               Confirmar senha
             </label>

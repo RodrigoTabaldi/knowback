@@ -27,7 +27,7 @@ test('login displays errors and redirects to the workspace after the API respond
   succeed = true;
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page).toHaveURL(/\/area$/);
-  await expect(page.getByRole('heading', { name: 'O que sua equipe sabe começa aqui.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /O conhecimento fica/ })).toBeVisible();
   await page.locator('summary[aria-label="Conta"]').click();
   await page.getByRole('button', { name: 'Sair da conta' }).click();
   await expect(page.getByRole('link', { name: 'Entrar na conta' })).toBeVisible();

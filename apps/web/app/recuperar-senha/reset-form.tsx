@@ -133,7 +133,7 @@ export function PasswordResetForm() {
             />
             <label
               htmlFor="reset_email"
-              className="absolute text-sm text-[#bcb8ca] duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:left-0 peer-focus:text-[#c8b3ff] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6"
+              className="absolute text-sm text-[#bcb8ca] duration-300 transform -translate-y-7 scale-75 top-3 z-10 pointer-events-none origin-[0] peer-focus:left-0 peer-focus:text-[#c8b3ff] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-7"
             >
               <Mail className="inline-block mr-2 -mt-1 text-[#b69aff]" size={15} />
               E-mail da conta
@@ -180,7 +180,7 @@ export function PasswordResetForm() {
             />
             <label
               htmlFor="reset_password"
-              className="absolute text-sm text-[#bcb8ca] duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:left-0 peer-focus:text-[#c8b3ff] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6"
+              className="absolute text-sm text-[#bcb8ca] duration-300 transform -translate-y-7 scale-75 top-3 z-10 pointer-events-none origin-[0] peer-focus:left-0 peer-focus:text-[#c8b3ff] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-7"
             >
               <Lock className="inline-block mr-2 -mt-1 text-[#b69aff]" size={15} />
               Nova senha (mín. 12 caracteres)
@@ -201,7 +201,7 @@ export function PasswordResetForm() {
             />
             <label
               htmlFor="reset_confirmPassword"
-              className="absolute text-sm text-[#bcb8ca] duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:left-0 peer-focus:text-[#c8b3ff] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6"
+              className="absolute text-sm text-[#bcb8ca] duration-300 transform -translate-y-7 scale-75 top-3 z-10 pointer-events-none origin-[0] peer-focus:left-0 peer-focus:text-[#c8b3ff] peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-7"
             >
               Confirmar nova senha
             </label>
