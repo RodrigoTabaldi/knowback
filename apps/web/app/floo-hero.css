@@ -336,3 +336,7 @@ html:has(.floo-home) { scroll-padding-top: 0; }
   border-block: 1px solid rgba(167, 139, 250, 0.16);
   backdrop-filter: blur(5px);
 }
+
+/* A landing page é sempre escura: mantém a logo clara mesmo quando o usuário ativou o tema claro na área logada. */
+html[data-theme='light'] .floo-home .brand-logo-dark { display: block !important; }
+html[data-theme='light'] .floo-home .brand-logo-light { display: none !important; }

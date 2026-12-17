@@ -2137,8 +2137,8 @@ html[data-theme='light'] .workspace-header { background:rgba(250,250,250,.96); }
 .workspace-back-landing:hover { background:var(--kb-surface-hover); color:var(--kb-text); border-color:var(--kb-border-strong); }
 @media(max-width:1580px) { .workspace-header-main { padding-left:60px; } }
 @media(max-width:560px) { .workspace-back-landing { left:10px; width:32px; height:32px; } .workspace-header-main { padding-left:50px; } }
-.workspace-brand .brand-logo,.workspace-brand .brand-logo img { height:34px; }
-.workspace-brand .brand-logo .brand-logo-light { height:28px; width:auto; }
+.workspace-brand .brand-logo,.workspace-brand .brand-logo img { height:36px; width:auto; }
+.workspace-brand .brand-logo .brand-logo-light { height:36px; width:auto; }
 .workspace-org { padding-left:12px; }
 .workspace-org select { max-width:130px; padding:8px 26px 8px 10px; border:1px solid var(--kb-border); border-radius:8px; background-color:var(--kb-surface); font-size:12px; }
 .workspace-nav { gap:2px; scrollbar-width:none; }
@@ -2179,9 +2179,9 @@ html[data-theme='light'] .workspace-header { background:rgba(250,250,250,.96); }
 .workspace-content { position:relative; z-index:1; }
 .workspace-home-motion { position:fixed; inset:0; z-index:0; opacity:.26; pointer-events:none; overflow:hidden; background:#08080d; }
 .workspace-home-motion video { display:block; width:100%; height:100%; object-fit:cover; }
-html[data-theme='light'] .workspace-home-motion { opacity:.22; }
+html[data-theme='light'] .workspace-home-motion { opacity:.28; background:transparent; mix-blend-mode:multiply; filter:invert(1) hue-rotate(180deg); }
 .workspace-redesign:not([data-section='inicio']) .workspace-home-motion { opacity:.055; }
-html[data-theme='light'] .workspace-redesign:not([data-section='inicio']) .workspace-home-motion { opacity:.16; }
+html[data-theme='light'] .workspace-redesign:not([data-section='inicio']) .workspace-home-motion { opacity:.18; background:transparent; mix-blend-mode:multiply; filter:invert(1) hue-rotate(180deg); }
 /* Alinha o início ao mesmo contêiner da barra superior. */
 .workspace-content:has(.workspace-home:not([hidden])) { width:100%; max-width:1460px; padding-left:32px; padding-right:32px; }
 @media(max-width:560px) { .workspace-content:has(.workspace-home:not([hidden])) { padding-left:16px; padding-right:16px; } }

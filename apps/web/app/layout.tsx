@@ -16,7 +16,7 @@ import { ThemeRestore } from './theme-toggle';
 export const metadata: Metadata = {
   title: 'KnowBack',
   description: 'Uma nova forma de preservar o conhecimento empresarial.',
-  icons: { icon: { url: '/brand/symbol-dark.png', type: 'image/png' } },
+  icons: { icon: { url: '/brand/symbol-dark.png?v=5', type: 'image/png' } },
 };
 
 export default function Layout({ children }: { children: ReactNode }) {
