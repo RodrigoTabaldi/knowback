@@ -329,3 +329,10 @@ html:has(.floo-home) { scroll-padding-top: 0; }
 .floo-home .floo-composer-box { animation: floo-rise .7s 1.38s ease-out both !important; }
 .floo-home .kb-crowd { animation: floo-crowd-enter .9s 1.55s ease-out both !important; }
 @keyframes floo-crowd-enter { from { opacity: 0; } to { opacity: 1; } }
+
+/* Fundo diferenciado e mais escuro apenas na seção "Como funciona", deixando a animação aparecer em baixa opacidade. */
+.kb-workflow {
+  background: radial-gradient(circle at 50% 0%, rgba(16, 11, 28, 0.72), rgba(4, 3, 8, 0.84) 72%);
+  border-block: 1px solid rgba(167, 139, 250, 0.16);
+  backdrop-filter: blur(5px);
+}

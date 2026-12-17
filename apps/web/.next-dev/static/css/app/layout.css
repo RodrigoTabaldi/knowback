@@ -3574,9 +3574,9 @@ html[data-theme='light'] .workspace-header { background:rgba(250,250,250,.96); }
 /* Fundo da Home usa o mesmo efeito da autenticação, com menor intensidade. */
 .workspace-redesign { isolation:isolate; }
 .workspace-content { position:relative; z-index:1; }
-.workspace-home-motion { position:fixed; inset:0; z-index:0; opacity:.4; pointer-events:none; overflow:hidden; background:#08080d; }
+.workspace-home-motion { position:fixed; inset:0; z-index:0; opacity:.26; pointer-events:none; overflow:hidden; background:#08080d; }
 .workspace-home-motion video { display:block; width:100%; height:100%; object-fit:cover; }
-html[data-theme='light'] .workspace-home-motion { opacity:.1; }
+html[data-theme='light'] .workspace-home-motion { opacity:.08; }
 .workspace-redesign:not([data-section='inicio']) .workspace-home-motion { opacity:.055; }
 html[data-theme='light'] .workspace-redesign:not([data-section='inicio']) .workspace-home-motion { opacity:.055; }
 /* Alinha o início ao mesmo contêiner da barra superior. */
@@ -5043,6 +5043,13 @@ html:has(.floo-home) { scroll-padding-top: 0; }
 .floo-home .floo-composer-box { animation: floo-rise .7s 1.38s ease-out both !important; }
 .floo-home .kb-crowd { animation: floo-crowd-enter .9s 1.55s ease-out both !important; }
 @keyframes floo-crowd-enter { from { opacity: 0; } to { opacity: 1; } }
+
+/* Fundo diferenciado e mais escuro apenas na seção "Como funciona", deixando a animação aparecer em baixa opacidade. */
+.kb-workflow {
+  background: radial-gradient(circle at 50% 0%, rgba(16, 11, 28, 0.72), rgba(4, 3, 8, 0.84) 72%);
+  border-block: 1px solid rgba(167, 139, 250, 0.16);
+  backdrop-filter: blur(5px);
+}
 
 /*!****************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** css ../../node_modules/.pnpm/next@15.5.29_@playwright+te_159795eeef0334b96d1907db2cb28f40/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[14].oneOf[10].use[2]!../../node_modules/.pnpm/next@15.5.29_@playwright+te_159795eeef0334b96d1907db2cb28f40/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[14].oneOf[10].use[3]!./app/typography.css ***!
