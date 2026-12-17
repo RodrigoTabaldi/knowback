@@ -3578,7 +3578,7 @@ html[data-theme='light'] .workspace-header { background:rgba(250,250,250,.96); }
 .workspace-home-motion video { display:block; width:100%; height:100%; object-fit:cover; }
 html[data-theme='light'] .workspace-home-motion { opacity:.1; }
 .workspace-redesign:not([data-section='inicio']) .workspace-home-motion { opacity:.055; }
-html[data-theme='light'] .workspace-redesign:not([data-section='inicio']) .workspace-home-motion { opacity:.02; }
+html[data-theme='light'] .workspace-redesign:not([data-section='inicio']) .workspace-home-motion { opacity:.055; }
 /* Alinha o início ao mesmo contêiner da barra superior. */
 .workspace-content:has(.workspace-home:not([hidden])) { width:100%; max-width:1460px; padding-left:32px; padding-right:32px; }
 @media(max-width:560px) { .workspace-content:has(.workspace-home:not([hidden])) { padding-left:16px; padding-right:16px; } }
