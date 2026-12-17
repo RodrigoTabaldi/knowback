@@ -219,7 +219,7 @@ html[data-theme='light'] .platform-presentation { --presentation-border:rgba(71,
 /* Animação vertical integrada à apresentação, com bordas suaves. */
 .platform-guide .platform-hero-art { width:100%; max-width:250px; aspect-ratio:auto; }
 .platform-hero-video { display:block; width:auto; max-width:100%; height:min(32vh, 275px); object-fit:contain; mix-blend-mode:screen; -webkit-mask-image:radial-gradient(ellipse 76% 75% at center, #000 48%, transparent 100%); mask-image:radial-gradient(ellipse 76% 75% at center, #000 48%, transparent 100%); }
-html[data-theme='light'] .platform-hero-video { mix-blend-mode:multiply; }
+html[data-theme='light'] .platform-hero-video { mix-blend-mode:normal; -webkit-mask-image:none; mask-image:none; filter:brightness(.92) contrast(1.04); }
 @media(max-width:700px) { .platform-guide .platform-hero-art { display:grid; width:100%; max-width:160px; margin:0 auto; }.platform-hero-video { height:190px; } }
 @media (min-width:901px) {
   .platform-first-screen { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); grid-template-rows:auto auto; column-gap:clamp(35px,6vw,85px); align-content:center; }
