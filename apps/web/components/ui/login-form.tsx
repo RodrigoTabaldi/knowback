@@ -142,36 +142,53 @@ export function SmokeyBackground({
     const iMouseLocation = gl.getUniformLocation(program, "iMouse");
     const uColorLocation = gl.getUniformLocation(program, "u_color");
 
-    const startTime = Date.now();
+    const startTime = performance.now();
     const [r, g, b] = hexToRgb(color);
     gl.uniform3f(uColorLocation, r, g, b);
 
-    let animationFrameId = 0;
-    const render = () => {
-      const width = Math.max(1, Math.floor(canvas.clientWidth * 0.5));
-      const height = Math.max(1, Math.floor(canvas.clientHeight * 0.5));
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
+    let width = 1;
+    let height = 1;
+    let rect = canvas.getBoundingClientRect();
+    const syncSize = () => {
+      rect = canvas.getBoundingClientRect();
+      const nextWidth = Math.max(1, Math.floor(rect.width * 0.4));
+      const nextHeight = Math.max(1, Math.floor(rect.height * 0.4));
+      if (canvas.width !== nextWidth || canvas.height !== nextHeight) {
+        canvas.width = nextWidth;
+        canvas.height = nextHeight;
+        width = nextWidth;
+        height = nextHeight;
         gl.viewport(0, 0, width, height);
       }
+    };
+    syncSize();
+    const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncSize) : null;
+    resizeObserver?.observe(canvas);
+    window.addEventListener("resize", syncSize, { passive: true });
 
-      const currentTime = (Date.now() - startTime) / 1000;
-
-      gl.uniform2f(iResolutionLocation, width, height);
-      gl.uniform1f(iTimeLocation, currentTime);
-      gl.uniform2f(
-        iMouseLocation,
-        isHoveringRef.current ? mousePositionRef.current.x * 0.5 : width / 2,
-        isHoveringRef.current ? height - mousePositionRef.current.y * 0.5 : height / 2
-      );
-
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    let animationFrameId = 0;
+    let lastDraw = 0;
+    const render = (now: number) => {
+      if (document.hidden) {
+        animationFrameId = 0;
+        return;
+      }
+      if (now - lastDraw >= 33) {
+        lastDraw = now;
+        const currentTime = (now - startTime) / 1000;
+        gl.uniform2f(iResolutionLocation, width, height);
+        gl.uniform1f(iTimeLocation, currentTime);
+        gl.uniform2f(
+          iMouseLocation,
+          isHoveringRef.current ? mousePositionRef.current.x * 0.4 : width / 2,
+          isHoveringRef.current ? height - mousePositionRef.current.y * 0.4 : height / 2
+        );
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
       animationFrameId = requestAnimationFrame(render);
     };
 
     const handleMouseMove = (event: MouseEvent) => {
-      const rect = canvas.getBoundingClientRect();
       mousePositionRef.current = { x: event.clientX - rect.left, y: event.clientY - rect.top };
     };
     const handleMouseEnter = () => {
@@ -180,18 +197,31 @@ export function SmokeyBackground({
     const handleMouseLeave = () => {
       isHoveringRef.current = false;
     };
+    const handleVisibility = () => {
+      if (!document.hidden && !animationFrameId) {
+        animationFrameId = requestAnimationFrame(render);
+      }
+    };
 
-    canvas.addEventListener("mousemove", handleMouseMove);
-    canvas.addEventListener("mouseenter", handleMouseEnter);
-    canvas.addEventListener("mouseleave", handleMouseLeave);
+    canvas.addEventListener("mousemove", handleMouseMove, { passive: true });
+    canvas.addEventListener("mouseenter", handleMouseEnter, { passive: true });
+    canvas.addEventListener("mouseleave", handleMouseLeave, { passive: true });
+    document.addEventListener("visibilitychange", handleVisibility);
 
-    render();
+    animationFrameId = requestAnimationFrame(render);
 
     return () => {
       cancelAnimationFrame(animationFrameId);
+      resizeObserver?.disconnect();
+      window.removeEventListener("resize", syncSize);
       canvas.removeEventListener("mousemove", handleMouseMove);
       canvas.removeEventListener("mouseenter", handleMouseEnter);
       canvas.removeEventListener("mouseleave", handleMouseLeave);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      gl.deleteBuffer(positionBuffer);
+      gl.deleteProgram(program);
+      gl.deleteShader(vertexShader);
+      gl.deleteShader(fragmentShader);
     };
   }, [color]);
 

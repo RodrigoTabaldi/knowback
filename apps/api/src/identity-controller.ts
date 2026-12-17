@@ -26,6 +26,10 @@ export class IdentityController {
   private origin(request: RequestContext): void {
     if (!isAllowedOrigin(request.headers.origin, this.runtime.config.webOrigin)) throw new HttpException('Forbidden', 403);
   }
+  private async enforceRateLimit(request: RequestContext, scope: string, limit: number, windowSeconds: number): Promise<void> {
+    const allowed = await this.runtime.limiter.allow(scope, request.ip || 'unknown', limit, windowSeconds);
+    if (!allowed) throw new HttpException('Too many requests', 429);
+  }
   private get cookieName(): string { return this.runtime.config.secureCookie ? '__Host-kb_session' : 'kb_session'; }
   private cookieOptions(): object { return { path: '/', httpOnly: true, secure: this.runtime.config.secureCookie, sameSite: 'strict' }; }
   private async current(request: RequestContext): Promise<{ userId: string }> {
@@ -37,6 +41,7 @@ export class IdentityController {
   @Post('register') @HttpCode(202)
   async register(@Req() request: RequestContext, @Body() raw: unknown): Promise<{ message: string }> {
     this.origin(request);
+    await this.enforceRateLimit(request, 'identity:register', 20, 60);
     const body = objectBody(raw);
     const email = textField(body, 'email', 254);
     try {
@@ -53,6 +58,7 @@ export class IdentityController {
   @Post('login') @HttpCode(200)
   async login(@Req() request: RequestContext, @Res({ passthrough: true }) reply: ReplyContext, @Body() raw: unknown): Promise<{ authenticated: boolean }> {
     this.origin(request);
+    await this.enforceRateLimit(request, 'identity:login', 20, 60);
     const body = objectBody(raw), email = textField(body, 'email', 254).trim().toLowerCase();
     const password = textField(body, 'password', 512);
     const session = await this.runtime.sessions.login(email, password);
@@ -64,6 +70,7 @@ export class IdentityController {
   @Post('verify-email') @HttpCode(200)
   async verify(@Req() request: RequestContext, @Body() raw: unknown): Promise<{ verified: boolean }> {
     this.origin(request);
+    await this.enforceRateLimit(request, 'identity:verify-email', 20, 60);
     return { verified: await this.runtime.verification.verify(textField(objectBody(raw), 'token', 43)) };
   }
 
@@ -91,6 +98,7 @@ export class IdentityController {
   @Post('password-reset/request') @HttpCode(202)
   async requestPasswordReset(@Req() request: RequestContext, @Body() raw: unknown): Promise<{ message: string }> {
     this.origin(request);
+    await this.enforceRateLimit(request, 'identity:password-reset-request', 10, 60);
     const body = objectBody(raw);
     const email = textField(body, 'email', 254).trim().toLowerCase();
     await this.runtime.passwordReset.requestReset(email);
@@ -100,6 +108,7 @@ export class IdentityController {
   @Post('password-reset/confirm') @HttpCode(200)
   async confirmPasswordReset(@Req() request: RequestContext, @Body() raw: unknown): Promise<{ reset: boolean }> {
     this.origin(request);
+    await this.enforceRateLimit(request, 'identity:password-reset-confirm', 10, 60);
     const body = objectBody(raw);
     try {
       const reset = await this.runtime.passwordReset.confirmReset(

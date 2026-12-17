@@ -10,6 +10,6 @@ import { PostgresKnowledge } from './knowledge/infrastructure/postgres-knowledge
 @Module({})
 export class FeatureModule {
   static register(runtime: IdentityRuntime): DynamicModule {
-    return { module: FeatureModule, controllers: [IdentityController, LearningContinuityController, OrganizationsController, KnowledgeController], providers: [{ provide: IdentityRuntime, useValue: runtime }, { provide: KNOWLEDGE_REPOSITORY, useFactory: (identity: IdentityRuntime) => new PostgresKnowledge(identity.orm), inject: [IdentityRuntime] }] };
+    return { module: FeatureModule, controllers: [IdentityController, LearningContinuityController, OrganizationsController, KnowledgeController], providers: [{ provide: IdentityRuntime, useValue: runtime }, { provide: KNOWLEDGE_REPOSITORY, useFactory: (identity: IdentityRuntime) => new PostgresKnowledge(identity.orm, identity.readOrm ?? identity.orm), inject: [IdentityRuntime] }] };
   }
 }

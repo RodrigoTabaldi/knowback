@@ -1,7 +1,18 @@
-# Local demonstration only. Separate database and network from the standard Compose stack.
+# Local scale demonstration: Nginx LB (least_conn) + 3 API replicas + PgBouncer (transaction pooling) + PostgreSQL Primary + Streaming Read Replica.
+# Separate database and network from the standard dev Compose stack. Not for production as-is.
 services:
   postgres:
     image: pgvector/pgvector:pg17
+    command:
+      - postgres
+      - -c
+      - wal_level=replica
+      - -c
+      - max_wal_senders=4
+      - -c
+      - max_replication_slots=4
+      - -c
+      - hot_standby=on
     environment:
       POSTGRES_DB: knowback_scale
       POSTGRES_USER: knowback_scale
@@ -14,35 +25,115 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  postgres-replica:
+    image: pgvector/pgvector:pg17
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: local_scale_only
+      PGDATA: /var/lib/postgresql/data
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        set -euo pipefail
+        if [ ! -s "$$PGDATA/PG_VERSION" ]; then
+          rm -rf "$$PGDATA"/*
+          pg_basebackup -h postgres -U knowback_scale -D "$$PGDATA" -Fp -Xs -R
+          chown -R postgres:postgres "$$PGDATA"
+          chmod 700 "$$PGDATA"
+        fi
+        exec docker-entrypoint.sh postgres -c hot_standby=on
+    volumes:
+      - scale_pgdata_replica:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U knowback_scale -d knowback_scale"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.23.1-p3
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://knowback_scale:local_scale_only@postgres:5432/knowback_scale
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: 500
+      DEFAULT_POOL_SIZE: 25
+      SERVER_RESET_QUERY: DISCARD ALL
+      AUTH_TYPE: scram-sha-256
+
+  pgbouncer-read:
+    image: edoburu/pgbouncer:v1.23.1-p3
+    depends_on:
+      postgres-replica:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://knowback_scale:local_scale_only@postgres-replica:5432/knowback_scale
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: 500
+      DEFAULT_POOL_SIZE: 25
+      SERVER_RESET_QUERY: DISCARD ALL
+      AUTH_TYPE: scram-sha-256
+
   api-a: &api
     build:
       context: ../..
       dockerfile: infrastructure/docker/api.Dockerfile
     environment:
-      DATABASE_URL: postgresql://knowback_scale:local_scale_only@postgres:5432/knowback_scale
+      DATABASE_URL: postgresql://knowback_scale:local_scale_only@pgbouncer:5432/knowback_scale
+      DATABASE_READ_URL: postgresql://knowback_scale:local_scale_only@pgbouncer-read:5432/knowback_scale
       IDENTITY_ENABLED: ${IDENTITY_ENABLED:-false}
       WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
-      TRUST_PROXY: "true"
+      TRUST_PROXY: "1"
       DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-10}
+      DATABASE_READ_POOL_MAX: ${DATABASE_READ_POOL_MAX:-15}
       IDENTITY_DELIVERY_KEY_BASE64: ${IDENTITY_DELIVERY_KEY_BASE64:-}
       IDENTITY_RATE_LIMIT_KEY_BASE64: ${IDENTITY_RATE_LIMIT_KEY_BASE64:-}
     depends_on:
-      postgres:
-        condition: service_healthy
+      pgbouncer:
+        condition: service_started
+      pgbouncer-read:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    stop_grace_period: 15s
     init: true
+
   api-b:
     <<: *api
+
+  api-c:
+    <<: *api
+
   nginx:
     image: nginx:1.27-alpine
     ports: ["127.0.0.1:8080:8080"]
     volumes:
       - ./nginx-local.conf:/etc/nginx/nginx.conf:ro
-    depends_on: [api-a, api-b]
+    depends_on:
+      api-a:
+        condition: service_healthy
+      api-b:
+        condition: service_healthy
+      api-c:
+        condition: service_healthy
+
   elasticmq:
     profiles: [messaging]
     image: softwaremill/elasticmq-native:1.6.12
     ports: ["127.0.0.1:19324:9324"]
     volumes:
       - ./elasticmq-local.conf:/opt/elasticmq.conf:ro
+
 volumes:
   scale_pgdata:
+  scale_pgdata_replica:

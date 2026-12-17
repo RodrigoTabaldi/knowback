@@ -4,4 +4,6 @@ export function applyApiSecurityHeaders(reply: { header(name: string, value: str
   reply.header('X-Frame-Options', 'DENY');
   reply.header('Referrer-Policy', 'no-referrer');
   reply.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  reply.header('Cache-Control', 'no-store');
+  reply.header('Vary', 'Cookie, Origin');
 }

@@ -12,16 +12,19 @@ import { PostgresPasswordResetRepository } from './identity/infrastructure/postg
 
 export interface IdentityConfig {
   readonly databaseUrl: string;
+  readonly databaseReadUrl?: string;
   readonly webOrigin: string;
   readonly deliveryKey: Buffer;
   readonly rateLimitKey: Buffer;
   readonly secureCookie: boolean;
   readonly poolMax: number;
+  readonly readPoolMax?: number;
 }
 
 export class IdentityRuntime {
   private constructor(
     readonly orm: MikroORM,
+    readonly readOrm: MikroORM,
     readonly config: IdentityConfig,
     readonly registration: RegistrationService,
     readonly sessions: SessionService,
@@ -29,6 +32,13 @@ export class IdentityRuntime {
     readonly limiter: PostgresRateLimiter,
     readonly passwordReset: PasswordResetService,
   ) {}
+
+  async close(): Promise<void> {
+    if (this.readOrm !== this.orm) {
+      await this.readOrm.close();
+    }
+    await this.orm.close();
+  }
 
   static async create(config: IdentityConfig): Promise<IdentityRuntime> {
     const origin = new URL(config.webOrigin);
@@ -48,15 +58,34 @@ export class IdentityRuntime {
       },
     });
     await orm.connect();
+    let readOrm: MikroORM = orm;
     try {
+      if (config.databaseReadUrl) {
+        readOrm = new MikroORM({
+          clientUrl: config.databaseReadUrl,
+          entities: [],
+          discovery: { warnWhenNoEntities: false },
+          pool: { min: 0, max: config.readPoolMax ?? config.poolMax, idleTimeoutMillis: 30000 },
+          driverOptions: {
+            connectionTimeoutMillis: 5000,
+            statement_timeout: 15000,
+            idle_in_transaction_session_timeout: 10000,
+          },
+        });
+        await readOrm.connect();
+      }
       const repository = new PostgresIdentityRepository(orm);
       const dummyHash = await hashPassword(randomDummyPassword());
-      return new IdentityRuntime(orm, config,
+      return new IdentityRuntime(orm, readOrm, config,
         new RegistrationService(new PostgresRegistrationRepository(orm, cipher)),
         new SessionService(repository, dummyHash, 7 * 24 * 60 * 60 * 1000),
         new EmailVerificationService(repository), new PostgresRateLimiter(orm, config.rateLimitKey),
         new PasswordResetService(new PostgresPasswordResetRepository(orm, cipher)));
-    } catch (error) { await orm.close(); throw error; }
+    } catch (error) {
+      if (readOrm !== orm) await readOrm.close().catch(() => undefined);
+      await orm.close();
+      throw error;
+    }
   }
 }
 

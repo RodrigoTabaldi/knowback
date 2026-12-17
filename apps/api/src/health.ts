@@ -16,6 +16,7 @@ export class RequestMetrics {
   constructor(
     private readonly maxSamples = 512,
     private readonly poolStats: (() => PoolSnapshot | null) | null = null,
+    private readonly readPoolStats: (() => PoolSnapshot | null) | null = null,
   ) {}
 
   record(durationMs: number, statusCode: number): void {
@@ -38,6 +39,7 @@ export class RequestMetrics {
       p95Ms: pct(0.95),
       p99Ms: pct(0.99),
       ...(this.poolStats ? { dbPool: this.poolStats() } : {}),
+      ...(this.readPoolStats ? { dbReadPool: this.readPoolStats() } : {}),
     };
   }
 }

@@ -7,12 +7,14 @@ COPY apps/web/package.json apps/web/package.json
 RUN pnpm install --frozen-lockfile
 COPY apps/api/tsconfig.json apps/api/tsconfig.json
 COPY apps/api/src apps/api/src
-RUN pnpm --filter @knowback/api build
+RUN pnpm --filter @knowback/api build && pnpm --filter @knowback/api --prod --legacy deploy /prod/api
 
 FROM node:22-bookworm-slim
 ENV NODE_ENV=production
-WORKDIR /workspace
-COPY --from=build --chown=node:node /workspace /workspace
+WORKDIR /app
+COPY --from=build --chown=node:node /prod/api/package.json ./package.json
+COPY --from=build --chown=node:node /prod/api/node_modules ./node_modules
+COPY --from=build --chown=node:node /workspace/apps/api/dist ./dist
 USER node
 EXPOSE 3001
-CMD ["node", "apps/api/dist/main.js"]
+CMD ["node", "dist/main.js"]

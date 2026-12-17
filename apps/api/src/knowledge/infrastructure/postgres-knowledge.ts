@@ -10,21 +10,36 @@ const reviewers = ['owner', 'admin', 'reviewer'];
 const validVisibilities = ['organization', 'department', 'job_title', 'private'] as const;
 
 export class PostgresKnowledge implements KnowledgeRepository {
-  constructor(private readonly orm: MikroORM) {}
+  constructor(private readonly orm: MikroORM, private readonly readOrm: MikroORM = orm) {}
 
-  private async authorized<T>(org: string, actor: string, mode: 'read' | 'write', operation: (tx: Transaction, role: string) => Promise<T>): Promise<T> {
+  private async authorized<T>(org: string, actor: string, mode: 'read' | 'write', operation: (tx: Transaction, role: string, conn: ReturnType<MikroORM['em']['getConnection']>) => Promise<T>): Promise<T> {
     if (!uuid.test(org) || !uuid.test(actor)) throw new Error('Invalid request');
-    const conn = this.orm.em.getConnection();
+    const primaryConn = this.orm.em.getConnection();
+    if (mode === 'read' && this.readOrm !== this.orm) {
+      // Always verify active membership and role on the primary so revocations take effect immediately.
+      const role = await withTenantTransaction(this.orm, org, async tx => {
+        const members = await primaryConn.execute<{ role: string }[]>(
+          "select role from organization_memberships where organization_id = ? and user_id = ? and status = 'active'",
+          [org, actor],
+          'all',
+          tx,
+        );
+        if (!members.length) throw new Error('Forbidden');
+        return members[0].role;
+      });
+      const readConn = this.readOrm.em.getConnection();
+      return withTenantTransaction(this.readOrm, org, tx => operation(tx, role, readConn));
+    }
     return withTenantTransaction(this.orm, org, async tx => {
       const lock = mode === 'write' ? ' for share' : '';
-      const members = await conn.execute<{ role: string }[]>(
+      const members = await primaryConn.execute<{ role: string }[]>(
         `select role from organization_memberships where organization_id = ? and user_id = ? and status = 'active'${lock}`,
         [org, actor],
         'all',
         tx,
       );
       if (!members.length) throw new Error('Forbidden');
-      return operation(tx, members[0].role);
+      return operation(tx, members[0].role, primaryConn);
     });
   }
 
@@ -116,7 +131,7 @@ export class PostgresKnowledge implements KnowledgeRepository {
       cursorTime = new Date(parts[0]).toISOString();
       cursorId = parts[1];
     }
-    return this.authorized(org, actor, 'read', async (tx, role) => {
+    return this.authorized(org, actor, 'read', async (tx, role, conn) => {
       const reviewer = reviewers.includes(role);
       const isAdmin = ['owner', 'admin'].includes(role);
       const params: unknown[] = [actor, reviewer, reviewer, actor, isAdmin, org];
@@ -170,7 +185,7 @@ export class PostgresKnowledge implements KnowledgeRepository {
 
       if (cursorTime !== null && cursorId !== null) {
         params.push(cursorTime, cursorId);
-        return this.orm.em.getConnection().execute(
+        return conn.execute(
           `${baseSelect} and (k.created_at, k.id) < (?::timestamptz, ?::uuid) order by k.created_at desc, k.id desc limit 50`,
           params,
           'all',
@@ -178,7 +193,7 @@ export class PostgresKnowledge implements KnowledgeRepository {
         );
       }
       params.push(page * 50);
-      return this.orm.em.getConnection().execute(
+      return conn.execute(
         `${baseSelect} order by k.created_at desc, k.id desc limit 50 offset ?`,
         params,
         'all',

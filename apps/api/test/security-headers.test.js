@@ -9,4 +9,6 @@ test('API responses declare conservative browser security headers', () => {
   assert.equal(headers['X-Frame-Options'], 'DENY');
   assert.equal(headers['Referrer-Policy'], 'no-referrer');
   assert.match(headers['Permissions-Policy'], /camera=\(\)/);
+  assert.equal(headers['Cache-Control'], 'no-store');
+  assert.equal(headers['Vary'], 'Cookie, Origin');
 });

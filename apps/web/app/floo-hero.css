@@ -11,7 +11,9 @@
 .floo-nav { color: #b7b5c2; font-size: 15px; }
 .floo-nav a:hover { color: white; }
 .floo-header-actions { gap: 12px; font-size: 14px; font-weight: 600; }
-.floo-header-login, .floo-header-cta { padding: 10px 16px; border-radius: 9px; }
+.floo-header-login, .floo-header-cta { padding: 10px 16px; border-radius: 9px; touch-action: manipulation; transition: transform 100ms ease, background-color 120ms ease, border-color 120ms ease, opacity 120ms ease; }
+.floo-header-login:hover, .floo-header-cta:hover { transform: translateY(-1px); }
+.floo-header-login:active, .floo-header-cta:active { transform: scale(0.97); }
 .floo-header-login { border: 1px solid #575162; color: #eee; }
 .floo-header-cta { background: white; color: #18151d; }
 .floo-menu { display: none; background: transparent; border: 0; color: white; cursor: pointer; }
@@ -24,10 +26,11 @@
 .floo-content h1 path { fill: none; stroke: #9970ff; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 520; animation: floo-underline-draw 1.5s both; }
 .floo-intro { max-width: 720px; margin: 32px auto 0; color: #b0adbb; font-size: 19px; line-height: 1.55; animation: floo-rise .8s .12s both; }
 .floo-actions { display: flex; justify-content: center; gap: 18px; margin-top: 30px; animation: floo-rise .8s .2s both; }
-.floo-actions a { min-height: 56px; display: inline-flex; justify-content: center; align-items: center; gap: 10px; padding: 0 30px; border-radius: 12px; font-size: 17px; font-weight: 700; transition: transform .2s, background .2s, box-shadow .2s; }
-.floo-actions a:hover { transform: translateY(-3px); }
+.floo-actions a { min-height: 56px; display: inline-flex; justify-content: center; align-items: center; gap: 10px; padding: 0 30px; border-radius: 12px; font-size: 17px; font-weight: 700; touch-action: manipulation; transition: transform 110ms cubic-bezier(.2, 0, 0, 1), background-color 120ms ease, border-color 120ms ease; }
+.floo-actions a:hover { transform: translateY(-2px); }
+.floo-actions a:active { transform: scale(0.97); }
 .floo-primary { position: relative; overflow: hidden; color: #fff; background: linear-gradient(#9467fb,#6c36e8); box-shadow: inset 0 1px #ffffff59,0 15px 36px -12px #8963fb; }
-.floo-primary::before { content:''; position:absolute; inset:0 auto 0 -60%; width:40%; transform: skewX(-20deg); background:linear-gradient(90deg,transparent,#ffffff55,transparent); animation:floo-button-sweep 4s infinite; }
+.floo-primary::before { content:''; position:absolute; inset:0; width:40%; transform: translateX(-160%) skewX(-20deg); background:linear-gradient(90deg,transparent,#ffffff45,transparent); animation:floo-button-sweep 4.5s ease-in-out infinite; will-change: transform; pointer-events: none; }
 .floo-secondary { color: #fff; border: 1px solid #ffffff38; background: #ffffff0a; }
 .floo-secondary:hover { background:#ffffff18; }
 .floo-composer { position: relative; max-width: 640px; margin: 34px auto 0; animation: floo-rise .8s .3s both; }
@@ -36,7 +39,9 @@
 .floo-composer-box { position:relative; display:flex; align-items:center; justify-content:space-between; gap:12px; text-align:left; background:#141218; border:1px solid #695189; border-radius:16px; padding:12px 12px 12px 18px; box-shadow:0 25px 60px -20px #000; color:#a8a5b0; font-size:17px; }
 .floo-composer-box strong { color:white; font-weight:500; }
 .floo-composer-box i { display:inline-block; width:2px; height:19px; background:#a184ff; margin-left:3px; vertical-align:-3px; animation:floo-caret-blink 1s step-end infinite; }
-.floo-composer-box a { display:flex; align-items:center; gap:8px; padding:12px 16px; background:white; color:#141218; border-radius:10px; font-size:14px; font-weight:700; }
+.floo-composer-box a { display:flex; align-items:center; gap:8px; padding:12px 16px; background:white; color:#141218; border-radius:10px; font-size:14px; font-weight:700; touch-action: manipulation; transition: transform 100ms ease, opacity 120ms ease; }
+.floo-composer-box a:hover { transform: translateY(-1px); }
+.floo-composer-box a:active { transform: scale(0.97); }
 .kb-crowd { position:absolute; bottom:0; left:0; right:0; height:40vh; min-height:300px; z-index:3; overflow:hidden; pointer-events:none; }
 .crowd-person { position:absolute; left:0; will-change:transform; }
 .crowd-person-inner { width:100%; height:100%; will-change:transform; backface-visibility:hidden; }
@@ -52,7 +57,7 @@
 .floo-principles small { display:block; margin-top:30px; }
 @keyframes floo-orb-spin { to { transform:rotate(360deg); } }
 @keyframes floo-underline-draw { from { stroke-dashoffset:520; } to { stroke-dashoffset:0; } }
-@keyframes floo-button-sweep { 0%,60% { left:-60%; } 100% { left:130%; } }
+@keyframes floo-button-sweep { 0%,65% { transform: translateX(-160%) skewX(-20deg); } 100% { transform: translateX(340%) skewX(-20deg); } }
 @keyframes floo-caret-blink { 50% { opacity:0; } }
 @keyframes floo-rise {
   0% { opacity: 0; transform: translateY(-38px); }
@@ -127,21 +132,20 @@
 .floo-home .floo-actions { animation: floo-rise 1.2s .16s cubic-bezier(.22, 1, .36, 1) both !important; }
 .floo-home .floo-composer { animation: floo-rise 1.2s .32s cubic-bezier(.22, 1, .36, 1) both !important; }
 
-@property --spinning-border-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
-@keyframes spinning-border-rotate { to { --spinning-border-angle: 360deg; } }
-.spinning-border, .spinning-border-button { position: relative; isolation: isolate; }
+.spinning-border, .spinning-border-button { position: relative; isolation: isolate; touch-action: manipulation; }
 .spinning-border::after, .spinning-border-button::after {
-  content: ''; position: absolute; inset: 0; z-index: 1; padding: 3px; border-radius: inherit;
-  background: conic-gradient(from var(--spinning-border-angle), #6d3de5 0%, #6d3de5 55%, #c9b5ff 78%, #fff 88%, #a475ff 100%);
+  content: ''; position: absolute; inset: 0; z-index: 1; padding: 2px; border-radius: inherit;
+  background: linear-gradient(135deg, #a475ff 0%, #6d3de5 45%, #e2d9ff 78%, #6d3de5 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; opacity: 1;
-  transition: opacity .3s ease; animation: spinning-border-rotate 2s linear infinite !important;
+  -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; opacity: 0.85;
+  transition: opacity 120ms ease;
 }
 .spinning-border:hover::after, .spinning-border:focus-visible::after,
 .spinning-border-button:hover::after, .spinning-border-button:focus-visible::after { opacity: 1; }
-.spinning-border:hover, .spinning-border-button:hover { box-shadow: 0 0 25px rgba(171, 130, 255, .22); }
-.spinning-border-button { display: inline-flex; gap: 8px; align-items: center; justify-content: center; padding: 12px 24px; border: 1px solid #51475d; border-radius: 999px; background: linear-gradient(#29242f, #0c0b0f); color: #ddd5e5; cursor: pointer; }
-.spinning-border-button svg { transition: transform .3s ease; }
+.spinning-border:hover, .spinning-border-button:hover { box-shadow: 0 0 22px rgba(171, 130, 255, .24); }
+.spinning-border-button { display: inline-flex; gap: 8px; align-items: center; justify-content: center; padding: 12px 24px; border: 1px solid #51475d; border-radius: 999px; background: linear-gradient(#29242f, #0c0b0f); color: #ddd5e5; cursor: pointer; transition: transform 100ms ease, box-shadow 120ms ease; }
+.spinning-border-button:active { transform: scale(0.97); }
+.spinning-border-button svg { transition: transform 120ms ease; }
 .spinning-border-button:hover svg { transform: translateX(3px); }
 
 /* Informações abaixo da primeira tela */

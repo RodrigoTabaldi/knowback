@@ -469,12 +469,13 @@ html[data-theme='light'] .kb-nav-indicator {
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
+  touch-action: manipulation;
   transition:
-    background-color 150ms var(--kb-ease),
-    border-color 150ms var(--kb-ease),
-    color 150ms var(--kb-ease),
-    transform 120ms var(--kb-ease),
-    box-shadow 180ms var(--kb-ease);
+    background-color 100ms var(--kb-ease),
+    border-color 100ms var(--kb-ease),
+    color 100ms var(--kb-ease),
+    transform 80ms var(--kb-ease),
+    box-shadow 120ms var(--kb-ease);
 }
 
 .kb-btn:active:not(:disabled) {

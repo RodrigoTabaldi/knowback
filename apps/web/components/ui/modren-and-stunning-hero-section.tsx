@@ -16,7 +16,7 @@ function Crowd({ playing }: { playing: boolean }) {
     const crowd = crowdRef.current;
     if (!crowd) return;
     const people: Person[] = [];
-    let frame = 0, last = performance.now(), mouse = 0, target = 0;
+    let frame = 0, last = performance.now(), mouse = 0, target = 0, visible = true;
     const place = (person: Person, anywhere = false) => {
       const top = 31 + Math.random() * 54;
       const depth = (top - 31) / 54;
@@ -27,12 +27,13 @@ function Crowd({ playing }: { playing: boolean }) {
       person.depth = depth;
       Object.assign(person.wrapper.style, { top: `${top}%`, width: `${width}px`, height: `${width * 1.35}px`, zIndex: `${Math.floor(top)}` });
       person.image.src = PEEPS[Math.floor(Math.random() * PEEPS.length)];
-      person.image.style.filter = `blur(${Math.max(.04, (78 - top) * .05).toFixed(2)}px)`;
+      // Use opacity instead of per-element CSS filter: blur() to avoid 64 GPU blur layers.
+      person.image.style.opacity = `${(0.58 + depth * 0.42).toFixed(2)}`;
       person.image.style.setProperty('--walk-direction', String(person.direction));
       person.image.style.animationDuration = `${0.55 + Math.random() * 0.3}s`;
       person.image.style.animationDelay = `${-Math.random()}s`;
     };
-    for (let i = 0; i < 64; i++) {
+    for (let i = 0; i < 28; i++) {
       const wrapper = document.createElement('div');
       const element = document.createElement('div');
       const image = document.createElement('img');
@@ -44,6 +45,7 @@ function Crowd({ playing }: { playing: boolean }) {
     }
     const pointer = (event: PointerEvent) => { target = event.clientX / window.innerWidth - .5; };
     const draw = (now: number) => {
+      if (document.hidden || !visible) { frame = 0; return; }
       const dt = Math.min(.05, (now - last) / 1000); last = now; mouse += (target - mouse) * .06;
       people.forEach(person => {
         if (playing) person.x += person.direction * person.speed * dt;
@@ -53,8 +55,30 @@ function Crowd({ playing }: { playing: boolean }) {
       });
       frame = requestAnimationFrame(draw);
     };
-    window.addEventListener('pointermove', pointer); draw(last);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener('pointermove', pointer); crowd.replaceChildren(); };
+    const resume = () => {
+      if (!document.hidden && visible && !frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(draw);
+      }
+    };
+    const observer = typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(entries => {
+          visible = entries[0]?.isIntersecting ?? true;
+          crowd.classList.toggle('is-paused', !playing || !visible);
+          if (visible) resume();
+        }, { threshold: 0.01 })
+      : null;
+    observer?.observe(crowd);
+    window.addEventListener('pointermove', pointer, { passive: true });
+    document.addEventListener('visibilitychange', resume);
+    frame = requestAnimationFrame(draw);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      window.removeEventListener('pointermove', pointer);
+      document.removeEventListener('visibilitychange', resume);
+      crowd.replaceChildren();
+    };
   }, [playing]);
   return <div ref={crowdRef} className={`kb-crowd${playing ? '' : ' is-paused'}`} aria-hidden="true" />;
 }

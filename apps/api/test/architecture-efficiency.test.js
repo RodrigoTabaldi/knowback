@@ -102,9 +102,46 @@ test('knowledge list avoids (? = \'\' or ...) and FOR SHARE on read queries', as
   assert.ok(searchSql && searchSql.includes('k.search_vector @@ plainto_tsquery') && !searchSql.includes("? = ''"));
 });
 
-test('request metrics optionally exposes dbPool snapshot', () => {
-  const metrics = new RequestMetrics(16, () => ({ total: 2, idle: 1, waiting: 0, max: 10 }));
+test('request metrics optionally exposes dbPool and dbReadPool snapshots', () => {
+  const metrics = new RequestMetrics(
+    16,
+    () => ({ total: 2, idle: 1, waiting: 0, max: 10 }),
+    () => ({ total: 4, idle: 3, waiting: 0, max: 15 }),
+  );
   metrics.record(12.5, 200);
   const snap = metrics.snapshot();
   assert.deepEqual(snap.dbPool, { total: 2, idle: 1, waiting: 0, max: 10 });
+  assert.deepEqual(snap.dbReadPool, { total: 4, idle: 3, waiting: 0, max: 15 });
+});
+
+test('knowledge list verifies membership on primary and runs heavy query on read replica', async () => {
+  const primaryQueries = [];
+  const replicaQueries = [];
+  const primaryConn = {
+    async transactional(fn) { return fn({}); },
+    async execute(sql) {
+      primaryQueries.push(sql);
+      if (sql.includes('from organization_memberships')) return [{ role: 'member' }];
+      return [];
+    },
+  };
+  const replicaConn = {
+    async transactional(fn) { return fn({}); },
+    async execute(sql) {
+      replicaQueries.push(sql);
+      return [];
+    },
+  };
+  const repo = new PostgresKnowledge(
+    { em: { getConnection: () => primaryConn } },
+    { em: { getConnection: () => replicaConn } },
+  );
+  const orgId = '11111111-1111-4111-8111-111111111111';
+  const actorId = '22222222-2222-4222-8222-222222222222';
+
+  await repo.list(orgId, actorId, 'impressora');
+  assert.ok(primaryQueries.some(sql => sql.includes('from organization_memberships')));
+  assert.ok(!primaryQueries.some(sql => sql.includes('from knowledge_entries')));
+  assert.ok(replicaQueries.some(sql => sql.includes("set_config('app.organization_id'")));
+  assert.ok(replicaQueries.some(sql => sql.includes('from knowledge_entries')));
 });

@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import cookie from '@fastify/cookie';
 import { IdentityRuntime } from './identity-runtime';
 import { FeatureModule } from './feature-module';
-import { identityConfig } from './feature-config';
+import { identityConfig, parseTrustProxy } from './feature-config';
 import { Module } from '@nestjs/common';
 import { HealthController, ReadinessCheck, RequestMetrics } from './health';
 import { applyApiSecurityHeaders } from './security-headers';
@@ -30,6 +30,7 @@ async function bootstrap() {
   const configIdentity = identityConfig(process.env);
   const runtime = configIdentity ? await IdentityRuntime.create(configIdentity) : null;
   let pgPool: { totalCount: number; idleCount: number; waitingCount: number } | null = null;
+  let pgReadPool: { totalCount: number; idleCount: number; waitingCount: number } | null = null;
   if (runtime) {
     try {
       const conn = runtime.orm.em.getConnection() as unknown as { getNativeClient?: () => Promise<{ totalCount: number; idleCount: number; waitingCount: number }> };
@@ -37,13 +38,30 @@ async function bootstrap() {
     } catch {
       pgPool = null;
     }
+    if (runtime.readOrm !== runtime.orm) {
+      try {
+        const readConn = runtime.readOrm.em.getConnection() as unknown as { getNativeClient?: () => Promise<{ totalCount: number; idleCount: number; waitingCount: number }> };
+        pgReadPool = (await readConn.getNativeClient?.()) ?? null;
+      } catch {
+        pgReadPool = null;
+      }
+    }
   }
-  const metrics = new RequestMetrics(512, runtime && pgPool ? () => ({
-    total: pgPool.totalCount,
-    idle: pgPool.idleCount,
-    waiting: pgPool.waitingCount,
-    max: runtime.config.poolMax,
-  }) : null);
+  const metrics = new RequestMetrics(
+    512,
+    runtime && pgPool ? () => ({
+      total: pgPool.totalCount,
+      idle: pgPool.idleCount,
+      waiting: pgPool.waitingCount,
+      max: runtime.config.poolMax,
+    }) : null,
+    runtime && pgReadPool ? () => ({
+      total: pgReadPool.totalCount,
+      idle: pgReadPool.idleCount,
+      waiting: pgReadPool.waitingCount,
+      max: runtime.config.readPoolMax ?? runtime.config.poolMax,
+    }) : null,
+  );
 
   @Module({
     imports: runtime ? [FeatureModule.register(runtime)] : [],
@@ -57,9 +75,17 @@ async function bootstrap() {
 
   const app = await NestFactory.create<NestFastifyApplication>(
     RuntimeModule,
-    new FastifyAdapter({ logger: true, trustProxy: process.env.TRUST_PROXY === 'true' }),
+    new FastifyAdapter({
+      logger: true,
+      trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
+      keepAliveTimeout: 65_000,
+      connectionTimeout: 10_000,
+      requestTimeout: 60_000,
+      bodyLimit: 1_048_576,
+    }),
   );
   const fastify = app.getHttpAdapter().getInstance();
+  fastify.server.headersTimeout = 66_000;
 
   const startTimes = new WeakMap<object, bigint>();
 
@@ -84,10 +110,12 @@ async function bootstrap() {
   app.enableShutdownHooks();
   if (runtime) {
     await app.register(cookie);
-    fastify.addHook('onClose', async () => { await runtime.orm.close(); });
+    fastify.addHook('onClose', async () => { await runtime.close(); });
   }
-  const config = new DocumentBuilder().setTitle('KnowBack API').setVersion('0.1.0').build();
-  SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, config));
+  if (process.env.NODE_ENV !== 'production' || process.env.SWAGGER_ENABLED === 'true') {
+    const config = new DocumentBuilder().setTitle('KnowBack API').setVersion('0.1.0').build();
+    SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, config));
+  }
   await app.listen(port, '0.0.0.0');
 }
 void bootstrap();
