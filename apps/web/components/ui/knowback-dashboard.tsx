@@ -1,7 +1,8 @@
 ﻿'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { BookOpen, Building2, GraduationCap, Home, MessagesSquare, Settings, Sparkles, Plus, Search, LogOut } from 'lucide-react';
+import { ArrowLeft, BookOpen, Building2, GraduationCap, Home, MessagesSquare, Settings, Sparkles, Plus, Search, LogOut } from 'lucide-react';
 import { BrandLogo } from '../../app/brand-logo';
 import { ThemeToggle } from '../../app/theme-toggle';
 import { Organization, OrganizationsList, isManagerialRole } from '../../app/area/organizations-list';
@@ -61,6 +62,7 @@ export function KnowBackDashboard({ userId, organizations, orgError, selectedId,
     <div className="kb-app workspace-redesign" data-section={current}>
       {current === 'inicio' && <div className="workspace-home-motion" aria-hidden="true"><video autoPlay muted loop playsInline preload="auto"><source src="/brand/fundo-animado.webm" type="video/webm" /></video></div>}
       <header className="workspace-header">
+        <Link href="/" className="workspace-back-landing" aria-label="Voltar para a landing page" title="Voltar para a landing page"><ArrowLeft size={16} aria-hidden="true" /></Link>
         <div className="workspace-header-main">
           <a className="workspace-brand" href="#inicio" aria-label="KnowBack, início"><BrandLogo /></a>
           <div className="workspace-org">
