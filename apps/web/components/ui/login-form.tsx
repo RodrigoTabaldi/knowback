@@ -153,13 +153,13 @@ export function SmokeyBackground({
       rect = canvas.getBoundingClientRect();
       const nextWidth = Math.max(1, Math.floor(rect.width * 0.4));
       const nextHeight = Math.max(1, Math.floor(rect.height * 0.4));
+      width = nextWidth;
+      height = nextHeight;
       if (canvas.width !== nextWidth || canvas.height !== nextHeight) {
         canvas.width = nextWidth;
         canvas.height = nextHeight;
-        width = nextWidth;
-        height = nextHeight;
-        gl.viewport(0, 0, width, height);
       }
+      gl.viewport(0, 0, width, height);
     };
     syncSize();
     const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncSize) : null;
@@ -167,7 +167,7 @@ export function SmokeyBackground({
     window.addEventListener("resize", syncSize, { passive: true });
 
     let animationFrameId = 0;
-    let lastDraw = 0;
+    let lastDraw = -33;
     const render = (now: number) => {
       if (document.hidden) {
         animationFrameId = 0;
@@ -175,7 +175,7 @@ export function SmokeyBackground({
       }
       if (now - lastDraw >= 33) {
         lastDraw = now;
-        const currentTime = (now - startTime) / 1000;
+        const currentTime = Math.max(0, (now - startTime) / 1000);
         gl.uniform2f(iResolutionLocation, width, height);
         gl.uniform1f(iTimeLocation, currentTime);
         gl.uniform2f(
@@ -439,7 +439,7 @@ export function LoginForm() {
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-              className="absolute right-0 top-2.5 text-[#bcb8ca] hover:text-white transition cursor-pointer"
+              className="absolute right-0 top-2.5 bg-transparent border-0 p-0 appearance-none text-[#bcb8ca] hover:text-white transition cursor-pointer"
             >
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
@@ -544,7 +544,7 @@ export function LoginForm() {
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-              className="absolute right-0 top-2.5 text-[#bcb8ca] hover:text-white transition cursor-pointer"
+              className="absolute right-0 top-2.5 bg-transparent border-0 p-0 appearance-none text-[#bcb8ca] hover:text-white transition cursor-pointer"
             >
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
@@ -572,7 +572,7 @@ export function LoginForm() {
               type="button"
               onClick={() => setShowConfirmPassword((prev) => !prev)}
               aria-label={showConfirmPassword ? "Ocultar confirmação de senha" : "Mostrar confirmação de senha"}
-              className="absolute right-0 top-2.5 text-[#bcb8ca] hover:text-white transition cursor-pointer"
+              className="absolute right-0 top-2.5 bg-transparent border-0 p-0 appearance-none text-[#bcb8ca] hover:text-white transition cursor-pointer"
             >
               {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>

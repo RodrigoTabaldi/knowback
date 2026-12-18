@@ -22,18 +22,18 @@ function Crowd({ playing }: { playing: boolean }) {
       const depth = (top - 31) / 54;
       const width = 146 + (top - 31.8) * 2.62;
       person.direction = Math.random() < .5 ? 1 : -1;
-      person.speed = 108 / (7 + Math.random() * 16);
+      person.speed = 76 / (7 + Math.random() * 16);
       person.x = anywhere ? -5 + Math.random() * 110 : person.direction > 0 ? -5 : 104;
       person.depth = depth;
       Object.assign(person.wrapper.style, { top: `${top}%`, width: `${width}px`, height: `${width * 1.35}px`, zIndex: `${Math.floor(top)}` });
       person.image.src = PEEPS[Math.floor(Math.random() * PEEPS.length)];
-      // Use opacity instead of per-element CSS filter: blur() to avoid 64 GPU blur layers.
-      person.image.style.opacity = `${(0.58 + depth * 0.42).toFixed(2)}`;
+      // Keep sprites opaque (brightness instead of opacity/blur) so background figures don't bleed through.
+      person.image.style.filter = `brightness(${(0.68 + depth * 0.32).toFixed(2)})`;
       person.image.style.setProperty('--walk-direction', String(person.direction));
-      person.image.style.animationDuration = `${0.55 + Math.random() * 0.3}s`;
+      person.image.style.animationDuration = `${0.75 + Math.random() * 0.35}s`;
       person.image.style.animationDelay = `${-Math.random()}s`;
     };
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < 64; i++) {
       const wrapper = document.createElement('div');
       const element = document.createElement('div');
       const image = document.createElement('img');
